@@ -22,13 +22,13 @@ public class NodeConvert extends NodeExpression {
      * @param line la riga del codice sorgente (deve essere maggiore o uguale a 1)
      * @param column la colonna del codice sorgente (deve essere maggiore o uguale a 1)
      * @param expression l'espressione da convertire (non puo' essere null)
-     * @throws IllegalArgumentException se {@code line} o {@code column} sono minori di 1
-     * @throws NullPointerException se {@code expression} e' null
+     * @throws ASTException se {@code line} o {@code column} sono minori di 1
+     * @throws ASTException se {@code expression} e' null
      */
-	public NodeConvert(int line, int column, NodeExpression expression) {
+	public NodeConvert(int line, int column, NodeExpression expression) throws ASTException {
 		super(line, column);
 		
-		if (expression == null) throw new NullPointerException("expression non puo' essere null");
+		if (expression == null) throw new ASTException("expression non puo' essere null");
 		
 		this.expression = expression;
 	}

@@ -27,13 +27,13 @@ public abstract class NodeAST {
      * 
      * @param line la riga del codice sorgente (deve essere maggiore o uguale a 1)
      * @param column la colonna del codice sorgente (deve essere maggiore o uguale a 1)
-     * @throws IllegalArgumentException se {@code line} o {@code column} sono minori di 1
+     * @throws ASTException se {@code line} o {@code column} sono minori di 1
      */
-	protected NodeAST(int line, int column) {
+	protected NodeAST(int line, int column) throws ASTException {
 		super();
 		
-		if (line < 1) 	throw new IllegalArgumentException("line non puo' essere minore di 1");
-		if (column < 1) throw new IllegalArgumentException("column non puo' essere minore di 1");
+		if (line < 1) 	throw new ASTException("line non puo' essere minore di 1");
+		if (column < 1) throw new ASTException("column non puo' essere minore di 1");
 		
 		this.line 	= line;
 		this.column = column;

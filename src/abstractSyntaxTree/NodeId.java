@@ -6,10 +6,10 @@ public class NodeId extends NodeAST {
 
 	private final String name;
 	
-	public NodeId(int line, int column, String name) {
+	public NodeId(int line, int column, String name) throws ASTException {
 		super(line, column);
 		
-		if (name == null) 	throw new NullPointerException("name non puo' essere null");
+		if (name == null) 	throw new ASTException("name non puo' essere null");
 		
 		this.name 	= name;
 	}

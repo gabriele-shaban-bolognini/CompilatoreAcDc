@@ -29,14 +29,14 @@ public class NodeConstant extends NodeExpression {
      * @param column la colonna del codice sorgente (deve essere maggiore o uguale a 1)
      * @param type il tipo della costante (non puo' essere null)
      * @param value il valore della costante (non puo' essere null)
-     * @throws IllegalArgumentException se {@code line} o {@code column} sono minori di 1
-     * @throws NullPointerException se {@code type} o {@code value} sono null
+     * @throws ASTException se {@code line} o {@code column} sono minori di 1
+     * @throws ASTException se {@code type} o {@code value} sono null
      */
-	public NodeConstant(int line, int column, LanguageType type, String value) {
+	public NodeConstant(int line, int column, LanguageType type, String value) throws ASTException {
 		super(line, column);
 		
-		if (type == null) 	throw new NullPointerException("type non puo' essere null");
-		if (value == null) 	throw new NullPointerException("value non puo' essere null");
+		if (type == null) 	throw new ASTException("type non puo' essere null");
+		if (value == null) 	throw new ASTException("value non puo' essere null");
 
 		this.type 	= type;
 		this.value 	= value;

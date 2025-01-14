@@ -37,14 +37,14 @@ public class NodeDeclaration extends NodeDeclarationStatement {
      * @param type il tipo della variabile (non può essere null)
      * @param id l'identificatore della variabile (non può essere null)
      * @param initialization l'espressione di inizializzazione (può essere null)
-     * @throws IllegalArgumentException se {@code line} o {@code column} sono minori di 1
-     * @throws NullPointerException se {@code type} o {@code id} sono null
+     * @throws ASTException se {@code line} o {@code column} sono minori di 1
+     * @throws ASTException se {@code type} o {@code id} sono null
      */
-	public NodeDeclaration(int line, int column, LanguageType type, NodeId id, NodeExpression initialization) {
+	public NodeDeclaration(int line, int column, LanguageType type, NodeId id, NodeExpression initialization) throws ASTException {
 		super(line, column);
 		
-		if (type == null) 	throw new NullPointerException("type non puo' essere null");
-		if (id == null) 	throw new NullPointerException("id non puo' essere null");
+		if (type == null) throw new ASTException("type non puo' essere null");
+		if (id == null)   throw new ASTException("id non puo' essere null");
 
 		setInitialization(initialization);
 		

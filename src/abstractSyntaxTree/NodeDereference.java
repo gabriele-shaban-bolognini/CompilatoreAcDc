@@ -24,12 +24,12 @@ public class NodeDereference extends NodeExpression {
      * @param column la colonna del codice sorgente (deve essere maggiore o uguale a 1)
      * @param id l'identificatore da dereferenziare (non puo' essere null)
      * @throws IllegalArgumentException se {@code line} o {@code column} sono minori di 1
-     * @throws NullPointerException se {@code id} e' null
+     * @throws ASTException se {@code id} e' null
      */
-	public NodeDereference(int line, int column, NodeId id) {
+	public NodeDereference(int line, int column, NodeId id) throws ASTException {
 		super(line, column);
 		
-		if (id == null) throw new NullPointerException("id non puo' essere null");
+		if (id == null) throw new ASTException("id non puo' essere null");
 		
 		this.id = id;
 	}

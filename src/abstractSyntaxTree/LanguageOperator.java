@@ -4,7 +4,7 @@ import java.util.List;
 
 /**
  * Enumera gli operatori del linguaggio supportati.
- * Ogni operatore è associato alla sua rappresentazione in stringa.
+ * Ogni operatore e' associato alla sua rappresentazione in stringa.
  * 
  * @author Gabriele Shaban Bolognini [Matricola: 20050322]
  */

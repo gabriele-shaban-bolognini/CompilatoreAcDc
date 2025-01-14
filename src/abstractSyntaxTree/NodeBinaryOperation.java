@@ -35,13 +35,13 @@ public class NodeBinaryOperation extends NodeExpression {
      * @param left l'operando sinistro (non puo' essere null)
      * @param operator l'operatore dell'operazione (non puo' essere null)
      * @param right l'operando destro (non puo' essere null)
-     * @throws IllegalArgumentException se {@code line} o {@code column} sono minori di 1
-     * @throws NullPointerException se {@code left}, {@code operator} o {@code right} sono null
+     * @throws ASTException se {@code line} o {@code column} sono minori di 1
+     * @throws ASTException se {@code left}, {@code operator} o {@code right} sono null
      */
-	public NodeBinaryOperation(int line, int column, NodeExpression left, LanguageOperator operator, NodeExpression right) {
+	public NodeBinaryOperation(int line, int column, NodeExpression left, LanguageOperator operator, NodeExpression right) throws ASTException {
 		super(line, column);
 		
-		if (operator == null) throw new NullPointerException("operator non puo' essere null");
+		if (operator == null) throw new ASTException("operator non puo' essere null");
 
 		setLeft(left);
 		setRight(right);
@@ -95,10 +95,10 @@ public class NodeBinaryOperation extends NodeExpression {
      * Imposta l'operando sinistro dell'operazione binaria.
      * 
      * @param left l'operando sinistro (non puo' essere null)
-     * @throws NullPointerException se {@code left} e' null
+     * @throws ASTException se {@code left} e' null
      */
-	public void setLeft(NodeExpression left) {
-		if (left == null) throw new NullPointerException("left non puo' essere null");
+	public void setLeft(NodeExpression left) throws ASTException {
+		if (left == null) throw new ASTException("left non puo' essere null");
 		
 		this.left = left;
 	}
@@ -107,10 +107,10 @@ public class NodeBinaryOperation extends NodeExpression {
      * Imposta l'operando destro dell'operazione binaria.
      * 
      * @param right l'operando destro (non puo' essere null)
-     * @throws NullPointerException se {@code right} e' null
+     * @throws ASTException se {@code right} e' null
      */
-	public void setRight(NodeExpression right) {
-		if (right == null) throw new NullPointerException("right non puo' essere null");
+	public void setRight(NodeExpression right) throws ASTException {
+		if (right == null) throw new ASTException("right non puo' essere null");
 		
 		this.right = right;
 	}

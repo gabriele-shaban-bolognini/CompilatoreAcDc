@@ -3,6 +3,7 @@ package parser;
 import java.util.ArrayList;
 import java.util.List;
 
+import abstractSyntaxTree.ASTException;
 import abstractSyntaxTree.LanguageOperator;
 import abstractSyntaxTree.LanguageType;
 import abstractSyntaxTree.NodeAST;
@@ -143,6 +144,10 @@ public class Parser {
 			String exMessage = "errore scanner: " + e.getMessage();
 			logError(exMessage);
 			throw new SyntacticException(exMessage, e);
+		} catch (ASTException e) {
+			String exMessage = "errore AST: " + e.getMessage();
+			logError(exMessage);
+			throw new SyntacticException(exMessage, e);
 		}
 	}
 	
@@ -174,8 +179,9 @@ public class Parser {
      * @return un nodo rappresentante il programma.
      * @throws SyntacticException se si verificano errori sintattici.
      * @throws LexicalException se si verificano errori lessicali.
+	 * @throws ASTException se si verificano errori durante la creazione dell'abstract syntax tree (AST).
      */
-	private NodeProgram parsePrg() throws SyntacticException, LexicalException {
+	private NodeProgram parsePrg() throws SyntacticException, LexicalException, ASTException {
 		Token token = scanner.peekToken();
 		List<NodeDeclarationStatement> declarationsStatements;
 
@@ -211,8 +217,9 @@ public class Parser {
      * @return una lista di dichiarazioni e istruzioni.
      * @throws SyntacticException se si verificano errori sintattici.
      * @throws LexicalException se si verificano errori lessicali.
+	 * @throws ASTException se si verificano errori durante la creazione dell'abstract syntax tree (AST).
      */
-	private List<NodeDeclarationStatement> parseDSs() throws SyntacticException, LexicalException {
+	private List<NodeDeclarationStatement> parseDSs() throws SyntacticException, LexicalException, ASTException {
 		Token token = scanner.peekToken();
 		List<NodeDeclarationStatement> declarationsStatements = new ArrayList<>();
 
@@ -252,8 +259,9 @@ public class Parser {
      * @return il nodo dichiarativo.
      * @throws SyntacticException se si verificano errori sintattici.
      * @throws LexicalException se si verificano errori lessicali.
+	 * @throws ASTException se si verificano errori durante la creazione dell'abstract syntax tree (AST).
      */
-	private NodeDeclaration parseDcl() throws SyntacticException, LexicalException {
+	private NodeDeclaration parseDcl() throws SyntacticException, LexicalException, ASTException {
 		Token token = scanner.peekToken();
 		NodeId id;
 		NodeDeclaration declaration;
@@ -304,8 +312,9 @@ public class Parser {
      * @return l'espressione da assegnare, se presente.
      * @throws SyntacticException se si verificano errori sintattici.
      * @throws LexicalException se si verificano errori lessicali.
+	 * @throws ASTException se si verificano errori durante la creazione dell'abstract syntax tree (AST).
      */
-	private NodeExpression parseDclP() throws SyntacticException, LexicalException {
+	private NodeExpression parseDclP() throws SyntacticException, LexicalException, ASTException {
 		Token token = scanner.peekToken();
 		NodeExpression expression;
 
@@ -341,8 +350,9 @@ public class Parser {
      * @return il nodo dell'istruzione.
      * @throws SyntacticException se si verificano errori sintattici.
      * @throws LexicalException se si verificano errori lessicali.
+	 * @throws ASTException se si verificano errori durante la creazione dell'abstract syntax tree (AST).
      */
-	private NodeStatement parseStm() throws SyntacticException, LexicalException {
+	private NodeStatement parseStm() throws SyntacticException, LexicalException, ASTException {
 		Token token = scanner.peekToken();
 		NodeId id;
 		NodeExpression expression;
@@ -394,8 +404,9 @@ public class Parser {
      * @return il nodo dell'espressione.
      * @throws SyntacticException se si verificano errori sintattici.
      * @throws LexicalException se si verificano errori lessicali.
+	 * @throws ASTException se si verificano errori durante la creazione dell'abstract syntax tree (AST).
      */
-	private NodeExpression parseExp() throws SyntacticException, LexicalException {
+	private NodeExpression parseExp() throws SyntacticException, LexicalException, ASTException {
 		Token token = scanner.peekToken();
 		NodeExpression left;
 		NodeExpression expression;
@@ -430,8 +441,9 @@ public class Parser {
      * @return il nodo del termine.
      * @throws SyntacticException se si verificano errori sintattici.
      * @throws LexicalException se si verificano errori lessicali.
+	 * @throws ASTException se si verificano errori durante la creazione dell'abstract syntax tree (AST).
      */
-	private NodeExpression parseExpP(NodeExpression left) throws SyntacticException, LexicalException {
+	private NodeExpression parseExpP(NodeExpression left) throws SyntacticException, LexicalException, ASTException {
 		Token token = scanner.peekToken();
 		NodeExpression right;
 		NodeExpression expression;
@@ -472,8 +484,9 @@ public class Parser {
      * @return il nodo del termine.
      * @throws SyntacticException se si verificano errori sintattici.
      * @throws LexicalException se si verificano errori lessicali.
+	 * @throws ASTException se si verificano errori durante la creazione dell'abstract syntax tree (AST).
      */
-	private NodeExpression parseTr() throws SyntacticException, LexicalException {
+	private NodeExpression parseTr() throws SyntacticException, LexicalException, ASTException {
 		Token token = scanner.peekToken();
 		NodeExpression left;
 		NodeExpression expression;
@@ -509,9 +522,10 @@ public class Parser {
 	 * @return un nodo che rappresenta l'operazione binaria analizzata.
 	 * @throws SyntacticException se si verificano errori sintattici.
      * @throws LexicalException se si verificano errori lessicali.
+	 * @throws ASTException se si verificano errori durante la creazione dell'abstract syntax tree (AST).
 	 * 
 	 */
-	private NodeExpression parseTrP(NodeExpression left) throws SyntacticException, LexicalException {
+	private NodeExpression parseTrP(NodeExpression left) throws SyntacticException, LexicalException, ASTException {
 		Token token = scanner.peekToken();
 		NodeExpression right;
 		NodeExpression expression;
@@ -592,8 +606,9 @@ public class Parser {
 	 * @return il nodo del valore.
 	 * @throws SyntacticException se si verificano errori sintattici.
      * @throws LexicalException se si verificano errori lessicali.
+	 * @throws ASTException se si verificano errori durante la creazione dell'abstract syntax tree (AST).
 	 */
-	private NodeExpression parseVal() throws SyntacticException, LexicalException {
+	private NodeExpression parseVal() throws SyntacticException, LexicalException, ASTException {
 		Token token = scanner.peekToken();
 		String value;
 		NodeExpression expression;

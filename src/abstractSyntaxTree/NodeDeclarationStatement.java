@@ -15,9 +15,9 @@ public abstract class NodeDeclarationStatement extends NodeAST {
      * 
      * @param line la riga del codice sorgente (deve essere maggiore o uguale a 1)
      * @param column la colonna del codice sorgente (deve essere maggiore o uguale a 1)
-     * @throws IllegalArgumentException se {@code line} o {@code column} sono minori di 1
+     * @throws ASTException se {@code line} o {@code column} sono minori di 1
      */
-	protected NodeDeclarationStatement(int line, int column) {
+	protected NodeDeclarationStatement(int line, int column) throws ASTException {
 		super(line, column);
 	}
 

@@ -37,13 +37,13 @@ public class NodeAssign extends NodeStatement {
      * @param id l'identificatore della variabile (non puo' essere null)
      * @param operator l'operatore di assegnamento (puo' essere null se non e' presente un operatore)
      * @param expression l'espressione da assegnare (non puo' essere null)
-     * @throws IllegalArgumentException se {@code line} o {@code column} sono minori di 1
-     * @throws NullPointerException se {@code id} o {@code expression} sono null
+     * @throws ASTException se {@code line} o {@code column} sono minori di 1
+     * @throws ASTException se {@code id} o {@code expression} sono null
      */
-	public NodeAssign(int line, int column, NodeId id, LanguageOperator operator, NodeExpression expression) {
+	public NodeAssign(int line, int column, NodeId id, LanguageOperator operator, NodeExpression expression) throws ASTException {
 		super(line, column);
 	
-		if (id == null) throw new NullPointerException("id non puo' essere null");
+		if (id == null) throw new ASTException("id non puo' essere null");
 		
 		setExpression(expression);
 		
@@ -87,10 +87,10 @@ public class NodeAssign extends NodeStatement {
      * Imposta l'espressione da assegnare alla variabile.
      * 
      * @param expression l'espressione da assegnare (non puo' essere null)
-     * @throws NullPointerException se {@code expression} e' null
+     * @throws ASTException se {@code expression} e' null
      */
-	public void setExpression(NodeExpression expression) {
-		if (expression == null) throw new NullPointerException("expression non puo' essere null");
+	public void setExpression(NodeExpression expression) throws ASTException {
+		if (expression == null) throw new ASTException("expression non puo' essere null");
 		
 		this.expression = expression;
 	}

@@ -8,10 +8,10 @@ public class NodeProgram extends NodeAST {
 
 	private final List<NodeDeclarationStatement> declarationsStatements;
 	
-	public NodeProgram(int line, int column, List<NodeDeclarationStatement> declarationsStatements) {
+	public NodeProgram(int line, int column, List<NodeDeclarationStatement> declarationsStatements) throws ASTException {
 		super(line, column);
 		
-		if(declarationsStatements == null) throw new NullPointerException("declarationsStatements non puo' essere null");
+		if(declarationsStatements == null) throw new ASTException("declarationsStatements non puo' essere null");
 		
 		this.declarationsStatements = declarationsStatements;
 	}

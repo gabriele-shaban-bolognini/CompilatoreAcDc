@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
 
+import abstractSyntaxTree.ASTException;
 import abstractSyntaxTree.LanguageType;
 import abstractSyntaxTree.NodeAssign;
 import abstractSyntaxTree.NodeBinaryOperation;
@@ -114,9 +115,17 @@ public class TypeCheckingVisitor implements Visitor {
 					node.getLine(), 
 					node.getColumn(), 
 					LanguageType.FLOAT.toString());
-			node.setExpression(new NodeConvert(node.getLine(), node.getColumn(), node.getExpression()));
-			logMessage(message);
 			
+			try {
+				node.setExpression(new NodeConvert(node.getLine(), node.getColumn(), node.getExpression()));
+				
+			} catch (ASTException e) {
+				logError(node.getLine(), node.getColumn(), e.getMessage());
+				visitResult = TypeDescriptor.ERROR;
+				return;
+			}
+			
+			logMessage(message);
 			visitResult = id;
 			return;
 		}
@@ -165,9 +174,16 @@ public class TypeCheckingVisitor implements Visitor {
 					node.getLine(), 
 					node.getColumn(),
 					LanguageType.FLOAT.toString());
-			node.setRight(new NodeConvert(node.getLine(), node.getColumn(), node.getRight()));
-			logMessage(message);
 			
+			try {
+				node.setRight(new NodeConvert(node.getLine(), node.getColumn(), node.getRight()));
+			} catch (ASTException e) {
+				logError(node.getLine(), node.getColumn(), e.getMessage());
+				visitResult = TypeDescriptor.ERROR;
+				return;
+			}
+			
+			logMessage(message);
 			visitResult = left;
 			return;
 		}
@@ -177,9 +193,16 @@ public class TypeCheckingVisitor implements Visitor {
 					node.getLine(), 
 					node.getColumn(),
 					LanguageType.FLOAT.toString());
-			node.setLeft(new NodeConvert(node.getLine(), node.getColumn(), node.getLeft()));
-			logMessage(message);
 			
+			try {
+				node.setLeft(new NodeConvert(node.getLine(), node.getColumn(), node.getLeft()));
+			} catch (ASTException e) {
+				logError(node.getLine(), node.getColumn(), e.getMessage());
+				visitResult = TypeDescriptor.ERROR;
+				return;
+			}
+			
+			logMessage(message);
 			visitResult = right;
 			return;
 		}
@@ -303,9 +326,15 @@ public class TypeCheckingVisitor implements Visitor {
 						node.getLine(), 
 						node.getColumn(),
 						LanguageType.FLOAT.toString());
-				node.setInitialization(new NodeConvert(node.getLine(), node.getColumn(), node.getInitialization()));
-				logMessage(message);
+				try {
+					node.setInitialization(new NodeConvert(node.getLine(), node.getColumn(), node.getInitialization()));
+				} catch (ASTException e) {
+					logError(node.getLine(), node.getColumn(), e.getMessage());
+					visitResult = TypeDescriptor.ERROR;
+					return;
+				}
 				
+				logMessage(message);
 				visitResult = declaredType;
 				return;
 			}
