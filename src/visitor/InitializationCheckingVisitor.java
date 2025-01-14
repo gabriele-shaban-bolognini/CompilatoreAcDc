@@ -23,10 +23,10 @@ public class InitializationCheckingVisitor implements Visitor {
 	private final List<CompilerError>	errors;
 	private final StringBuilder			log;
 	
-	public InitializationCheckingVisitor(SymbolTable symbolTable) {
+	public InitializationCheckingVisitor(SymbolTable symbolTable) throws VisitorException {
 		super();
 		
-		if (symbolTable == null) throw new NullPointerException("symbolTable non puo' essere null");
+		if (symbolTable == null) throw new VisitorException("symbolTable non puo' essere null");
 		
 		this.symbolTable = symbolTable;
 		this.errors 	 = new ArrayList<>();

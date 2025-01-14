@@ -45,11 +45,11 @@ public class TypeCheckingVisitor implements Visitor {
 	private final StringBuilder 		log;
 	private 	  TypeDescriptor 		visitResult;
 	
-	public TypeCheckingVisitor(SymbolTable symbolTable, Registers register) {
+	public TypeCheckingVisitor(SymbolTable symbolTable, Registers register) throws VisitorException {
 		super();
 		
-		if (symbolTable == null) throw new NullPointerException("symbolTable non puo' essere null");
-		if (register == null) throw new NullPointerException("register non puo' essere null");
+		if (symbolTable == null) throw new VisitorException("symbolTable non puo' essere null");
+		if (register == null) 	 throw new VisitorException("register non puo' essere null");
 		
 		this.symbolTable = symbolTable;
 		this.register 	 = register;

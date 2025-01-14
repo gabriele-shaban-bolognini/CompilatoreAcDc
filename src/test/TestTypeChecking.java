@@ -1,6 +1,9 @@
 package test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.File;
 import java.util.List;
@@ -38,7 +41,8 @@ class TestTypeChecking {
 	void initialize() {
 		symbolTable = new SymbolTable();
 		registers = new Registers();
-		typeCheck = new TypeCheckingVisitor(symbolTable, registers);
+		
+		assertDoesNotThrow(() -> typeCheck = new TypeCheckingVisitor(symbolTable, registers));
 	}
 	
 	@Test

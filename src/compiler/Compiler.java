@@ -19,6 +19,7 @@ import visitor.CodeGeneratorVisitor;
 import visitor.InitializationCheckingVisitor;
 import visitor.TypeCheckingVisitor;
 import visitor.Visitor;
+import visitor.VisitorException;
 
 public class Compiler {
 	
@@ -45,22 +46,22 @@ public class Compiler {
 		if (outputFileName == null) throw new CompilerException("outputFileName non puo' essere null");
 		
 		try {
-			this.scanner	  = new Scanner(inputFileName, tabWidth);
-			this.parser 	  = new Parser(scanner);
+			this.scanner	  	  = new Scanner(inputFileName, tabWidth);
+			this.parser 	  	  = new Parser(scanner);
+			this.symbolTable	  = new SymbolTable();
+			this.registers	      = new Registers();
+			this.codeGenerator	  = new CodeGeneratorVisitor(symbolTable);
+			this.checkingVisitors = new Visitor[] { new TypeCheckingVisitor(symbolTable, registers), new InitializationCheckingVisitor(symbolTable) };
 			
-		} catch (LexicalException | SyntacticException e) {
+		} catch (LexicalException | SyntacticException | VisitorException e) {
 			throw new CompilerException(e.getMessage(), e);
 		}
 		
-		this.errors 		  = new ArrayList<>();
-		this.symbolTable	  = new SymbolTable();
-		this.registers	      = new Registers();
-		this.inputFileName 	  = inputFileName;
-		this.printLog 		  = printLog;
-		this.tabWidth 	      = tabWidth;
-		this.outputFileName   = outputFileName;
-		this.codeGenerator	  = new CodeGeneratorVisitor(symbolTable);
-		this.checkingVisitors = new Visitor[] { new TypeCheckingVisitor(symbolTable, registers), new InitializationCheckingVisitor(symbolTable) };
+		this.errors 		= new ArrayList<>();
+		this.inputFileName 	= inputFileName;
+		this.printLog 		= printLog;
+		this.tabWidth 	    = tabWidth;
+		this.outputFileName = outputFileName;
 	}
 	
 	

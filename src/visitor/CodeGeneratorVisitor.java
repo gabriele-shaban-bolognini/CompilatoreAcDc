@@ -26,10 +26,10 @@ public class CodeGeneratorVisitor implements Visitor {
 	private final StringBuilder 		code;
 	private final StringBuilder 		log;
 
-	public CodeGeneratorVisitor(SymbolTable symbolTable) {
+	public CodeGeneratorVisitor(SymbolTable symbolTable) throws VisitorException {
 		super();
 		
-		if (symbolTable == null) throw new NullPointerException("symbolTable non puo' essere null");
+		if (symbolTable == null) throw new VisitorException("symbolTable non puo' essere null");
 		
 		this.symbolTable = symbolTable;
 		this.errors 	 = new ArrayList<>();

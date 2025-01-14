@@ -39,9 +39,12 @@ class TestCodeGenerator {
 	void initialize() {
 		symbolTable = new SymbolTable();
 		registers = new Registers();
-		typeCheck = new TypeCheckingVisitor(symbolTable, registers);
-		initCheck = new InitializationCheckingVisitor(symbolTable);
-		codeGen = new CodeGeneratorVisitor(symbolTable);
+		
+		assertDoesNotThrow(() -> {
+			typeCheck = new TypeCheckingVisitor(symbolTable, registers);
+			initCheck = new InitializationCheckingVisitor(symbolTable);
+			codeGen = new CodeGeneratorVisitor(symbolTable);
+		});
 	}
 	
 	@Test
