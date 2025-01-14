@@ -111,7 +111,7 @@ public class CodeGeneratorVisitor implements Visitor {
 			}
 			
 		}
-		code.append(String.format("s%c 0 k\n", register));
+		code.append(String.format(" s%c 0 k\n", register));
 		
 		logMessage(String.format("[%d:%d] generazione assegnamento", node.getLine(), node.getColumn()));
 	}
@@ -134,7 +134,7 @@ public class CodeGeneratorVisitor implements Visitor {
 	public void visit(NodeConvert node) {
 		node.getExpression().accept(this);
 		
-		code.append(" 5 k ");
+		code.append("5 k ");
 		
 		logMessage(String.format("[%d:%d] generazione conversione in float", node.getLine(), node.getColumn()));
 	}
