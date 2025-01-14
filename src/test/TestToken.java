@@ -1,5 +1,6 @@
 package test;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -9,38 +10,46 @@ import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 
 import token.Token;
+import token.TokenException;
 import token.TokenType;
 
 class TestToken {
 
+	private Token token;
+	private TokenException ex;
+	
 	@Test
 	void testConstructor() {
-		Token idToken = new Token(1, 1, TokenType.ID, "id");
-		assertEquals(1, idToken.getLine());
-		assertEquals(1, idToken.getColumn());
-		assertEquals(TokenType.ID, idToken.getType());
-		assertEquals("id", idToken.getValue());
+		assertDoesNotThrow(() -> {
+			token = new Token(1, 1, TokenType.ID, "id");
+			assertEquals(1, token.getLine());
+			assertEquals(1, token.getColumn());
+			assertEquals(TokenType.ID, token.getType());
+			assertEquals("id", token.getValue());
+		});
 		
-		Token eofToken = new Token(2, 1, TokenType.EOF);
-		assertEquals(2, eofToken.getLine());
-		assertEquals(1, eofToken.getColumn());
-		assertEquals(TokenType.EOF, eofToken.getType());
-		assertEquals(null, eofToken.getValue());
+		assertDoesNotThrow(() -> {
+			token = new Token(2, 1, TokenType.EOF);
+			assertEquals(2, token.getLine());
+			assertEquals(1, token.getColumn());
+			assertEquals(TokenType.EOF, token.getType());
+			assertEquals(null, token.getValue());
+		});
 		
-		NullPointerException nullTokenTypeEx = assertThrows(NullPointerException.class, () -> new Token(1, 1, null));
-		assertEquals("type non puo' essere null", nullTokenTypeEx.getMessage());
+		ex = assertThrows(TokenException.class, () -> new Token(1, 1, null));
+		assertEquals("type non puo' essere null", ex.getMessage());
 		
-		IllegalArgumentException lineZeroEx = assertThrows(IllegalArgumentException.class, () -> new Token(0, 1, TokenType.EOF));
-		assertEquals("line non puo' essere minore di 1", lineZeroEx.getMessage());
+		ex = assertThrows(TokenException.class, () -> new Token(0, 1, TokenType.EOF));
+		assertEquals("line non puo' essere minore di 1", ex.getMessage());
 		
-		IllegalArgumentException negativeLineEx = assertThrows(IllegalArgumentException.class, () -> new Token(-1, 1, TokenType.EOF));
-		assertEquals("line non puo' essere minore di 1", negativeLineEx.getMessage());
+		ex = assertThrows(TokenException.class, () -> new Token(-1, 1, TokenType.EOF));
+		assertEquals("line non puo' essere minore di 1", ex.getMessage());
 		
-		IllegalArgumentException columnZeroEx = assertThrows(IllegalArgumentException.class, () -> new Token(1, 0, TokenType.EOF));
-		assertEquals("column non puo' essere minore di 1", columnZeroEx.getMessage());
+		ex = assertThrows(TokenException.class, () -> new Token(1, 0, TokenType.EOF));
+		assertEquals("column non puo' essere minore di 1", ex.getMessage());
 		
-		IllegalArgumentException negativeColumnEx = assertThrows(IllegalArgumentException.class, () -> new Token(1, -1, TokenType.EOF));
-		assertEquals("column non puo' essere minore di 1", negativeColumnEx.getMessage());
+		ex = assertThrows(TokenException.class, () -> new Token(1, -1, TokenType.EOF));
+		assertEquals("column non puo' essere minore di 1", ex.getMessage());
 	}
 	
 	@Test
@@ -48,23 +57,18 @@ class TestToken {
 		List<TokenType> tokenTypesWithValue = List.of(TokenType.values()).stream().filter(type -> type.hasValue()).collect(Collectors.toList());
 		List<TokenType> tokenTypesWithoutValue = List.of(TokenType.values()).stream().filter(type -> !type.hasValue()).collect(Collectors.toList());
 		
-		for (int i = 0; i < tokenTypesWithValue.size(); ++i) {
-			Token token = new Token(i + 1, i + 2, tokenTypesWithValue.get(i), "value");
-			assertEquals(String.format("[%d:%d] <%s, %s>", 
-					i + 1, 
-					i + 2, 
-					tokenTypesWithValue.get(i), 
-					tokenTypesWithValue.get(i).equals(TokenType.STRING) ? "\"value\"" : "value"
-				), token.toString());
+		for (TokenType type : tokenTypesWithValue) {
+			assertDoesNotThrow(() -> {
+				token = new Token(1, 1, type, "value");
+				assertEquals(String.format("[%d:%d] <%s, %s>", 1, 1, type, type.equals(TokenType.STRING) ? "\"value\"" : "value"), token.toString());
+			});
 		}
 
-		for (int i = 0; i < tokenTypesWithoutValue.size(); ++i) {
-			Token token = new Token(i + 1, i + 2, tokenTypesWithoutValue.get(i), "value");
-			assertEquals(String.format("[%d:%d] <%s>", 
-					i + 1, 
-					i + 2, 
-					tokenTypesWithoutValue.get(i)
-				), token.toString());
+		for (TokenType type : tokenTypesWithoutValue) {
+			assertDoesNotThrow(() -> {
+				token = new Token(1, 1, type, "value");
+				assertEquals(String.format("[%d:%d] <%s>", 1, 1, type), token.toString());
+			});
 		}
 	}
 }

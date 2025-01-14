@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 import abstractSyntaxTree.NodeProgram;
 import parser.Parser;
 import scanner.Scanner;
-import symbolTable.Register;
+import symbolTable.Registers;
 import symbolTable.SymbolTable;
 import visitor.CodeGeneratorVisitor;
 import visitor.InitializationCheckingVisitor;
@@ -25,7 +25,7 @@ class TestCodeGenerator {
 	}
 	
 	private SymbolTable						symbolTable;
-	private Register 						registers;
+	private Registers 						registers;
 	private NodeProgram 					program;
 	private TypeCheckingVisitor 			typeCheck;
 	private InitializationCheckingVisitor 	initCheck;
@@ -38,7 +38,7 @@ class TestCodeGenerator {
 	@BeforeEach
 	void initialize() {
 		symbolTable = new SymbolTable();
-		registers = new Register();
+		registers = new Registers();
 		typeCheck = new TypeCheckingVisitor(symbolTable, registers);
 		initCheck = new InitializationCheckingVisitor(symbolTable);
 		codeGen = new CodeGeneratorVisitor(symbolTable);

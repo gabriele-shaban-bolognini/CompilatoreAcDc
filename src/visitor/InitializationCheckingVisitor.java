@@ -14,6 +14,7 @@ import abstractSyntaxTree.NodePrint;
 import abstractSyntaxTree.NodeProgram;
 import compiler.CompilerError;
 import symbolTable.SymbolTable;
+import symbolTable.SymbolTableException;
 import symbolTable.Attributes;
 
 public class InitializationCheckingVisitor implements Visitor {
@@ -56,23 +57,29 @@ public class InitializationCheckingVisitor implements Visitor {
 	@Override
 	public void visit(NodeAssign node) {
 		String id = node.getId().getName();
-		Attributes attributes = symbolTable.get(id);
 		
-		node.getExpression().accept(this);
-
-		if (attributes == null) return;
-
-		if (!attributes.isInitialized()) {
-			attributes.setInitialized(true);
+		try {
+			Attributes attributes = symbolTable.get(id);
 			
-			String message = String.format("[%d:%d] %s %s inizializzato", 
-					node.getLine(),
-					node.getColumn(),
-					attributes.getType(),
-					id,
-					attributes.getDeclarationLine(),
-					attributes.getDeclarationColumn());
-			logMessage(message);
+			node.getExpression().accept(this);
+	
+			if (attributes == null) return;
+	
+			if (!attributes.isInitialized()) {
+				attributes.setInitialized(true);
+				
+				String message = String.format("[%d:%d] %s %s inizializzato", 
+						node.getLine(),
+						node.getColumn(),
+						attributes.getType(),
+						id,
+						attributes.getDeclarationLine(),
+						attributes.getDeclarationColumn());
+				logMessage(message);
+			}
+			
+		} catch (SymbolTableException e) {
+			logError(node.getLine(), node.getColumn(), e.getMessage());
 		}
 	}
 
@@ -94,61 +101,79 @@ public class InitializationCheckingVisitor implements Visitor {
 	@Override
 	public void visit(NodeDeclaration node) {
 		String id = node.getId().getName();
-		Attributes attributes = symbolTable.get(id);
-
-		if (attributes == null) return;
 		
-		if (node.getInitialization() != null) {
-			node.getInitialization().accept(this);
-			attributes.setInitialized(true);
+		try {
+			Attributes attributes = symbolTable.get(id);
+	
+			if (attributes == null) return;
 			
-			String message = String.format("[%d:%d] %s %s inizializzato", 
-					node.getLine(),
-					node.getColumn(),
-					attributes.getType(),
-					id,
-					attributes.getDeclarationLine(),
-					attributes.getDeclarationColumn());
-			logMessage(message);
+			if (node.getInitialization() != null) {
+				node.getInitialization().accept(this);
+				attributes.setInitialized(true);
+				
+				String message = String.format("[%d:%d] %s %s inizializzato", 
+						node.getLine(),
+						node.getColumn(),
+						attributes.getType(),
+						id,
+						attributes.getDeclarationLine(),
+						attributes.getDeclarationColumn());
+				logMessage(message);
+			}
+			else attributes.setInitialized(false);
+			
+		} catch (SymbolTableException e) {
+			logError(node.getLine(), node.getColumn(), e.getMessage());
 		}
-		else attributes.setInitialized(false);
 	}
 
 	@Override
 	public void visit(NodeDereference node) {
 		String id = node.getId().getName();
-		Attributes attributes = symbolTable.get(id);
 		
-		if (attributes == null) return;
-		
-		if (!attributes.isInitialized()) {
-			String errorMessage = String.format("[%d:%d] %s %s non inizializzato (dichiarato [%d:%d])", 
-					node.getLine(),
-					node.getColumn(),
-					attributes.getType(),
-					id,
-					attributes.getDeclarationLine(),
-					attributes.getDeclarationColumn());
-			logError(node.getLine(), node.getColumn(), errorMessage);
+		try {
+			Attributes attributes = symbolTable.get(id);
+			
+			if (attributes == null) return;
+			
+			if (!attributes.isInitialized()) {
+				String errorMessage = String.format("[%d:%d] %s %s non inizializzato (dichiarato [%d:%d])", 
+						node.getLine(),
+						node.getColumn(),
+						attributes.getType(),
+						id,
+						attributes.getDeclarationLine(),
+						attributes.getDeclarationColumn());
+				logError(node.getLine(), node.getColumn(), errorMessage);
+			}
+			
+		} catch (SymbolTableException e) {
+			logError(node.getLine(), node.getColumn(), e.getMessage());
 		}
 	}
 
 	@Override
 	public void visit(NodeId node) {
 		String id = node.getName();
-		Attributes attributes = symbolTable.get(id);
 		
-		if (attributes == null) return;
-		
-		if (!attributes.isInitialized()) {
-			String errorMessage = String.format("[%d:%d] %s %s non inizializzato (dichiarato [%d:%d])", 
-					node.getLine(),
-					node.getColumn(),
-					attributes.getType(),
-					id,
-					attributes.getDeclarationLine(),
-					attributes.getDeclarationColumn());
-			logError(node.getLine(), node.getColumn(), errorMessage);
+		try {
+			Attributes attributes = symbolTable.get(id);
+			
+			if (attributes == null) return;
+			
+			if (!attributes.isInitialized()) {
+				String errorMessage = String.format("[%d:%d] %s %s non inizializzato (dichiarato [%d:%d])", 
+						node.getLine(),
+						node.getColumn(),
+						attributes.getType(),
+						id,
+						attributes.getDeclarationLine(),
+						attributes.getDeclarationColumn());
+				logError(node.getLine(), node.getColumn(), errorMessage);
+			}
+			
+		} catch (SymbolTableException e) {
+			logError(node.getLine(), node.getColumn(), e.getMessage());
 		}
 	}
 

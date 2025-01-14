@@ -38,15 +38,15 @@ public class Token {
      * @param column la colonna nel file sorgente (deve essere >= 1)
      * @param type   il tipo del token (non puo' essere null)
      * @param value  il valore associato, oppure null se non applicabile
-     * @throws IllegalArgumentException se la riga o la colonna sono minori di 1
-     * @throws NullPointerException se il tipo e' null
+     * @throws TokenException se la riga o la colonna sono minori di 1
+     * @throws TokenException se il tipo e' null
      */
-	public Token(int line, int column, TokenType type, String value) {
+	public Token(int line, int column, TokenType type, String value) throws TokenException {
 		super();
 		
-		if (line < 1) 	  throw new IllegalArgumentException("line non puo' essere minore di 1");
-		if (column < 1)   throw new IllegalArgumentException("column non puo' essere minore di 1");
-		if (type == null) throw new NullPointerException("type non puo' essere null");
+		if (line < 1) 	  throw new TokenException("line non puo' essere minore di 1");
+		if (column < 1)   throw new TokenException("column non puo' essere minore di 1");
+		if (type == null) throw new TokenException("type non puo' essere null");
 		
 		this.line	= line;
 		this.column = column;
@@ -60,10 +60,10 @@ public class Token {
      * @param line   la riga nel file sorgente (deve essere >= 1)
      * @param column la colonna nel file sorgente (deve essere >= 1)
      * @param type   il tipo del token (non puo' essere null)
-     * @throws IllegalArgumentException se la riga o la colonna sono minori di 1
-     * @throws NullPointerException se il tipo e' null
+     * @throws TokenException se la riga o la colonna sono minori di 1
+     * @throws TokenException se il tipo e' null
      */
-	public Token(int line, int column, TokenType type) {
+	public Token(int line, int column, TokenType type) throws TokenException {
 		this(line, column, type, null);
 	}
 	

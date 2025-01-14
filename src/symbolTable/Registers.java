@@ -2,9 +2,8 @@ package symbolTable;
 
 import java.util.Iterator;
 import java.util.List;
-import java.util.NoSuchElementException;
 
-public class Register {
+public class Registers {
 
 	private static final List<Character>registers = List.of(
 			'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z',
@@ -13,14 +12,14 @@ public class Register {
 
 	private Iterator<Character> freeRegisters;
 	
-	public Register() {
+	public Registers() {
 		super();
 
 		clear();
 	}
 
-	public char newRegister() {
-		if (!freeRegisters.hasNext()) throw new NoSuchElementException("registri terminati");
+	public char newRegister() throws SymbolTableException {
+		if (!freeRegisters.hasNext()) throw new SymbolTableException("registri terminati");
 		
 		return freeRegisters.next();
 	}

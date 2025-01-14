@@ -13,7 +13,7 @@ import parser.Parser;
 import parser.SyntacticException;
 import scanner.LexicalException;
 import scanner.Scanner;
-import symbolTable.Register;
+import symbolTable.Registers;
 import symbolTable.SymbolTable;
 import visitor.CodeGeneratorVisitor;
 import visitor.InitializationCheckingVisitor;
@@ -28,7 +28,7 @@ public class Compiler {
 	
 	private final List<CompilerError> 	errors;
 	private final SymbolTable			symbolTable;
-	private final Register				registers;
+	private final Registers				registers;
 	private final String 				inputFileName;
 	private final boolean 				printLog;
 	private final int 					tabWidth;
@@ -54,7 +54,7 @@ public class Compiler {
 		
 		this.errors 		  = new ArrayList<>();
 		this.symbolTable	  = new SymbolTable();
-		this.registers	      = new Register();
+		this.registers	      = new Registers();
 		this.inputFileName 	  = inputFileName;
 		this.printLog 		  = printLog;
 		this.tabWidth 	      = tabWidth;

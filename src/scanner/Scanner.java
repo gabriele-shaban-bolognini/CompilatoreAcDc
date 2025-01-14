@@ -10,6 +10,7 @@ import java.util.Map;
 
 import compiler.CompilerError;
 import token.Token;
+import token.TokenException;
 import token.TokenType;
 
 /**
@@ -321,6 +322,11 @@ public class Scanner {
 			logError(exMessage);
 			throw new LexicalException(exMessage, e);
 			
+		} catch (TokenException e) {
+			String exMessage = "errore creazione token: " + e.getMessage();
+			logError(exMessage);
+			throw new LexicalException(exMessage, e);
+
 		} catch (LexicalException e) {
 			logError(lineOfCurrentToken, firstColumnOfCurrentToken, e.getMessage());
 			throw e;
@@ -347,8 +353,9 @@ public class Scanner {
 	 * @return il token di tipo stringa
 	 * @throws LexicalException se la stringa non è riconosciuta
 	 * @throws IOException se si verifica un errore di lettura
+	 * @throws TokenException se si verficano errori durante la creazione del token.
 	 */
-	private Token scanString() throws LexicalException, IOException {
+	private Token scanString() throws LexicalException, IOException, TokenException {
 		StringBuilder value = new StringBuilder();
 		readChar();
 		char nextChar = peekChar();
@@ -420,8 +427,9 @@ public class Scanner {
 	 * @return il token di tipo identificatore
 	 * @throws LexicalException se l'identificatore non è riconosciuto
 	 * @throws IOException se si verifica un errore di lettura
+	 * @throws TokenException  se si verficano errori durante la creazione del token.
 	 */
-    private Token scanId() throws LexicalException, IOException {
+    private Token scanId() throws LexicalException, IOException, TokenException {
 		StringBuilder value = new StringBuilder();
 		char nextChar = peekChar();
 
@@ -447,8 +455,9 @@ public class Scanner {
      * @return il token dell'operatore
      * @throws LexicalException se l'operatore non è riconosciuto
      * @throws IOException se si verifica un errore di lettura
+     * @throws TokenException se si verficano errori durante la creazione del token.
      */
-	private Token scanOperator() throws LexicalException, IOException {
+	private Token scanOperator() throws LexicalException, IOException, TokenException {
 		char currentChar = readChar();
 
 		if (peekChar() == '=') {
@@ -464,8 +473,9 @@ public class Scanner {
 	 * @return il token del delimitatore
 	 * @throws LexicalException se il delimitatore non è riconosciuto
 	 * @throws IOException se si verifica un errore di lettura
+	 * @throws TokenException se si verficano errori durante la creazione del token.
 	 */
-	private Token scanDelimiter() throws LexicalException, IOException {
+	private Token scanDelimiter() throws LexicalException, IOException, TokenException {
 		return new Token(line, firstColumnOfCurrentToken, delimiterTokenType.get(readChar()));
 	}
 
@@ -475,8 +485,9 @@ public class Scanner {
 	 * @return il token del numero
 	 * @throws LexicalException se il numero non è riconosciuto
 	 * @throws IOException se si verifica un errore di lettura
+	 * @throws TokenException se si verficano errori durante la creazione del token. 
 	 */
-	private Token scanNumber() throws LexicalException, IOException {
+	private Token scanNumber() throws LexicalException, IOException, TokenException {
 		StringBuilder value = new StringBuilder();
 		char nextChar = peekChar();
 
@@ -492,7 +503,8 @@ public class Scanner {
 
 			while (digits.contains(nextChar)) {
 				value.append(readChar());
-				if (++decimalsCount > 5) throw new LexicalException(String.format("[%d:%d] numero non riconosciuto (%s): piu' di 5 cifre decimali",
+				if (++decimalsCount > 5) 
+					throw new LexicalException(String.format("[%d:%d] numero non riconosciuto (%s): piu' di 5 cifre decimali",
 									lineOfCurrentToken, firstColumnOfCurrentToken, value.toString()));
 
 				nextChar = peekChar();

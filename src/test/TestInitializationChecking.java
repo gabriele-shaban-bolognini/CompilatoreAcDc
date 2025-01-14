@@ -12,7 +12,7 @@ import abstractSyntaxTree.NodeProgram;
 import compiler.CompilerError;
 import parser.Parser;
 import scanner.Scanner;
-import symbolTable.Register;
+import symbolTable.Registers;
 import symbolTable.SymbolTable;
 import visitor.InitializationCheckingVisitor;
 import visitor.TypeCheckingVisitor;
@@ -26,7 +26,7 @@ class TestInitializationChecking {
 	}
 	
 	private SymbolTable						symbolTable;
-	private Register 						registers;
+	private Registers 						registers;
 	private NodeProgram 					program;
 	private TypeCheckingVisitor 			typeCheck;
 	private InitializationCheckingVisitor 	initCheck;
@@ -39,7 +39,7 @@ class TestInitializationChecking {
 	@BeforeEach
 	void initialize() {
 		symbolTable = new SymbolTable();
-		registers = new Register();
+		registers = new Registers();
 		typeCheck = new TypeCheckingVisitor(symbolTable, registers);
 		initCheck = new InitializationCheckingVisitor(symbolTable);
 	}

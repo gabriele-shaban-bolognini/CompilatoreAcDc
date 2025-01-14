@@ -23,15 +23,15 @@ public class SymbolTable {
 		return string.toString();
 	}
 
-	public Attributes put(String id, Attributes attributes) {
-		if (id == null) 		throw new NullPointerException("id non puo' essere null");
-		if (attributes == null) throw new NullPointerException("attributes non puo' essere null");
+	public Attributes put(String id, Attributes attributes) throws SymbolTableException {
+		if (id == null) 		throw new SymbolTableException("id non puo' essere null");
+		if (attributes == null) throw new SymbolTableException("attributes non puo' essere null");
 		
 		return table.put(id, attributes);
 	}
 	
-	public Attributes get(String id) {
-		if (id == null) throw new NullPointerException("id non puo' essere null");
+	public Attributes get(String id) throws SymbolTableException {
+		if (id == null) throw new SymbolTableException("id non puo' essere null");
 		
 		return table.get(id);
 	}
