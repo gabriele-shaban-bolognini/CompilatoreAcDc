@@ -2,10 +2,29 @@ package abstractSyntaxTree;
 
 import visitor.Visitor;
 
+/**
+ * Classe che rappresenta un identificatore all'interno dell'albero sintattico astratto (AST).
+ * Estende la classe {@link NodeAST}, includendo informazioni sulla posizione nel codice sorgente.
+ * 
+ * @see NodeAST
+ * @author Gabriele Shaban Bolognini [Matricola: 20050322]
+ */
 public class NodeId extends NodeAST {
 
+	/** 
+	 * Il nome dell'identificatore. 
+	 */
 	private final String name;
 	
+	/**
+     * Costruttore per creare un nodo che rappresenta un identificatore.
+     * 
+     * @param line la riga del codice sorgente (deve essere maggiore o uguale a 1)
+     * @param column la colonna del codice sorgente (deve essere maggiore o uguale a 1)
+     * @param name il nome dell'identificatore (non puo' essere null)
+     * @throws ASTException se {@code line} o {@code column} sono minori di 1
+     * @throws ASTException se {@code name} e' null
+     */
 	public NodeId(int line, int column, String name) throws ASTException {
 		super(line, column);
 		
@@ -19,6 +38,11 @@ public class NodeId extends NodeAST {
 		return String.format("[%d:%d] <NodeId name=%s>", line, column, name);
 	}
 
+	/**
+     * Restituisce il nome dell'identificatore.
+     * 
+     * @return il nome dell'identificatore
+     */
 	public String getName() {
 		return name;
 	}
