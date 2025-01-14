@@ -1,0 +1,123 @@
+package abstractSyntaxTree;
+
+import visitor.Visitor;
+
+/**
+ * Classe che rappresenta un'operazione binaria nell'abstract syntax tree (AST).
+ * Estende la classe {@link NodeExpression}, includendo informazioni sulla posizione nel codice sorgente.
+ * 
+ * @see NodeExpression
+ * @see LanguageOperator
+ * @author Gabriele Shaban Bolognini [Matricola: 20050322]
+ */
+public class NodeBinaryOperation extends NodeExpression {
+
+	/** 
+	 * L'operatore dell'operazione. 
+	 */
+	private final LanguageOperator operator;
+	
+	/** 
+	 * L'operando sinistro dell'operazione. 
+	 */
+	private NodeExpression left;
+	
+	/** 
+	 * L'operando destro dell'operazione. 
+	 */
+	private NodeExpression right;
+	
+	/**
+     * Costruttore per creare un nodo che rappresenta un'operazione binaria.
+     * 
+     * @param line la riga del codice sorgente (deve essere maggiore o uguale a 1)
+     * @param column la colonna del codice sorgente (deve essere maggiore o uguale a 1)
+     * @param left l'operando sinistro (non puo' essere null)
+     * @param operator l'operatore dell'operazione (non puo' essere null)
+     * @param right l'operando destro (non puo' essere null)
+     * @throws IllegalArgumentException se {@code line} o {@code column} sono minori di 1
+     * @throws NullPointerException se {@code left}, {@code operator} o {@code right} sono null
+     */
+	public NodeBinaryOperation(int line, int column, NodeExpression left, LanguageOperator operator, NodeExpression right) {
+		super(line, column);
+		
+		if (operator == null) throw new NullPointerException("operator non puo' essere null");
+
+		setLeft(left);
+		setRight(right);
+		
+		this.operator = operator;
+	}
+
+	@Override
+	public String toString() {
+		return String.format("[%d:%d] <NodeBinaryOperation left=%s, operator=%s, right=%s>", line, column, left, operator, right);
+	}
+
+	/**
+     * Restituisce l'operando sinistro dell'operazione binaria.
+     * 
+     * @return l'operando sinistro
+     */
+	public NodeExpression getLeft() {
+		return left;
+	}
+
+	/**
+     * Restituisce l'operatore dell'operazione binaria.
+     * 
+     * @return l'operatore
+     */
+	public LanguageOperator getOperator() {
+		return operator;
+	}
+
+	/**
+     * Restituisce l'operando destro dell'operazione binaria.
+     * 
+     * @return l'operando destro
+     */
+	public NodeExpression getRight() {
+		return right;
+	}
+
+	@Override
+	public int getLine() {
+		return line;
+	}
+
+	@Override
+	public int getColumn() {
+		return column;
+	}
+	
+	/**
+     * Imposta l'operando sinistro dell'operazione binaria.
+     * 
+     * @param left l'operando sinistro (non puo' essere null)
+     * @throws NullPointerException se {@code left} e' null
+     */
+	public void setLeft(NodeExpression left) {
+		if (left == null) throw new NullPointerException("left non puo' essere null");
+		
+		this.left = left;
+	}
+
+	/**
+     * Imposta l'operando destro dell'operazione binaria.
+     * 
+     * @param right l'operando destro (non puo' essere null)
+     * @throws NullPointerException se {@code right} e' null
+     */
+	public void setRight(NodeExpression right) {
+		if (right == null) throw new NullPointerException("right non puo' essere null");
+		
+		this.right = right;
+	}
+
+	@Override
+	public void accept(Visitor visitor) {
+		visitor.visit(this);
+	}
+	
+}
