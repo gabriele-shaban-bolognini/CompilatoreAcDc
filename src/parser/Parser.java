@@ -25,25 +25,26 @@ import scanner.Scanner;
 import token.Token;
 import token.TokenType;
 
-/*
+/* Regole di produzione:
+ * 
  * Num. 	LHS 	RHS 			Predict
  * 0. 		Prg 	DSs $ 			{ TYFLOAT, TYINT, TYSTRING, ID, PRINT, EOF }
  * 1. 		DSs 	Dcl DSs 		{ TYFLOAT, TYINT, TYSTRING }
  * 2. 		DSs 	Stm DSs 		{ ID, PRINT }
- * 3. 		DSs 	&epsilon; 				{ EOF }
+ * 3. 		DSs 	ε 				{ EOF }
  * 4. 		Dcl 	Ty id DclP 		{ TYFLOAT, TYINT, TYSTRING }
  * 5. 		DclP 	; 				{ SEMI }
  * 6. 		DclP 	= Exp; 			{ ASSIGN }
- * 7. 		Stm 	id opAss Exp; 	{ ID }
+ * 7. 		Stm 	id Op Exp; 		{ ID }
  * 8. 		Stm 	print id; 		{ PRINT }
  * 9. 		Exp 	Tr ExpP 		{ ID, FLOAT, INT, STRING }
  * 10. 		ExpP 	+Tr ExpP 		{ PLUS }
  * 11. 		ExpP 	-Tr ExpP 		{ MINUS }
- * 12. 		ExpP 	&epsilon; 				{ SEMI }
+ * 12. 		ExpP 	ε 				{ SEMI }
  * 13. 		Tr 		Val TrP 		{ ID, FLOAT, INT, STRING }
  * 14. 		TrP 	*Val TrP 		{ TIMES }
  * 15. 		TrP 	/Val TrP 		{ DIVIDE }
- * 16. 		TrP 	&epsilon; 				{ MINUS, PLUS, SEMI }
+ * 16. 		TrP 	ε 				{ MINUS, PLUS, SEMI }
  * 17. 		Ty 		float 			{ TYFLOAT }
  * 18. 		Ty 		int 			{ TYINT }
  * 19. 		Ty 		string 			{ TYSTRING }
@@ -51,6 +52,8 @@ import token.TokenType;
  * 21. 		Val 	floatVal 		{ FLOAT }
  * 22. 		Val 	stringVal 		{ STRING }
  * 23. 		Val 	id 				{ ID }
+ * 24.		Op		=				{ ASSIGN }
+ * 25.		Op		opAss			{ OP_ASSIGN }
  */
 
 /**
@@ -113,7 +116,7 @@ import token.TokenType;
  *     <tr>
  *       <td>7.</td>
  *       <td>Stm</td>
- *       <td>id opAss Exp;</td>
+ *       <td>id Op Exp;</td>
  *       <td>{ ID }</td>
  *     </tr>
  *     <tr>
@@ -211,6 +214,18 @@ import token.TokenType;
  *       <td>Val</td>
  *       <td>id</td>
  *       <td>{ ID }</td>
+ *     </tr>
+ *     <tr>
+ *       <td>24.</td>
+ *       <td>Op</td>
+ *       <td>=</td>
+ *       <td>{ ASSIGN }</td>
+ *     </tr>
+ *     <tr>
+ *       <td>25.</td>
+ *       <td>Op</td>
+ *       <td>opAss</td>
+ *       <td>{ OP_ASSIGN }</td>
  *     </tr>
  *   </tbody>
  * </table>
@@ -595,7 +610,7 @@ public class Parser {
 	 *     <tr>
 	 *       <td>7.</td>
 	 *       <td>Stm</td>
-	 *       <td>id opAss Exp;</td>
+	 *       <td>id Op Exp;</td>
 	 *       <td>{ ID }</td>
 	 *     </tr>
 	 *     <tr>
@@ -615,25 +630,17 @@ public class Parser {
 	private NodeStatement parseStm() throws SyntacticException, LexicalException, ASTException {
 		Token token = scanner.peekToken();
 		NodeId id;
+		LanguageOperator operator;
 		NodeExpression expression;
 		NodeStatement statement;
 
 		switch (token.getType()) {
 			case ID: 
 				id = new NodeId(token.getLine(), token.getColumn(), match(TokenType.ID).getValue());
-
-				if (scanner.peekToken().getType() == TokenType.OP_ASSIGN) {
-					Token opAssign = match(TokenType.OP_ASSIGN);
-					expression = parseExp();
-					statement = new NodeAssign(token.getLine(), token.getColumn(), id, LanguageOperator.getLanguageOperator(opAssign.getValue()), expression);
-					match(TokenType.SEMI);
-				} 
-				else {
-					match(TokenType.ASSIGN);
-					expression = parseExp();
-					statement = new NodeAssign(token.getLine(), token.getColumn(), id, null, expression);
-					match(TokenType.SEMI);
-				}
+				operator = parseOp();
+				expression = parseExp();
+				match(TokenType.SEMI);
+				statement = new NodeAssign(token.getLine(), token.getColumn(), id, operator, expression);
 				break;
 		
 			case PRINT: 
@@ -1042,6 +1049,62 @@ public class Parser {
 		}
 
 		return expression;
+	}
+	
+	/**
+	 * Analizza un operatore di assegnamento. Implementa le regole:
+	 * 
+	 * <table border="1">
+	 *   <thead>
+	 *     <tr>
+	 *       <th>Num.</th>
+	 *       <th>LHS</th>
+	 *       <th>RHS</th>
+	 *       <th>Predict</th>
+	 *     </tr>
+	 *   </thead>
+	 *   <tbody>
+	 *     <tr>
+	 *       <td>24.</td>
+	 *       <td>Op</td>
+	 *       <td>=</td>
+	 *       <td>{ ASSIGN }</td>
+	 *     </tr>
+	 *     <tr>
+	 *       <td>25.</td>
+	 *       <td>Op</td>
+	 *       <td>opAss</td>
+	 *       <td>{ OP_ASSIGN }</td>
+	 *     </tr>
+	 *   </tbody>
+	 * </table> 
+	 * 
+	 * @return l'operatore di assegnamento.
+	 * @throws SyntacticException se si verificano errori sintattici.
+     * @throws LexicalException se si verificano errori lessicali.
+	 */
+	private LanguageOperator parseOp() throws SyntacticException, LexicalException {
+		Token token = scanner.peekToken();
+		LanguageOperator operator;
+
+		switch (token.getType()) {
+			case ASSIGN: 
+				match(TokenType.ASSIGN);
+				operator = null;
+				break;
+		
+			case OP_ASSIGN: 
+				operator = LanguageOperator.getLanguageOperator(match(TokenType.OP_ASSIGN).getValue());
+				break;
+		
+			default: 
+				scanner.close();
+				String exMessage = "operatore non riconosciuto: " + token.toString();
+				logError(token.getLine(), token.getColumn(), exMessage);
+				throw new SyntacticException(exMessage);
+		}
+
+		return operator;
 	}
 
 	/**

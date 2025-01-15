@@ -1,6 +1,6 @@
 package abstractSyntaxTree;
 
-import java.util.List;
+import java.util.Arrays;
 
 /**
  * Enumera gli operatori del linguaggio supportati.
@@ -61,7 +61,7 @@ public enum LanguageOperator {
      * @return l'oggetto {@code LanguageOperator} corrispondente o {@code null} se non trovato
      */
 	public static LanguageOperator getLanguageOperator(String value) {
-		return List.of(LanguageOperator.values()).stream()
+		return Arrays.stream(LanguageOperator.values())
 				.filter(op -> op.languageOperatorToString.contentEquals(value))
 				.findFirst()
 				.orElse(null);
