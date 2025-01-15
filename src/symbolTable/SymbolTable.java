@@ -18,19 +18,13 @@ public class SymbolTable {
 
 	@Override
 	public String toString() {
-		List<Entry<String, Attributes>> entries = new ArrayList<>();
+		List<Entry<String, Attributes>> entries = new ArrayList<>(table.entrySet());
 		StringBuilder string = new StringBuilder("+-------------------------------+\n"
 	   		 	 							   + "|         Symbol Table          |\n"
 	   		 	 							   + "+-------------------------------+\n");
 		
-		for (Entry<String, Attributes> entry : table.entrySet()) entries.add(entry);
-		entries.sort((entry1, entry2) -> {
-			int lineComparison = Integer.compare(entry1.getValue().getDeclarationLine(), entry2.getValue().getDeclarationLine());
-			int columnComparison = Integer.compare(entry1.getValue().getDeclarationColumn(), entry2.getValue().getDeclarationColumn());
-			
-			return lineComparison != 0 ? lineComparison : columnComparison;
-		});
-		for (Entry<String, Attributes> entry : entries) string.append("<").append(entry.getKey()).append(", ").append(entry.getValue()).append(">\n");
+		entries.sort((entry1, entry2) -> Character.compare(entry1.getValue().getRegister(), entry2.getValue().getRegister()));
+		entries.stream().forEach(entry -> string.append("<").append(entry.getKey()).append(", ").append(entry.getValue()).append(">\n"));
 		
 		return string.toString();
 	}
