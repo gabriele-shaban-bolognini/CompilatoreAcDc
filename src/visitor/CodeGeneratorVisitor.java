@@ -65,6 +65,12 @@ public class CodeGeneratorVisitor implements Visitor {
 
 	@Override
 	public void visit(NodeAssign node) {
+		if (node == null) {
+			logError("node non puo' essere null");
+
+			return;
+		}
+	
 		int line = node.getLine();
 		int column = node.getColumn();
 		LanguageOperator operator = node.getOperator();
@@ -109,6 +115,12 @@ public class CodeGeneratorVisitor implements Visitor {
 
 	@Override
 	public void visit(NodeBinaryOperation node) {
+		if (node == null) {
+			logError("node non puo' essere null");
+
+			return;
+		}
+	
 		node.getLeft().accept(this);
 		node.getRight().accept(this);
 		code.append(node.getOperator().toString()).append(' ');
@@ -118,6 +130,12 @@ public class CodeGeneratorVisitor implements Visitor {
 
 	@Override
 	public void visit(NodeConstant node) {
+		if (node == null) {
+			logError("node non puo' essere null");
+
+			return;
+		}
+	
 		if (node.getType() == LanguageType.STRING) code.append("[").append(node.getValue()).append("]");
 		else code.append(node.getValue());
 		
@@ -126,6 +144,12 @@ public class CodeGeneratorVisitor implements Visitor {
 
 	@Override
 	public void visit(NodeConvert node) {
+		if (node == null) {
+			logError("node non puo' essere null");
+
+			return;
+		}
+	
 		node.getExpression().accept(this);
 		code.append("5 k ");
 		
@@ -134,6 +158,12 @@ public class CodeGeneratorVisitor implements Visitor {
 
 	@Override
 	public void visit(NodeDeclaration node) {
+		if (node == null) {
+			logError("node non puo' essere null");
+
+			return;
+		}
+	
 		NodeExpression initialization = node.getInitialization();
 		
 		if (initialization != null) {
@@ -148,6 +178,12 @@ public class CodeGeneratorVisitor implements Visitor {
 
 	@Override
 	public void visit(NodeDereference node) {
+		if (node == null) {
+			logError("node non puo' essere null");
+
+			return;
+		}
+	
 		code.append('l');
 		node.getId().accept(this);
 		code.append(' ');
@@ -157,6 +193,12 @@ public class CodeGeneratorVisitor implements Visitor {
 
 	@Override
 	public void visit(NodeId node) {
+		if (node == null) {
+			logError("node non puo' essere null");
+
+			return;
+		}
+	
 		int line = node.getLine();
 		int column = node.getColumn();
 		Attributes attributes;
@@ -184,6 +226,12 @@ public class CodeGeneratorVisitor implements Visitor {
 
 	@Override
 	public void visit(NodePrint node) {
+		if (node == null) {
+			logError("node non puo' essere null");
+
+			return;
+		}
+	
 		int line = node.getLine();
 		int column = node.getColumn();
 		Attributes attributes;
@@ -212,6 +260,12 @@ public class CodeGeneratorVisitor implements Visitor {
 
 	@Override
 	public void visit(NodeProgram node) {
+		if (node == null) {
+			logError("node non puo' essere null");
+
+			return;
+		}
+	
 		node.getDeclarationsStatements().forEach(ds -> ds.accept(this));
 		
 		logMessage("generazione codice conclusa");
@@ -221,9 +275,12 @@ public class CodeGeneratorVisitor implements Visitor {
 		log.append("[+] ").append(message).append("\n");
 	}
 	
-	private void logError(int line, int column, String errorMessage) {
+	private void logError(String errorMessage) {
 		log.append("[-] ").append(errorMessage).append("\n");
-		errors.add(new CompilerError(line, column, errorMessage));
 	}
 	
+	private void logError(int line, int column, String errorMessage) {
+		logError(errorMessage);
+		errors.add(new CompilerError(line, column, errorMessage));
+	}
 }

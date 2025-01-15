@@ -84,6 +84,13 @@ public class TypeCheckingVisitor implements Visitor {
 	
 	@Override
 	public void visit(NodeAssign node) {
+		if (node == null) {
+			logError("node non puo' essere null");
+
+			visitResult = TypeDescriptor.ERROR;
+			return;
+		}
+		
 		int line = node.getLine();
 		int column = node.getColumn();
 		String name = node.getId().getName();
@@ -153,6 +160,13 @@ public class TypeCheckingVisitor implements Visitor {
 
 	@Override
 	public void visit(NodeBinaryOperation node) {
+		if (node == null) {
+			logError("node non puo' essere null");
+
+			visitResult = TypeDescriptor.ERROR;
+			return;
+		}
+	
 		int line = node.getLine();
 		int column = node.getColumn();
 		
@@ -221,6 +235,13 @@ public class TypeCheckingVisitor implements Visitor {
 
 	@Override
 	public void visit(NodeConstant node) {
+		if (node == null) {
+			logError("node non puo' essere null");
+
+			visitResult = TypeDescriptor.ERROR;
+			return;
+		}
+	
 		LanguageType type = node.getType();
 		int line = node.getLine();
 		int column = node.getColumn();
@@ -248,11 +269,25 @@ public class TypeCheckingVisitor implements Visitor {
 
 	@Override
 	public void visit(NodeConvert node) {
+		if (node == null) {
+			logError("node non puo' essere null");
+
+			visitResult = TypeDescriptor.ERROR;
+			return;
+		}
+	
 		visitResult = TypeDescriptor.FLOAT;
 	}
 
 	@Override
 	public void visit(NodeDeclaration node) {
+		if (node == null) {
+			logError("node non puo' essere null");
+
+			visitResult = TypeDescriptor.ERROR;
+			return;
+		}
+	
 		LanguageType type = node.getType();
 		String id = node.getId().getName();
 		NodeExpression initialization = node.getInitialization();
@@ -353,11 +388,25 @@ public class TypeCheckingVisitor implements Visitor {
 
 	@Override
 	public void visit(NodeDereference node) {
+		if (node == null) {
+			logError("node non puo' essere null");
+
+			visitResult = TypeDescriptor.ERROR;
+			return;
+		}
+	
 		node.getId().accept(this);
 	}
 
 	@Override
 	public void visit(NodeId node) {
+		if (node == null) {
+			logError("node non puo' essere null");
+
+			visitResult = TypeDescriptor.ERROR;
+			return;
+		}
+	
 		String id = node.getName();
 		LanguageType type;
 		Attributes attributes;
@@ -407,12 +456,26 @@ public class TypeCheckingVisitor implements Visitor {
 
 	@Override
 	public void visit(NodePrint node) {
+		if (node == null) {
+			logError("node non puo' essere null");
+
+			visitResult = TypeDescriptor.ERROR;
+			return;
+		}
+	
 		node.getId().accept(this);
 		if (!visitResult.equals(TypeDescriptor.ERROR)) visitResult = TypeDescriptor.OK;
 	}
 
 	@Override
 	public void visit(NodeProgram node) {
+		if (node == null) {
+			logError("node non puo' essere null");
+
+			visitResult = TypeDescriptor.ERROR;
+			return;
+		}
+	
 		node.getDeclarationsStatements().forEach(ds -> ds.accept(this));
 		
 		logMessage("type checking concluso");
@@ -422,9 +485,12 @@ public class TypeCheckingVisitor implements Visitor {
 		log.append("[+] ").append(message).append("\n");
 	}
 	
-	private void logError(int line, int column, String errorMessage) {
+	private void logError(String errorMessage) {
 		log.append("[-] ").append(errorMessage).append("\n");
-		errors.add(new CompilerError(line, column, errorMessage));
 	}
 	
+	private void logError(int line, int column, String errorMessage) {
+		logError(errorMessage);
+		errors.add(new CompilerError(line, column, errorMessage));
+	}
 }
