@@ -72,7 +72,12 @@ public class InitializationCheckingVisitor implements Visitor {
 		
 		node.getExpression().accept(this);
 		
-		if (attributes == null) return;
+		if (attributes == null) {
+			String errorMessage = String.format("[%d:%d] %s non e' definito", line, column, id);
+			logError(line, column, errorMessage);
+
+			return;
+		}
 
 		if (!attributes.isInitialized()) {
 			attributes.setInitialized(true);
@@ -100,31 +105,36 @@ public class InitializationCheckingVisitor implements Visitor {
 
 	@Override
 	public void visit(NodeDeclaration node) {
+		int line = node.getLine();
+		int column = node.getColumn();
 		String id = node.getId().getName();
+		Attributes attributes;
 		
 		try {
-			Attributes attributes = symbolTable.get(id);
+			attributes = symbolTable.get(id);
 	
-			if (attributes == null) return;
-			
-			if (node.getInitialization() != null) {
-				node.getInitialization().accept(this);
-				attributes.setInitialized(true);
-				
-				String message = String.format("[%d:%d] %s %s inizializzato (dichiarato [%d:%d])", 
-						node.getLine(),
-						node.getColumn(),
-						attributes.getType(),
-						id,
-						attributes.getDeclarationLine(),
-						attributes.getDeclarationColumn());
-				logMessage(message);
-			}
-			else attributes.setInitialized(false);
-			
 		} catch (SymbolTableException e) {
 			logError(node.getLine(), node.getColumn(), e.getMessage());
+			
+			return;
 		}
+		
+		if (attributes == null) {
+			String errorMessage = String.format("[%d:%d] %s non e' definito", line, column, id);
+			logError(line, column, errorMessage);
+
+			return;
+		}
+		
+		if (node.getInitialization() != null) {
+			node.getInitialization().accept(this);
+			attributes.setInitialized(true);
+			
+			String message = String.format("[%d:%d] %s %s inizializzato (dichiarato [%d:%d])", 
+					line, column, attributes.getType(), id, attributes.getDeclarationLine(), attributes.getDeclarationColumn());
+			logMessage(message);
+		}
+		else attributes.setInitialized(false);
 	}
 
 	@Override
@@ -148,7 +158,12 @@ public class InitializationCheckingVisitor implements Visitor {
 			return;
 		}
 		
-		if (attributes == null) return;
+		if (attributes == null) {
+			String errorMessage = String.format("[%d:%d] %s non e' definito", line, column, name);
+			logError(line, column, errorMessage);
+
+			return;
+		}
 		
 		if (!attributes.isInitialized()) {
 			String errorMessage = String.format("[%d:%d] %s %s non inizializzato (dichiarato [%d:%d])", 

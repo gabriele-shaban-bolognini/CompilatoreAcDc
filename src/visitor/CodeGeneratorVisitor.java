@@ -169,6 +169,13 @@ public class CodeGeneratorVisitor implements Visitor {
 		
 			return;
 		}
+		
+		if (attributes == null) {
+			String errorMessage = String.format("[%d:%d] %s non e' definito", line, column, node.getName());
+			logError(line, column, errorMessage);
+
+			return;
+		}
 
 		code.append(attributes.getRegister()).append(' ');
 		
@@ -186,6 +193,13 @@ public class CodeGeneratorVisitor implements Visitor {
 			
 		} catch (SymbolTableException e) {
 			logError(line, column, e.getMessage());
+			return;
+		}
+		
+		if (attributes == null) {
+			String errorMessage = String.format("[%d:%d] %s non e' definito", line, column, node.getId().getName());
+			logError(line, column, errorMessage);
+
 			return;
 		}
 		
