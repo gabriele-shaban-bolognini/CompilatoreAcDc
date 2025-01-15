@@ -11,6 +11,7 @@ import abstractSyntaxTree.NodeConstant;
 import abstractSyntaxTree.NodeConvert;
 import abstractSyntaxTree.NodeDeclaration;
 import abstractSyntaxTree.NodeDereference;
+import abstractSyntaxTree.NodeExpression;
 import abstractSyntaxTree.NodeId;
 import abstractSyntaxTree.NodePrint;
 import abstractSyntaxTree.NodeProgram;
@@ -64,76 +65,68 @@ public class CodeGeneratorVisitor implements Visitor {
 
 	@Override
 	public void visit(NodeAssign node) {
-		Attributes attributes;
-		
-		try {
-			attributes = symbolTable.get(node.getId().getName());
-			
-		} catch (SymbolTableException e) {
-			logError(node.getLine(), node.getColumn(), e.getMessage());
-			return;
-		}
-		
-		char register = attributes.getRegister();
+		int line = node.getLine();
+		int column = node.getColumn();
 		LanguageOperator operator = node.getOperator();
-
+		NodeId id = node.getId();
+		NodeExpression expression = node.getExpression();
 		
-		if (operator == null) node.getExpression().accept(this);
+		if (operator == null) expression.accept(this);
 		else {
-			code.append(String.format("l%c ", register));
-			node.getExpression().accept(this);
+			code.append('l');
+			id.accept(this);
+			code.append(' ');
+			expression.accept(this);
 			
 			switch (operator) {
-				case PLUS:  {
-					code.append("+");
+				case PLUS:  
+					code.append('+');
 					break;
-				}
-				case MINUS:  {
-					code.append("-");
+
+				case MINUS:  
+					code.append('-');
 					break;
-				}
-				case TIMES:  {
-					code.append("*");
+
+				case TIMES:  
+					code.append('*');
 					break;
-				}
-				case DIVIDE:  {
-					code.append("/");
+
+				case DIVIDE:  
+					code.append('/');
 					break;
-				}
-				default: {
-					logError(node.getLine(), node.getColumn(),
-							String.format("[%d:%d] operatore %s non supportato", 
-									node.getLine(),
-									node.getColumn(), 
-									node.getOperator()));
-				}
-				
+
+				default: 
+					logError(line, column, String.format("[%d:%d] operatore %s non supportato", line, column, operator));
 			}
 			
 		}
-		code.append(String.format(" s%c 0 k\n", register));
+		code.append(" s");
+		id.accept(this);
+		code.append(" 0 k\n");
 		
-		logMessage(String.format("[%d:%d] generazione assegnamento", node.getLine(), node.getColumn()));
+		logMessage(String.format("[%d:%d] generazione assegnamento", line, column));
 	}
 
 	@Override
 	public void visit(NodeBinaryOperation node) {
 		node.getLeft().accept(this);
 		node.getRight().accept(this);
-		code.append(node.getOperator().toString()).append(" ");
+		code.append(node.getOperator().toString()).append(' ');
 		
 		logMessage(String.format("[%d:%d] generazione operazione binaria", node.getLine(), node.getColumn()));
 	}
 
 	@Override
 	public void visit(NodeConstant node) {
-		code.append(node.getType() == LanguageType.STRING ? "[" + node.getValue() + "]" : node.getValue()).append(" ");
+		if (node.getType() == LanguageType.STRING) code.append("[").append(node.getValue()).append("]");
+		else code.append(node.getValue());
+		
+		code.append(' ');
 	}
 
 	@Override
 	public void visit(NodeConvert node) {
 		node.getExpression().accept(this);
-		
 		code.append("5 k ");
 		
 		logMessage(String.format("[%d:%d] generazione conversione in float", node.getLine(), node.getColumn()));
@@ -141,19 +134,13 @@ public class CodeGeneratorVisitor implements Visitor {
 
 	@Override
 	public void visit(NodeDeclaration node) {
-		Attributes attributes;
+		NodeExpression initialization = node.getInitialization();
 		
-		try {
-			attributes = symbolTable.get(node.getId().getName());
-			
-		} catch (SymbolTableException e) {
-			logError(node.getLine(), node.getColumn(), e.getMessage());
-			return;
-		}
-		
-		if (node.getInitialization() != null) {
-			node.getInitialization().accept(this);
-			code.append("s").append(attributes.getRegister()).append(" 0 k\n");
+		if (initialization != null) {
+			initialization.accept(this);
+			code.append('s');
+			node.getId().accept(this);
+			code.append(" 0 k\n");
 		}
 		
 		logMessage(String.format("[%d:%d] generazione dichiarazione", node.getLine(), node.getColumn()));
@@ -161,45 +148,58 @@ public class CodeGeneratorVisitor implements Visitor {
 
 	@Override
 	public void visit(NodeDereference node) {
-		Attributes attributes;
-		
-		try {
-			attributes = symbolTable.get(node.getId().getName());
-			
-		} catch (SymbolTableException e) {
-			logError(node.getLine(), node.getColumn(), e.getMessage());
-			return;
-		}
-		
-		code.append("l").append(attributes.getRegister()).append(" ");
+		code.append('l');
+		node.getId().accept(this);
+		code.append(' ');
 
 		logMessage(String.format("[%d:%d] generazione dereferenziamento", node.getLine(), node.getColumn()));
 	}
 
 	@Override
 	public void visit(NodeId node) {
+		int line = node.getLine();
+		int column = node.getColumn();
+		Attributes attributes;
+		
+		try {
+			attributes = symbolTable.get(node.getName());
+			
+		} catch (SymbolTableException e) {
+			logError(line, column, e.getMessage());
+		
+			return;
+		}
+
+		code.append(attributes.getRegister()).append(' ');
+		
+		logMessage(String.format("[%d:%d] generazione id", line, column));
 	}
 
 	@Override
 	public void visit(NodePrint node) {
+		int line = node.getLine();
+		int column = node.getColumn();
 		Attributes attributes;
 		
 		try {
 			attributes = symbolTable.get(node.getId().getName());
 			
 		} catch (SymbolTableException e) {
-			logError(node.getLine(), node.getColumn(), e.getMessage());
+			logError(line, column, e.getMessage());
 			return;
 		}
 		
-		code.append("l").append(attributes.getRegister()).append(attributes.getType().equals(LanguageType.STRING) ? " P\n" : " p P\n");
+		code.append("l");
+		node.getId().accept(this);
+		code.append(attributes.getType().equals(LanguageType.STRING) ? " P\n" : " p P\n");
 
-		logMessage(String.format("[%d:%d] generazione stampa", node.getLine(), node.getColumn()));
+		logMessage(String.format("[%d:%d] generazione stampa", line, column));
 	}
 
 	@Override
 	public void visit(NodeProgram node) {
 		node.getDeclarationsStatements().forEach(ds -> ds.accept(this));
+		
 		logMessage("generazione codice conclusa");
 	}
 

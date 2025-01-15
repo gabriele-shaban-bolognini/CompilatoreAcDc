@@ -40,19 +40,19 @@ public class TypeCheckingVisitor implements Visitor {
 	}
 	
 	private final SymbolTable			symbolTable;
-	private final Registers				register;
+	private final Registers				registers;
 	private final List<CompilerError>	errors;
 	private final StringBuilder 		log;
 	private 	  TypeDescriptor 		visitResult;
 	
-	public TypeCheckingVisitor(SymbolTable symbolTable, Registers register) throws VisitorException {
+	public TypeCheckingVisitor(SymbolTable symbolTable, Registers registers) throws VisitorException {
 		super();
 		
 		if (symbolTable == null) throw new VisitorException("symbolTable non puo' essere null");
-		if (register == null) 	 throw new VisitorException("register non puo' essere null");
+		if (registers == null) 	 throw new VisitorException("registers non puo' essere null");
 		
 		this.symbolTable = symbolTable;
-		this.register 	 = register;
+		this.registers 	 = registers;
 		this.errors 	 = new ArrayList<>();
 		this.log 		 = new StringBuilder("+-------------------------------+\n"
 										   + "|         Type Checking         |\n"
@@ -63,8 +63,8 @@ public class TypeCheckingVisitor implements Visitor {
 		return symbolTable;
 	}
 
-	public Registers getRegister() {
-		return register;
+	public Registers getRegisters() {
+		return registers;
 	}
 
 	@Override
@@ -84,6 +84,21 @@ public class TypeCheckingVisitor implements Visitor {
 	
 	@Override
 	public void visit(NodeAssign node) {
+		int line = node.getLine();
+		int column = node.getColumn();
+		String name = node.getId().getName();
+		LanguageType type;
+		
+		try {
+			type = symbolTable.get(name).getType();
+			
+		} catch (SymbolTableException e) {
+			logError(line, column, e.getMessage());
+			
+			visitResult = TypeDescriptor.ERROR;
+			return;
+		} 
+		
 		node.getId().accept(this);
 		TypeDescriptor id = visitResult;
 		if (id.equals(TypeDescriptor.ERROR)) {
@@ -99,54 +114,35 @@ public class TypeCheckingVisitor implements Visitor {
 		}
 		
 		if (!id.isCompatibleWith(expression) && (id.equals(TypeDescriptor.STRING) || expression.equals(TypeDescriptor.STRING))) {
-			String errorMessage;
-			try {
-				errorMessage = String.format("[%d:%d] %s %s non e' compatibile con il valore assegnato", 
-						node.getLine(), 
-						node.getColumn(), 
-						symbolTable.get(node.getId().getName()).getType().toString(),
-						node.getId().getName());
-				logError(node.getLine(), node.getColumn(), errorMessage);
-			} catch (SymbolTableException e) {
-				logError(node.getLine(), node.getColumn(), e.getMessage());
-			} 
+			String errorMessage = String.format("[%d:%d] %s %s non e' compatibile con il valore assegnato", line, column, type.toString(), name);
+			logError(line, column, errorMessage);
 			
 			visitResult = TypeDescriptor.ERROR;
 			return;
 		}
 		
 		if (!id.isCompatibleWith(expression)) { // float = int -> visitResult = id
-			String message = String.format("[%d:%d] conversione in %s", 
-					node.getLine(), 
-					node.getColumn(), 
-					LanguageType.FLOAT.toString());
+			String message = String.format("[%d:%d] conversione in %s", line, column, LanguageType.FLOAT.toString());
 			
 			try {
-				node.setExpression(new NodeConvert(node.getLine(), node.getColumn(), node.getExpression()));
+				node.setExpression(new NodeConvert(line, column, node.getExpression()));
 				
 			} catch (ASTException e) {
-				logError(node.getLine(), node.getColumn(), e.getMessage());
+				logError(line, column, e.getMessage());
+				
 				visitResult = TypeDescriptor.ERROR;
 				return;
 			}
 			
 			logMessage(message);
+			
 			visitResult = id;
 			return;
 		}
 		
 		if (!expression.isCompatibleWith(id)) { // int = float -> visitResult = error
-			String errorMessage;
-			try {
-				errorMessage = String.format("[%d:%d] %s %s non e' compatibile con il valore assegnato", 
-						node.getLine(), 
-						node.getColumn(), 
-						symbolTable.get(node.getId().getName()).getType().toString(),
-						node.getId().getName());
-				logError(node.getLine(), node.getColumn(), errorMessage);
-			} catch (SymbolTableException e) {
-				logError(node.getLine(), node.getColumn(), e.getMessage());
-			} 
+			String errorMessage = String.format("[%d:%d] %s %s non e' compatibile con il valore assegnato", line, column, type.toString(), name);
+			logError(line, column, errorMessage);
 			
 			visitResult = TypeDescriptor.ERROR;
 			return;
@@ -157,6 +153,9 @@ public class TypeCheckingVisitor implements Visitor {
 
 	@Override
 	public void visit(NodeBinaryOperation node) {
+		int line = node.getLine();
+		int column = node.getColumn();
+		
 		node.getLeft().accept(this);
 		TypeDescriptor left = visitResult;
 		if (left.equals(TypeDescriptor.ERROR)) {
@@ -172,47 +171,47 @@ public class TypeCheckingVisitor implements Visitor {
 		}
 		
 		if (left.equals(TypeDescriptor.STRING) || right.equals(TypeDescriptor.STRING)) {
-			String errorMessage = String.format("[%d:%d] operazioni su stringhe non permesse", node.getLine(), node.getColumn()); 
-			logError(node.getLine(), node.getColumn(), errorMessage);
+			String errorMessage = String.format("[%d:%d] operazioni su stringhe non permesse", line, column); 
+			logError(line, column, errorMessage);
 			
 			visitResult = TypeDescriptor.ERROR;
 			return;
 		}
 		
 		if (!left.isCompatibleWith(right)) { // float OP int -> visitResult = left
-			String message = String.format("[%d:%d] conversione in %s", 
-					node.getLine(), 
-					node.getColumn(),
-					LanguageType.FLOAT.toString());
+			String message = String.format("[%d:%d] conversione in %s", line, column, LanguageType.FLOAT.toString());
 			
 			try {
-				node.setRight(new NodeConvert(node.getLine(), node.getColumn(), node.getRight()));
+				node.setRight(new NodeConvert(line, column, node.getRight()));
+				
 			} catch (ASTException e) {
-				logError(node.getLine(), node.getColumn(), e.getMessage());
+				logError(line, column, e.getMessage());
+				
 				visitResult = TypeDescriptor.ERROR;
 				return;
 			}
 			
 			logMessage(message);
+			
 			visitResult = left;
 			return;
 		}
 		
 		if (!right.isCompatibleWith(left)) { // int OP float -> visitResult = right
-			String message = String.format("[%d:%d] conversione in %s", 
-					node.getLine(), 
-					node.getColumn(),
-					LanguageType.FLOAT.toString());
+			String message = String.format("[%d:%d] conversione in %s", line, column, LanguageType.FLOAT.toString());
 			
 			try {
-				node.setLeft(new NodeConvert(node.getLine(), node.getColumn(), node.getLeft()));
+				node.setLeft(new NodeConvert(line, column, node.getLeft()));
+				
 			} catch (ASTException e) {
-				logError(node.getLine(), node.getColumn(), e.getMessage());
+				logError(line, column, e.getMessage());
+				
 				visitResult = TypeDescriptor.ERROR;
 				return;
 			}
 			
 			logMessage(message);
+			
 			visitResult = right;
 			return;
 		}
@@ -223,29 +222,27 @@ public class TypeCheckingVisitor implements Visitor {
 	@Override
 	public void visit(NodeConstant node) {
 		LanguageType type = node.getType();
+		int line = node.getLine();
+		int column = node.getColumn();
 		
 		switch (type) {
-			case INT: {
+			case INT: 
 				visitResult = TypeDescriptor.INT;
 				break;
-			}
-			case FLOAT: {
+			
+			case FLOAT: 
 				visitResult = TypeDescriptor.FLOAT;
 				break;
-			}
-			case STRING: {
+			
+			case STRING: 
 				visitResult = TypeDescriptor.STRING;
 				break;
-			}
-			default: {
-				String errorMessage = String.format("[%d:%d] %s non e' supportato", 
-						type.toString(), 
-						node.getLine(), 
-						node.getColumn());
-				logError(node.getLine(), node.getColumn(), errorMessage);
+			
+			default: 
+				String errorMessage = String.format("[%d:%d] %s non e' supportato", type.toString(), line, column);
+				logError(line, column, errorMessage);
 				
 				visitResult = TypeDescriptor.ERROR;
-			}
 		}
 	}
 
@@ -259,64 +256,58 @@ public class TypeCheckingVisitor implements Visitor {
 		LanguageType type = node.getType();
 		String id = node.getId().getName();
 		NodeExpression initialization = node.getInitialization();
+		int line = node.getLine();
+		int column = node.getColumn();
 		TypeDescriptor declaredType;
+		Attributes attributes;
 		
 		try {
-			Attributes attributes = symbolTable.get(id);
-			
-			if (attributes != null) {
-				String errorMessage = String.format("[%d:%d] %s %s e' gia' stato dichiarato (dichiarato [%d:%d])", 
-						node.getLine(), 
-						node.getColumn(),
-						attributes.getType().toString(), 
-						id,
-						attributes.getDeclarationLine(),
-						attributes.getDeclarationColumn());
-				logError(node.getLine(), node.getColumn(), errorMessage);
-				
-				visitResult = TypeDescriptor.ERROR;
-				return;
-			}
+			attributes = symbolTable.get(id);
 			
 		} catch (SymbolTableException e) {
-			logError(node.getLine(), node.getColumn(), e.getMessage());
+			logError(line, node.getColumn(), e.getMessage());
+			
+			visitResult = TypeDescriptor.ERROR;
+			return;
+		}
+		
+		if (attributes != null) {
+			String errorMessage = String.format("[%d:%d] %s %s e' gia' stato dichiarato (dichiarato [%d:%d])", 
+					line, column, attributes.getType().toString(), id, attributes.getDeclarationLine(), attributes.getDeclarationColumn());
+			logError(line, column, errorMessage);
 			
 			visitResult = TypeDescriptor.ERROR;
 			return;
 		}
 		
 		try {
+			char register = registers.newRegister();
+			
 			switch (type) {
-				case INT: {
-					symbolTable.put(id, new Attributes(LanguageType.INT, register.newRegister(), node.getLine(), node.getColumn()));
+				case INT: 
 					declaredType = TypeDescriptor.INT;
 					break;
-				}
-				case FLOAT: {
-					symbolTable.put(id, new Attributes(LanguageType.FLOAT, register.newRegister(), node.getLine(), node.getColumn()));
+				
+				case FLOAT: 
 					declaredType = TypeDescriptor.FLOAT;
 					break;
-				}
-				case STRING: {
-					symbolTable.put(id, new Attributes(LanguageType.STRING, register.newRegister(), node.getLine(), node.getColumn()));
+				
+				case STRING: 
 					declaredType = TypeDescriptor.STRING;
 					break;
-				}
-				default: {
-					String errorMessage = String.format("[%d:%d] %s non e' supportato", 
-						node.getLine(), 
-						node.getColumn(),
-						type.toString());
-				logError(node.getLine(), node.getColumn(), errorMessage);
 				
-				visitResult = TypeDescriptor.ERROR;
-				return;
-				}
+				default: 
+					String errorMessage = String.format("[%d:%d] %s non e' supportato", line, column, type.toString());
+					logError(line, column, errorMessage);
+					
+					visitResult = TypeDescriptor.ERROR;
+					return;
 			}
+			symbolTable.put(id, new Attributes(type, register, line, column));
 			
 		} catch (SymbolTableException e) {
-			String errorMessage = String.format("[%d:%d] %s", node.getLine(),node.getColumn(),e.getMessage());
-			logError(node.getLine(), node.getColumn(), errorMessage);
+			String errorMessage = String.format("[%d:%d] %s", line, column, e.getMessage());
+			logError(line, column, errorMessage);
 			
 			visitResult = TypeDescriptor.ERROR;
 			return;
@@ -328,26 +319,20 @@ public class TypeCheckingVisitor implements Visitor {
 			if (visitResult.equals(TypeDescriptor.ERROR)) return;
 			
 			if (!declaredType.isCompatibleWith(visitResult) && (declaredType.equals(TypeDescriptor.STRING) || visitResult.equals(TypeDescriptor.STRING))) {
-				String errorMessage = String.format("[%d:%d] %s %s non e' compatibile con il valore assegnato", 
-						node.getLine(), 
-						node.getColumn(),
-						type, 
-						id);
-				logError(node.getLine(), node.getColumn(), errorMessage);
+				String errorMessage = String.format("[%d:%d] %s %s non e' compatibile con il valore assegnato", line, column, type, id);
+				logError(line, column, errorMessage);
 				
 				visitResult = TypeDescriptor.ERROR;
 				return;
 			}
 			
-			if (!declaredType.isCompatibleWith(visitResult)) {// float = int -> visitResult = declaredType
-				String message = String.format("[%d:%d] conversione in %s", 
-						node.getLine(), 
-						node.getColumn(),
-						LanguageType.FLOAT.toString());
+			if (!declaredType.isCompatibleWith(visitResult)) {// float = int-> visitResult = declaredType
+				String message = String.format("[%d:%d] conversione in %s", line, column, LanguageType.FLOAT.toString());
 				try {
-					node.setInitialization(new NodeConvert(node.getLine(), node.getColumn(), node.getInitialization()));
+					node.setInitialization(new NodeConvert(line, column, node.getInitialization()));
+					
 				} catch (ASTException e) {
-					logError(node.getLine(), node.getColumn(), e.getMessage());
+					logError(line, column, e.getMessage());
 					visitResult = TypeDescriptor.ERROR;
 					return;
 				}
@@ -358,12 +343,8 @@ public class TypeCheckingVisitor implements Visitor {
 			}
 			
 			if (!visitResult.isCompatibleWith(declaredType)) {// int = float -> visitResult = error
-				String errorMessage = String.format("[%d:%d] %s %s non e' compatibile con il valore assegnato", 
-						node.getLine(), 
-						node.getColumn(),
-						type, 
-						id);
-				logError(node.getLine(), node.getColumn(), errorMessage);
+				String errorMessage = String.format("[%d:%d] %s %s non e' compatibile con il valore assegnato", line, column, type, id);
+				logError(line, column, errorMessage);
 				
 				visitResult = TypeDescriptor.ERROR;
 			}
@@ -379,64 +360,61 @@ public class TypeCheckingVisitor implements Visitor {
 	public void visit(NodeId node) {
 		String id = node.getName();
 		LanguageType type;
+		Attributes attributes;
+		int line = node.getLine();
+		int column = node.getColumn();
 		
 		try {
-			Attributes attributes = symbolTable.get(id);
-			
-			if (attributes == null) {
-				String errorMessage = String.format("[%d:%d] %s non e' definito", 
-						node.getLine(), 
-						node.getColumn(),
-						id);
-				logError(node.getLine(), node.getColumn(), errorMessage);
-				
-				visitResult = TypeDescriptor.ERROR;
-				return;
-			}
-			
-			type = attributes.getType();
+			attributes = symbolTable.get(id);
 			
 		} catch (SymbolTableException e) {
-			logError(node.getLine(), node.getColumn(), e.getMessage());
+			logError(line, column, e.getMessage());
 			
 			visitResult = TypeDescriptor.ERROR;
 			return;
 		}
 		
+		if (attributes == null) {
+			String errorMessage = String.format("[%d:%d] %s non e' definito", line, column, id);
+			logError(line, column, errorMessage);
+			
+			visitResult = TypeDescriptor.ERROR;
+			return;
+		}
+		
+		type = attributes.getType();
+		
 		switch (type) {
-			case INT: {
+			case INT: 
 				visitResult = TypeDescriptor.INT;
 				break;
-			}
-			case FLOAT: {
+			
+			case FLOAT: 
 				visitResult = TypeDescriptor.FLOAT;
 				break;
-			}
-			case STRING: {
+			
+			case STRING: 
 				visitResult = TypeDescriptor.STRING;
 				break;
-			}
-			default: {
-				String errorMessage = String.format("[%d:%d] %s non e' supportato", 
-						node.getLine(), 
-						node.getColumn(),
-						type.toString());
+			
+			default: 
+				String errorMessage = String.format("[%d:%d] %s non e' supportato", line, column, type.toString());
 				logError(node.getLine(), node.getColumn(), errorMessage);
 				
 				visitResult = TypeDescriptor.ERROR;
-			}
 		}
 	}
 
 	@Override
 	public void visit(NodePrint node) {
 		node.getId().accept(this);
-		if (!(visitResult.equals(TypeDescriptor.ERROR))) visitResult = TypeDescriptor.OK;
+		if (!visitResult.equals(TypeDescriptor.ERROR)) visitResult = TypeDescriptor.OK;
 	}
 
 	@Override
 	public void visit(NodeProgram node) {
 		node.getDeclarationsStatements().forEach(ds -> ds.accept(this));
+		
 		logMessage("type checking concluso");
 	}
 

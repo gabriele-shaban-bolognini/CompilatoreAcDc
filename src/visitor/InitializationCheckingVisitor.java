@@ -56,30 +56,30 @@ public class InitializationCheckingVisitor implements Visitor {
 
 	@Override
 	public void visit(NodeAssign node) {
+		int line = node.getLine();
+		int column = node.getColumn();
 		String id = node.getId().getName();
+		Attributes attributes;
 		
 		try {
-			Attributes attributes = symbolTable.get(id);
-			
-			node.getExpression().accept(this);
-	
-			if (attributes == null) return;
-	
-			if (!attributes.isInitialized()) {
-				attributes.setInitialized(true);
-				
-				String message = String.format("[%d:%d] %s %s inizializzato", 
-						node.getLine(),
-						node.getColumn(),
-						attributes.getType(),
-						id,
-						attributes.getDeclarationLine(),
-						attributes.getDeclarationColumn());
-				logMessage(message);
-			}
+			attributes = symbolTable.get(id);
 			
 		} catch (SymbolTableException e) {
-			logError(node.getLine(), node.getColumn(), e.getMessage());
+			logError(line, column, e.getMessage());
+			
+			return;
+		}
+		
+		node.getExpression().accept(this);
+		
+		if (attributes == null) return;
+
+		if (!attributes.isInitialized()) {
+			attributes.setInitialized(true);
+			
+			String message = String.format("[%d:%d] %s %s inizializzato (dichiarato [%d:%d])", 
+					line, column, attributes.getType(), id, attributes.getDeclarationLine(), attributes.getDeclarationColumn());
+			logMessage(message);
 		}
 	}
 
@@ -111,7 +111,7 @@ public class InitializationCheckingVisitor implements Visitor {
 				node.getInitialization().accept(this);
 				attributes.setInitialized(true);
 				
-				String message = String.format("[%d:%d] %s %s inizializzato", 
+				String message = String.format("[%d:%d] %s %s inizializzato (dichiarato [%d:%d])", 
 						node.getLine(),
 						node.getColumn(),
 						attributes.getType(),
@@ -129,51 +129,31 @@ public class InitializationCheckingVisitor implements Visitor {
 
 	@Override
 	public void visit(NodeDereference node) {
-		String id = node.getId().getName();
-		
-		try {
-			Attributes attributes = symbolTable.get(id);
-			
-			if (attributes == null) return;
-			
-			if (!attributes.isInitialized()) {
-				String errorMessage = String.format("[%d:%d] %s %s non inizializzato (dichiarato [%d:%d])", 
-						node.getLine(),
-						node.getColumn(),
-						attributes.getType(),
-						id,
-						attributes.getDeclarationLine(),
-						attributes.getDeclarationColumn());
-				logError(node.getLine(), node.getColumn(), errorMessage);
-			}
-			
-		} catch (SymbolTableException e) {
-			logError(node.getLine(), node.getColumn(), e.getMessage());
-		}
+		node.getId().accept(this);
 	}
 
 	@Override
 	public void visit(NodeId node) {
-		String id = node.getName();
+		int line = node.getLine();
+		int column = node.getColumn();
+		String name = node.getName();
+		Attributes attributes;
 		
 		try {
-			Attributes attributes = symbolTable.get(id);
-			
-			if (attributes == null) return;
-			
-			if (!attributes.isInitialized()) {
-				String errorMessage = String.format("[%d:%d] %s %s non inizializzato (dichiarato [%d:%d])", 
-						node.getLine(),
-						node.getColumn(),
-						attributes.getType(),
-						id,
-						attributes.getDeclarationLine(),
-						attributes.getDeclarationColumn());
-				logError(node.getLine(), node.getColumn(), errorMessage);
-			}
+			attributes = symbolTable.get(name);
 			
 		} catch (SymbolTableException e) {
-			logError(node.getLine(), node.getColumn(), e.getMessage());
+			logError(line, column, e.getMessage());
+			
+			return;
+		}
+		
+		if (attributes == null) return;
+		
+		if (!attributes.isInitialized()) {
+			String errorMessage = String.format("[%d:%d] %s %s non inizializzato (dichiarato [%d:%d])", 
+					line, column, attributes.getType(), name, attributes.getDeclarationLine(), attributes.getDeclarationColumn());
+			logError(line, column, errorMessage);
 		}
 	}
 
@@ -185,6 +165,7 @@ public class InitializationCheckingVisitor implements Visitor {
 	@Override
 	public void visit(NodeProgram node) {
 		node.getDeclarationsStatements().forEach(ds -> ds.accept(this));
+		
 		logMessage("initialization checking concluso");
 	}
 	
