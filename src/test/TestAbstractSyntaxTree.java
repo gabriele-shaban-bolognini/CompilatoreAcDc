@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import abstractSyntaxTree.ASTException;
 import abstractSyntaxTree.LanguageOperator;
 import abstractSyntaxTree.LanguageType;
+import abstractSyntaxTree.NodeAST;
 import abstractSyntaxTree.NodeAssign;
 import abstractSyntaxTree.NodeBinaryOperation;
 import abstractSyntaxTree.NodeConstant;

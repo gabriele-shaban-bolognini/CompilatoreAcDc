@@ -132,30 +132,83 @@ public class Compiler {
 		this.checkingVisitors = new Visitor[] { new TypeCheckingVisitor(symbolTable, registers), new InitializationCheckingVisitor(symbolTable) };
 	}
 	
-	
+	/**
+     * Costruttore del compilatore con parametri personalizzati e tabulazione predefinita.
+     * 
+     * @param inputFileName Nome del file sorgente
+     * @param printLog Flag per determinare se stampare il log
+     * @param outputFileName Nome del file di output
+     * @throws CompilerException Se c'e' un errore durante la creazione del compilatore
+     */
 	public Compiler(String inputFileName, boolean printLog, String outputFileName) throws CompilerException {
 		this(inputFileName, printLog, Scanner.DEFAULT_TAB_WIDTH, outputFileName);
 	}
 	
+	/**
+     * Costruttore del compilatore con parametri personalizzati e nome del file di output predefinito.
+     * 
+     * @param inputFileName Nome del file sorgente
+     * @param printLog Flag per determinare se stampare il log
+     * @param tabWidth Larghezza della tabulazione
+     * @throws CompilerException Se c'e' un errore durante la creazione del compilatore
+     */
 	public Compiler(String inputFileName, boolean printLog, int tabWidth) throws CompilerException {
 		this(inputFileName, printLog, tabWidth, DEFAULT_OUTPUT_FILE_NAME);
 	}
 	
+	/**
+     * Costruttore del compilatore con parametri personalizzati. Tabulazione e nome del file di output predefiniti.
+     * 
+     * @param inputFileName Nome del file sorgente
+     * @param printLog Flag per determinare se stampare il log
+     * @throws CompilerException Se c'e' un errore durante la creazione del compilatore
+     */
 	public Compiler(String inputFileName, boolean printLog) throws CompilerException {
-		this(inputFileName, printLog, Scanner.DEFAULT_TAB_WIDTH);
+		this(inputFileName, printLog, Scanner.DEFAULT_TAB_WIDTH, DEFAULT_OUTPUT_FILE_NAME);
 	}
+	
+	/**
+     * Costruttore del compilatore con parametri personalizzati e flag per determinare se stampare il log predefinito.
+     * 
+     * @param inputFileName Nome del file sorgente
+     * @param tabWidth Larghezza della tabulazione
+     * @param outputFileName Nome del file di output
+     * @throws CompilerException Se c'e' un errore durante la creazione del compilatore
+     */
 	public Compiler(String inputFileName, int tabWidth, String outputFileName) throws CompilerException {
 		this(inputFileName, DEFAULT_PRINT_LOG_OPTION, tabWidth, outputFileName);
 	}
 	
+	/**
+     * Costruttore del compilatore con parametri personalizzati. 
+     * Flag per determinare se stampare il log e nome del file di output predefiniti.
+     * 
+     * @param inputFileName Nome del file sorgente
+     * @param tabWidth Larghezza della tabulazione
+     * @throws CompilerException Se c'e' un errore durante la creazione del compilatore
+     */
 	public Compiler(String inputFileName, int tabWidth) throws CompilerException {
 		this(inputFileName, DEFAULT_PRINT_LOG_OPTION, tabWidth, DEFAULT_OUTPUT_FILE_NAME);
 	}
 	
+	/**
+     * Costruttore del compilatore con parametri personalizzati. 
+     * Flag per determinare se stampare il log, tabulazione  e nome del file di output predefiniti.
+     * 
+     * @param inputFileName Nome del file sorgente
+     * @param outputFileName Nome del file di output
+     * @throws CompilerException Se c'e' un errore durante la creazione del compilatore
+     */
 	public Compiler(String inputFileName, String outputFileName) throws CompilerException {
 		this(inputFileName, DEFAULT_PRINT_LOG_OPTION, Scanner.DEFAULT_TAB_WIDTH, DEFAULT_OUTPUT_FILE_NAME);
 	}
 	
+	/**
+     * Costruttore del compilatore con parametri predefiniti.
+     * 
+     * @param inputFileName Nome del file sorgente
+     * @throws CompilerException Se c'e' un errore durante la creazione del compilatore
+     */
 	public Compiler(String inputFileName) throws CompilerException {
 		this(inputFileName, DEFAULT_PRINT_LOG_OPTION, Scanner.DEFAULT_TAB_WIDTH, DEFAULT_OUTPUT_FILE_NAME);
 	}
