@@ -16,6 +16,12 @@ import visitor.CodeGeneratorVisitor;
 import visitor.InitializationCheckingVisitor;
 import visitor.TypeCheckingVisitor;
 
+/**
+ * Classe di test per {@link CodeGeneratorVisitor}
+ * 
+ * @see CodeGeneratorVisitor
+ * @author Gabriele Shaban Bolognini [Matricola: 20050322]
+ */
 class TestCodeGenerator {
 
 	private static final String TEST_FOLDER = "src/test/data/testCodeGenerator/";

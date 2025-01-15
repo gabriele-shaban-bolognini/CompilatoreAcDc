@@ -32,7 +32,10 @@ public class NodeId extends NodeAST {
 		
 		this.name 	= name;
 	}
-
+	
+	/**
+     * {@inheritDoc}
+     */
 	@Override
 	public String toString() {
 		return String.format("[%d:%d] <NodeId name=%s>", line, column, name);
@@ -47,16 +50,25 @@ public class NodeId extends NodeAST {
 		return name;
 	}
 	
+	/**
+     * {@inheritDoc}
+     */
 	@Override
 	public int getLine() {
 		return line;
 	}
 
+	/**
+     * {@inheritDoc}
+     */
 	@Override
 	public int getColumn() {
 		return column;
 	}
 
+	/**
+     * {@inheritDoc}
+     */
 	@Override
 	public void accept(Visitor visitor) {
 		visitor.visit(this);

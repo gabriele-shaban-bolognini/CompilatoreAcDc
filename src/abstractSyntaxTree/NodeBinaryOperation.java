@@ -49,6 +49,9 @@ public class NodeBinaryOperation extends NodeExpression {
 		this.operator = operator;
 	}
 
+	/**
+     * {@inheritDoc}
+     */
 	@Override
 	public String toString() {
 		return String.format("[%d:%d] <NodeBinaryOperation left=%s, operator=%s, right=%s>", line, column, left, operator, right);
@@ -81,11 +84,17 @@ public class NodeBinaryOperation extends NodeExpression {
 		return right;
 	}
 
+	/**
+     * {@inheritDoc}
+     */
 	@Override
 	public int getLine() {
 		return line;
 	}
 
+	/**
+     * {@inheritDoc}
+     */
 	@Override
 	public int getColumn() {
 		return column;
@@ -115,6 +124,9 @@ public class NodeBinaryOperation extends NodeExpression {
 		this.right = right;
 	}
 
+	/**
+     * {@inheritDoc}
+     */
 	@Override
 	public void accept(Visitor visitor) {
 		visitor.visit(this);

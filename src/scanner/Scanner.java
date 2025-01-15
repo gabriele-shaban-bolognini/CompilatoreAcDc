@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 
 import compiler.CompilerError;
+import compiler.CompilerException;
 import token.Token;
 import token.TokenException;
 import token.TokenType;
@@ -23,7 +24,6 @@ import token.TokenType;
  * @see Token
  * @see TokenType
  * @see LexicalException
- * 
  * @author Gabriele Shaban Bolognini [Matricola: 20050322]
  */
 public class Scanner {
@@ -46,33 +46,33 @@ public class Scanner {
 	/**
      * Caratteri da ignorare durante l'analisi (es. spazi, tabulazioni, ritorni a capo).
      */
-	static private final List<Character> skipChars = List.of(
+	static private final List<Character> SKIP_CHARS = List.of(
 			' ', '\n', '\t', '\r');			
 	
 	/**
 	 * Lista di caratteri che rappresentano le lettere dell'alfabeto (sia maiuscole che minuscole).
 	 */
-	static private final List<Character> letters = List.of(
+	static private final List<Character> LETTERS = List.of(
 			'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z',
 			'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z');
 	
 	/**
 	 * Lista di caratteri che rappresentano le cifre numeriche.
 	 */
-	static private final List<Character> digits = List.of(
+	static private final List<Character> DIGITS = List.of(
 			'0', '1', '2', '3', '4', '5', '6', '7', '8', '9');
 	
 	/**
 	 * Lista di caratteri extra utilizzati nelle stringhe.
 	 */
-	static private final List<Character> stringsExtraChars= List.of(
+	static private final List<Character> STRINGS_EXTRA_CHARS= List.of(
 			'!', '#', '$', '%', '&', '(', ')', '*', '+', ',', '-', '.', '/', ':', ';', '<', '=', '>', '?', '@', '\\', '^', '`', '{', '|', '}', '~', ' ', '\r', '\t');
 	
 	/**
 	 * Mappa che associa ogni operatore a un tipo di token corrispondente.
 	 * Utilizzata per riconoscere gli operatori matematici nel linguaggio.
 	 */
-	static private final Map<Character, TokenType> operatorTokenType = Map.of(	
+	static private final Map<Character, TokenType> OPERATOR_TOKENTYPE = Map.of(	
 			'+',		TokenType.PLUS,
 			'-', 	 	TokenType.MINUS,
 			'*', 	 	TokenType.TIMES,
@@ -82,7 +82,7 @@ public class Scanner {
 	 * Mappa che associa ogni delimitatore a un tipo di token corrispondente.
 	 * Utilizzata per riconoscere i delimitatori nel linguaggio.
 	 */
-	static private final Map<Character, TokenType> delimiterTokenType = Map.of(
+	static private final Map<Character, TokenType> DELIMITER_TOKENTYPE = Map.of(
 			'=',  		TokenType.ASSIGN, 
 			';',     	TokenType.SEMI,
 			EOF,		TokenType.EOF);
@@ -91,11 +91,12 @@ public class Scanner {
 	 * Mappa che associa ogni parola chiave a un tipo di token corrispondente.
 	 * Utilizzata per riconoscere le parole chiave nel linguaggio.
 	 */
-	static private final Map<String, TokenType>	keyWordsTokenType = Map.of(
+	static private final Map<String, TokenType>	KEYWORDS_TOKENTYPE = Map.of(
 			"int",   	TokenType.TYINT,
 			"float", 	TokenType.TYFLOAT,
 			"string", 	TokenType.TYSTRING,
 			"print", 	TokenType.PRINT); 
+	
 	
 	
 	/**
@@ -290,7 +291,7 @@ public class Scanner {
 			Token token = null;
 			char nextChar = peekChar();
 			
-			while (skipChars.contains(nextChar)) {
+			while (SKIP_CHARS.contains(nextChar)) {
 				readChar();
 				nextChar = peekChar();
 			}
@@ -299,10 +300,10 @@ public class Scanner {
 			firstColumnOfCurrentToken = column;
 			
 			if (nextChar == STRING_DELIMITER) 						token = scanString();
-			else if (letters.contains(nextChar) || nextChar == '_') token = scanId();
-			else if (digits.contains(nextChar)) 					token = scanNumber();
-			else if (operatorTokenType.containsKey(nextChar)) 		token = scanOperator();
-			else if (delimiterTokenType.containsKey(nextChar)) 		token = scanDelimiter();
+			else if (LETTERS.contains(nextChar) || nextChar == '_') token = scanId();
+			else if (DIGITS.contains(nextChar)) 					token = scanNumber();
+			else if (OPERATOR_TOKENTYPE.containsKey(nextChar)) 		token = scanOperator();
+			else if (DELIMITER_TOKENTYPE.containsKey(nextChar)) 		token = scanDelimiter();
 			
 			if (token == null) {
 				String exMessage = String.format("[%d:%d] carattere non riconosciuto ('%c')", lineOfCurrentToken, firstColumnOfCurrentToken, nextChar);
@@ -360,7 +361,7 @@ public class Scanner {
 		readChar();
 		char nextChar = peekChar();
 
-		while (letters.contains(nextChar) || digits.contains(nextChar) || stringsExtraChars.contains(nextChar)) {
+		while (LETTERS.contains(nextChar) || DIGITS.contains(nextChar) || STRINGS_EXTRA_CHARS.contains(nextChar)) {
 			if (nextChar == '\\') {
 				readChar();
 				nextChar = peekChar();
@@ -433,15 +434,15 @@ public class Scanner {
 		StringBuilder value = new StringBuilder();
 		char nextChar = peekChar();
 
-		while (letters.contains(nextChar) || digits.contains(nextChar) || nextChar == '_') {
+		while (LETTERS.contains(nextChar) || DIGITS.contains(nextChar) || nextChar == '_') {
 			value.append(readChar());
 			nextChar = peekChar();
 		}
 
-		if (delimiterTokenType.containsKey(nextChar) || operatorTokenType.containsKey(nextChar) || skipChars.contains(nextChar))
-			return new Token(lineOfCurrentToken, firstColumnOfCurrentToken, keyWordsTokenType.getOrDefault(value.toString(), TokenType.ID), value.toString());
+		if (DELIMITER_TOKENTYPE.containsKey(nextChar) || OPERATOR_TOKENTYPE.containsKey(nextChar) || SKIP_CHARS.contains(nextChar))
+			return new Token(lineOfCurrentToken, firstColumnOfCurrentToken, KEYWORDS_TOKENTYPE.getOrDefault(value.toString(), TokenType.ID), value.toString());
 
-		while (!delimiterTokenType.containsKey(nextChar) && !operatorTokenType.containsKey(nextChar) && !skipChars.contains(nextChar)) {
+		while (!DELIMITER_TOKENTYPE.containsKey(nextChar) && !OPERATOR_TOKENTYPE.containsKey(nextChar) && !SKIP_CHARS.contains(nextChar)) {
 			value.append(readChar());
 			nextChar = peekChar();
 		}
@@ -464,7 +465,7 @@ public class Scanner {
 			readChar();
 			return new Token(lineOfCurrentToken, firstColumnOfCurrentToken, TokenType.OP_ASSIGN, String.valueOf(currentChar));
 		} 
-		else return new Token(lineOfCurrentToken, firstColumnOfCurrentToken, operatorTokenType.get(currentChar));
+		else return new Token(lineOfCurrentToken, firstColumnOfCurrentToken, OPERATOR_TOKENTYPE.get(currentChar));
 	}
 
 	/**
@@ -476,7 +477,7 @@ public class Scanner {
 	 * @throws TokenException se si verficano errori durante la creazione del token.
 	 */
 	private Token scanDelimiter() throws LexicalException, IOException, TokenException {
-		return new Token(line, firstColumnOfCurrentToken, delimiterTokenType.get(readChar()));
+		return new Token(line, firstColumnOfCurrentToken, DELIMITER_TOKENTYPE.get(readChar()));
 	}
 
 	/**
@@ -491,7 +492,7 @@ public class Scanner {
 		StringBuilder value = new StringBuilder();
 		char nextChar = peekChar();
 
-		while (digits.contains(nextChar)) {
+		while (DIGITS.contains(nextChar)) {
 			value.append(readChar());
 			nextChar = peekChar();
 		}
@@ -501,7 +502,7 @@ public class Scanner {
 			nextChar = peekChar();
 			int decimalsCount = 0;
 
-			while (digits.contains(nextChar)) {
+			while (DIGITS.contains(nextChar)) {
 				value.append(readChar());
 				if (++decimalsCount > 5) 
 					throw new LexicalException(String.format("[%d:%d] numero non riconosciuto (%s): piu' di 5 cifre decimali",
@@ -514,10 +515,10 @@ public class Scanner {
 		if (value.length() > 1 && value.charAt(0) == '0' && value.charAt(1) != '.')
 			throw new LexicalException(String.format("[%d:%d] numero non riconosciuto (%s): inizia per 0", lineOfCurrentToken, firstColumnOfCurrentToken, value.toString()));
 
-		if (nextChar == EOF || operatorTokenType.containsKey(nextChar) || delimiterTokenType.containsKey(nextChar) || skipChars.contains(nextChar))
+		if (nextChar == EOF || OPERATOR_TOKENTYPE.containsKey(nextChar) || DELIMITER_TOKENTYPE.containsKey(nextChar) || SKIP_CHARS.contains(nextChar))
 			return new Token(lineOfCurrentToken, firstColumnOfCurrentToken, value.toString().contains(".") ? TokenType.FLOAT : TokenType.INT, value.toString());
 
-		while (nextChar != EOF && !skipChars.contains(nextChar) && !delimiterTokenType.containsKey(nextChar)) {
+		while (!DELIMITER_TOKENTYPE.containsKey(nextChar) && !SKIP_CHARS.contains(nextChar)) {
 			value.append(readChar());
 			nextChar = peekChar();
 		}
@@ -597,7 +598,13 @@ public class Scanner {
 	 */
 	private void logError(int line, int column, String errorMessage) {
 		logError(errorMessage);
-		errors.add(new CompilerError(line, column, errorMessage));
+		
+		try {
+			errors.add(new CompilerError(line, column, errorMessage));
+			
+		} catch (CompilerException e) {
+			logError(e.getMessage());
+		}
 	}
 	
 }

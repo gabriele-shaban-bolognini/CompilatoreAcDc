@@ -40,9 +40,9 @@ public abstract class NodeAST {
 	}
 	
 	/**
-     * Accetta un visitor e permette di applicare un'operazione su questo nodo.
+     * Accetta un {@link Visitor} e permette di applicare un'operazione su questo nodo.
      * 
-     * @param visitor l'oggetto Visitor che implementa un'operazione specifica
+     * @param visitor {@link Visitor} che implementa un'operazione specifica
      */
 	public abstract void accept(Visitor visitor);
 	

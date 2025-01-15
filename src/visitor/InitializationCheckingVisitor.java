@@ -13,16 +13,43 @@ import abstractSyntaxTree.NodeId;
 import abstractSyntaxTree.NodePrint;
 import abstractSyntaxTree.NodeProgram;
 import compiler.CompilerError;
+import compiler.CompilerException;
 import symbolTable.SymbolTable;
 import symbolTable.SymbolTableException;
 import symbolTable.Attributes;
 
+/**
+ * Classe che implementa il Visitor per eseguire il controllo dell'inizializzazione delle variabili nell'abstract syntax tree (AST).
+ * Verifica che tutte le variabili siano inizializzate prima di essere utilizzate.
+ * 
+ * @see Visitor
+ * @see VisitorException
+ * @author Gabriele Shaban Bolognini [Matricola: 20050322]
+ */
 public class InitializationCheckingVisitor implements Visitor {
 
-	private final SymbolTable			symbolTable;
-	private final List<CompilerError>	errors;
-	private final StringBuilder			log;
+	/** 
+     * Symbol table utilizzata per verificare lo stato di inizializzazione delle variabili. 
+     */
+	private final SymbolTable symbolTable;
 	
+	/**
+     * La lista degli errori rilevati durante il controllo dell'inizializzazione.
+     * Ogni errore e' rappresentato da un oggetto {@link CompilerError}.
+     */
+	private final List<CompilerError> errors;
+	
+	/**
+     * Il log dei messaggi e degli errori generati durante il controllo dell'inizializzazione.
+     */
+	private final StringBuilder log;
+	
+	/**
+     * Costruttore per creare un {@link Visitor} per il controllo dell'inizializzazione.
+     * 
+     * @param symbolTable la symbol table utilizzata per il controllo (non puo' essere null)
+     * @throws VisitorException se {@code symbolTable} e' null
+     */
 	public InitializationCheckingVisitor(SymbolTable symbolTable) throws VisitorException {
 		super();
 		
@@ -35,25 +62,47 @@ public class InitializationCheckingVisitor implements Visitor {
 										   + "+-------------------------------+\n");
 	}
 	
+	/**
+     * Restituisce la symbol table utilizzata dal Visitor.
+     * 
+     * @return la symbol table
+     */
 	public SymbolTable getSymbolTable() {
 		return symbolTable;
 	}
 	
+	/**
+     * {@inheritDoc}
+     */
 	@Override
 	public boolean hasErrors() {
 		return errors.size() > 0;
 	}
 	
+	/**
+     * {@inheritDoc}
+     */
 	@Override
 	public List<CompilerError> getErrors() {
 		return List.copyOf(errors);
 	}
 	
+	/**
+     * Restituisce il log del Visitor.
+     * 
+     * @return il log
+     */
 	@Override
 	public String toString() {
 		return log.toString();
 	}
 
+	/**
+     * Verifica l'inizializzazione della variabile assegnata e aggiorna 
+     * lo stato di inizializzazione dell'identificatore nel nodo {@link NodeAssign}.
+     * 
+     * @param node il nodo di assegnamento da visitare
+     */
 	@Override
 	public void visit(NodeAssign node) {
 		if (node == null) {
@@ -94,6 +143,11 @@ public class InitializationCheckingVisitor implements Visitor {
 		}
 	}
 
+	/**
+     * Verifica l'inizializzazione delle variabili utilizzate negli operandi dell'operazione binaria nel nodo {@link NodeBinaryOperation}.
+     * 
+     * @param node il nodo di operazione binaria da visitare
+     */
 	@Override
 	public void visit(NodeBinaryOperation node) {
 		if (node == null) {
@@ -106,6 +160,9 @@ public class InitializationCheckingVisitor implements Visitor {
 		node.getRight().accept(this);
 	}
 
+	/**
+     * {@inheritDoc}
+     */
 	@Override
 	public void visit(NodeConstant node) {
 		if (node == null) {
@@ -115,6 +172,11 @@ public class InitializationCheckingVisitor implements Visitor {
 		}
 	}
 
+	/**
+     * Verifica l'inizializzazione delle variabili nel nodo {@link NodeConvert}.
+     * 
+     * @param node il nodo di conversione da visitare
+     */
 	@Override
 	public void visit(NodeConvert node) {
 		if (node == null) {
@@ -126,6 +188,11 @@ public class InitializationCheckingVisitor implements Visitor {
 		node.getExpression().accept(this);
 	}
 
+	/**
+     * Verifica e aggiorna lo stato di inizializzazione della variabile dichiarata nel nodo {@link NodeDeclaration}.
+     * 
+     * @param node il nodo di dichiarazione da visitare
+     */
 	@Override
 	public void visit(NodeDeclaration node) {
 		if (node == null) {
@@ -166,6 +233,11 @@ public class InitializationCheckingVisitor implements Visitor {
 		else attributes.setInitialized(false);
 	}
 
+	/**
+     * Verifica l'inizializzazione dell'identificatore dereferenziato nel nodo {@link NodeDereference}.
+     * 
+     * @param node il nodo di dereferenziazione da visitare
+     */
 	@Override
 	public void visit(NodeDereference node) {
 		if (node == null) {
@@ -177,6 +249,11 @@ public class InitializationCheckingVisitor implements Visitor {
 		node.getId().accept(this);
 	}
 
+	/**
+     * Verifica che l'identificatore rappresentato dal nodo {@link NodeId} sia stato inizializzato.
+     * 
+     * @param node il nodo identificatore da visitare
+     */
 	@Override
 	public void visit(NodeId node) {
 		if (node == null) {
@@ -213,6 +290,11 @@ public class InitializationCheckingVisitor implements Visitor {
 		}
 	}
 
+	/**
+     * Verifica l'inizializzazione della variabile utilizzata nell'istruzione di stampa rappresentata dal nodo {@link NodePrint}.
+     * 
+     * @param node il nodo di stampa da visitare
+     */
 	@Override
 	public void visit(NodePrint node) {
 		if (node == null) {
@@ -224,6 +306,11 @@ public class InitializationCheckingVisitor implements Visitor {
 		node.getId().accept(this);
 	}
 
+	/**
+     * Verifica l'inizializzazione delle variabili in tutte le dichiarazioni e istruzioni del programma rappresentato dal nodo {@link NodeProgram}.
+     * 
+     * @param node il nodo programma da visitare
+     */
 	@Override
 	public void visit(NodeProgram node) {
 		if (node == null) {
@@ -237,16 +324,40 @@ public class InitializationCheckingVisitor implements Visitor {
 		logMessage("initialization checking concluso");
 	}
 	
+	/**
+     * Registra un messaggio nel log.
+     * 
+     * @param message il messaggio da registrare
+     */
+
 	private void logMessage(String message) {
 		log.append("[+] ").append(message).append("\n");
 	}
 	
+	/**
+     * Registra un errore nel log.
+     * 
+     * @param errorMessage il messaggio di errore da registrare
+     */
 	private void logError(String errorMessage) {
 		log.append("[-] ").append(errorMessage).append("\n");
 	}
 	
+	/**
+     * Registra un errore con informazioni sulla posizione nel codice sorgente.
+     * 
+     * @param line la riga dell'errore
+     * @param column la colonna dell'errore
+     * @param errorMessage il messaggio di errore
+     */
 	private void logError(int line, int column, String errorMessage) {
 		logError(errorMessage);
-		errors.add(new CompilerError(line, column, errorMessage));
+
+		try {
+			errors.add(new CompilerError(line, column, errorMessage));
+			
+		} catch (CompilerException e) {
+			logError(e.getMessage());
+		}
 	}
 }

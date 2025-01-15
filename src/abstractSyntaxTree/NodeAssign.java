@@ -51,6 +51,9 @@ public class NodeAssign extends NodeStatement {
 		this.operator = operator;
 	}
 
+	/**
+     * {@inheritDoc}
+     */
 	@Override
 	public String toString() {
 		return String.format("[%d:%d] <NodeAssign id=%s, operator=%s, expression=%s>", line, column, id, operator, expression);
@@ -95,16 +98,25 @@ public class NodeAssign extends NodeStatement {
 		this.expression = expression;
 	}
 
+	/**
+     * {@inheritDoc}
+     */
 	@Override
 	public int getLine() {
 		return line;
 	}
-
+	
+	/**
+     * {@inheritDoc}
+     */
 	@Override
 	public int getColumn() {
 		return column;
 	}
 
+	/**
+     * {@inheritDoc}
+     */
 	@Override
 	public void accept(Visitor visitor) {
 		visitor.visit(this);

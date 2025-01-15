@@ -13,6 +13,12 @@ import token.Token;
 import token.TokenException;
 import token.TokenType;
 
+/**
+ * Classe di test per {@link Token} 
+ * 
+ * @see Token
+ * @author Gabriele Shaban Bolognini [Matricola: 20050322]
+ */
 class TestToken {
 
 	private Token token;

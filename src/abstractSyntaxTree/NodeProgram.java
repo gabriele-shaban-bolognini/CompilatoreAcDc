@@ -37,6 +37,9 @@ public class NodeProgram extends NodeAST {
 		this.declarationsStatements = declarationsStatements;
 	}
 
+	/**
+     * {@inheritDoc}
+     */
 	@Override
 	public String toString() {
 		return "<NodeProgram declarationsStatements=" + declarationsStatements + ">";
@@ -51,16 +54,25 @@ public class NodeProgram extends NodeAST {
 		return List.copyOf(declarationsStatements);
 	}
 	
+	/**
+     * {@inheritDoc}
+     */
 	@Override
 	public int getLine() {
 		return line;
 	}
 
+	/**
+     * {@inheritDoc}
+     */
 	@Override
 	public int getColumn() {
 		return column;
 	}
 
+	/**
+     * {@inheritDoc}
+     */
 	@Override
 	public void accept(Visitor visitor) {
 		visitor.visit(this);

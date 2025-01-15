@@ -52,6 +52,9 @@ public class NodeDeclaration extends NodeDeclarationStatement {
 		this.id   = id;
 	}
 
+	/**
+     * {@inheritDoc}
+     */
 	@Override
 	public String toString() {
 		return String.format("[%d:%d] <NodeDeclaration type=%s, id=%s, initialization=%s>", line, column, type, id, initialization);
@@ -84,11 +87,17 @@ public class NodeDeclaration extends NodeDeclarationStatement {
 		return initialization;
 	}
 	
+	/**
+     * {@inheritDoc}
+     */
 	@Override
 	public int getLine() {
 		return line;
 	}
 
+	/**
+     * {@inheritDoc}
+     */
 	@Override
 	public int getColumn() {
 		return column;
@@ -102,7 +111,10 @@ public class NodeDeclaration extends NodeDeclarationStatement {
 	public void setInitialization(NodeExpression initialization) {
 		this.initialization = initialization;
 	}
-
+	
+	/**
+     * {@inheritDoc}
+     */
 	@Override
 	public void accept(Visitor visitor) {
 		visitor.visit(this);

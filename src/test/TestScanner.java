@@ -13,6 +13,12 @@ import org.junit.jupiter.api.Test;
 import scanner.LexicalException;
 import scanner.Scanner;
 
+/**
+ * Classe di test per {@link Scanner} 
+ * 
+ * @see Scanner
+ * @author Gabriele Shaban Bolognini [Matricola: 20050322]
+ */
 class TestScanner {
 	
 	private static final String TEST_FOLDER = "src/test/data/testScanner/";

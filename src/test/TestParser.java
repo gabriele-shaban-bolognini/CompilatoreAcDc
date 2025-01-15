@@ -10,6 +10,12 @@ import parser.Parser;
 import parser.SyntacticException;
 import scanner.Scanner;
 
+/**
+ * Classe di test per {@link Parser}
+ * 
+ * @see Parser
+ * @author Gabriele Shaban Bolognini [Matricola: 20050322]
+ */
 class TestParser {
 	
 	private static final String TEST_FOLDER = "src/test/data/testParser/";

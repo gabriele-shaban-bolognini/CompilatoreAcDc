@@ -1,12 +1,14 @@
 package token;
 
+import compiler.CompilerException;
+
 /**
  * Eccezione che rappresenta un errore durante la creazione di un token.
  * 
  * @see Token
  * @author Gabriele Shaban Bolognini [Matricola: 20050322]
  */
-public class TokenException extends Exception {
+public class TokenException extends CompilerException {
 
 	private static final long serialVersionUID = 1L;
 

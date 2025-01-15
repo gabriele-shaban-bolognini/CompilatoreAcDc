@@ -33,6 +33,9 @@ public class NodeConvert extends NodeExpression {
 		this.expression = expression;
 	}
 
+	/**
+     * {@inheritDoc}
+     */
 	@Override
 	public String toString() {
 		return String.format("[%d:%d] <NodeConstant expression=%s>", line, column, expression);
@@ -47,16 +50,25 @@ public class NodeConvert extends NodeExpression {
 		return expression;
 	}
 	
+	/**
+     * {@inheritDoc}
+     */
 	@Override
 	public int getLine() {
 		return line;
 	}
 
+	/**
+     * {@inheritDoc}
+     */
 	@Override
 	public int getColumn() {
 		return column;
 	}
 
+	/**
+     * {@inheritDoc}
+     */
 	@Override
 	public void accept(Visitor visitor) {
 		visitor.visit(this);

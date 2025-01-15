@@ -4,10 +4,20 @@ import compiler.Compiler;
 import compiler.CompilerException;
 import scanner.Scanner;
 
+/**
+ * Classe che gestisce le opzioni da linea di comando ed esegue la compilazione del file di input.
+ * 
+ * @see Compiler
+ * @see CompilerException
+ * @author Gabriele Shaban Bolognini [Matricola: 20050322]
+ */
 public class Main {
 	
+	/** 
+	 * Messaggio di aiuto. 
+	 */
 	private static final String HELP_MESSAGE = 
-			"\nUtilizzo: java -jar " + Path.of(System.getProperty("java.class.path")).getFileName().toString() +" <input_file> [opzioni]\n"
+			"\nUtilizzo: java -jar " + Path.of(System.getProperty("java.class.path")).getFileName().toString() + " <input_file> [opzioni]\n"
 		  + "Opzioni:\n"
 		  + "  -l          		Stampa log\n"
 		  + "  -t <dimensione>	Imposta dimensione tab (default: " + Scanner.DEFAULT_TAB_WIDTH + ")\n"
@@ -16,12 +26,37 @@ public class Main {
 	
 	
 	
+	/** 
+	 * Compilatore. 
+	 */
 	private static Compiler compiler;
-	private static String 	inputFileName;
-	private static boolean 	printLog;
-	private static int 		tabSize;
-	private static String 	outputFileName;
+	
+	/** 
+	 * Nome del file di input da compilare. 
+	 */
+	private static String inputFileName;
+	
+	/** 
+	 * Flag che indica se il log deve essere stampato. 
+	 */
+	private static boolean printLog;
+	
+	/** 
+	 * Dimensione della tabulazione. 
+	 */
+	private static int tabSize;
+	
+	/** 
+	 * Nome del file di output generato dal compilatore. 
+	 */
+	private static String outputFileName;
 
+	/**
+     * Punto di ingresso del programma. Analizza gli argomenti della linea di comando,
+     * configura il compilatore e avvia il processo di compilazione.
+     * 
+     * @param args gli argomenti della linea di comando
+     */
 	public static void main(String[] args) {
 		if (!parseArgs(args)) return;
 		
@@ -34,6 +69,12 @@ public class Main {
 		}
 	}
 	
+	/**
+     * Analizza gli argomenti passati dalla linea di comando e imposta i valori delle opzioni.
+     * 
+     * @param args gli argomenti della linea di comando
+     * @return {@code true} se gli argomenti sono stati analizzati correttamente, altrimenti {@code false}
+     */
 	private static boolean parseArgs(String[] args) {
 		if (args.length == 0) return printHelp();
 
@@ -85,6 +126,11 @@ public class Main {
         return true;
 	}
 	
+	/**
+     * Stampa il messaggio di aiuto.
+     * 
+     * @return {@code false} poiche' il programma termina dopo aver stampato il messaggio di aiuto
+     */
     private static boolean printHelp() {
         System.out.println(HELP_MESSAGE);
         

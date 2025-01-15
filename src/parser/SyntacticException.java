@@ -1,5 +1,7 @@
 package parser;
 
+import compiler.CompilerException;
+
 /**
  * Eccezione che rappresenta un errore sintattico durante l'analisi del file sorgente.
  * 
@@ -10,7 +12,7 @@ package parser;
  * @see Parser
  * @author Gabriele Shaban Bolognini [Matricola: 20050322]
  */
-public class SyntacticException extends Exception {
+public class SyntacticException extends CompilerException {
 
 	private static final long serialVersionUID = 1L;
 

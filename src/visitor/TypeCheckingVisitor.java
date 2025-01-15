@@ -16,20 +16,58 @@ import abstractSyntaxTree.NodeId;
 import abstractSyntaxTree.NodePrint;
 import abstractSyntaxTree.NodeProgram;
 import compiler.CompilerError;
+import compiler.CompilerException;
 import symbolTable.Attributes;
 import symbolTable.Registers;
 import symbolTable.SymbolTable;
 import symbolTable.SymbolTableException;
 
+/**
+ * Classe che implementa {@link Visitor} per eseguire il type checking sull'abstract syntax tree (AST).
+ * Verifica che le operazioni nel programma siano semanticamente corrette in termini di compatibilità di tipi.
+ * 
+ * @see Visitor
+ * @see VisitorException
+ * @author Gabriele Shaban Bolognini [Matricola: 20050322]
+ */
 public class TypeCheckingVisitor implements Visitor {
 	
+	/**
+     * Enumera i tipi utilizzati durante il type checking.
+     */
 	private static enum TypeDescriptor {
+		
+		/**
+		 * Rappresenta il tipo int.
+		 */
 		INT,
+		
+		/**
+		 * Rappresenta il tipo float.
+		 */
 		FLOAT,
+		
+		/**
+		 * Rappresenta il tipo string.
+		 */
 		STRING,
+		
+		/**
+		 * Rappresenta un istruzione corretta.
+		 */
 		OK,
+		
+		/**
+		 * Rappresenta un errore.
+		 */
 		ERROR;
 		
+		/**
+         * Verifica se il tipo corrente e' compatibile con un altro tipo.
+         * 
+         * @param typeDescriptor il tipo da confrontare
+         * @return {@code true} se i tipi sono compatibili, {@code false} altrimenti
+         */
 		public boolean isCompatibleWith(TypeDescriptor typeDescriptor) {
 			if (this.equals(INT) && (typeDescriptor.equals(INT) || typeDescriptor.equals(FLOAT))) return true; 
 			if (this.equals(FLOAT) &&  typeDescriptor.equals(FLOAT)) return true; 
@@ -39,12 +77,42 @@ public class TypeCheckingVisitor implements Visitor {
 		}
 	}
 	
-	private final SymbolTable			symbolTable;
-	private final Registers				registers;
-	private final List<CompilerError>	errors;
-	private final StringBuilder 		log;
-	private 	  TypeDescriptor 		visitResult;
 	
+	
+	/**
+	 * Symbol table utilizzata per il type checking.
+	 */
+	private final SymbolTable symbolTable;
+	
+	/**
+	 * Gestore dei registri.
+	 */
+	private final Registers registers;
+	
+	/**
+     * Lista degli errori rilevati durante il type checking.
+     * Ogni errore e' rappresentato da un oggetto {@link CompilerError}.
+     */
+	private final List<CompilerError> errors;
+	
+	/**
+     * Il log dei messaggi e degli errori generati durante il type checking.
+     */
+	private final StringBuilder log;
+	
+	/**
+     * Il risultato del type checking per l'ultimo nodo visitato.
+     * Puo' essere uno dei valori definiti in {@link TypeDescriptor}.
+     */
+	private TypeDescriptor visitResult;
+	
+	/**
+     * Costruttore per creare un {@link Visitor} per il type checking.
+     * 
+     * @param symbolTable la symbol table utilizzata per il type checking (non puo' essere null)
+     * @param registers l'oggetto Registers per la gestione dei registri (non puo' essere null)
+     * @throws VisitorException se {@code symbolTable} o {@code registers} sono null
+     */
 	public TypeCheckingVisitor(SymbolTable symbolTable, Registers registers) throws VisitorException {
 		super();
 		
@@ -59,29 +127,55 @@ public class TypeCheckingVisitor implements Visitor {
 										   + "+-------------------------------+\n");
 	}
 	
+	/**
+     * Restituisce la symbol table utilizzata dal Visitor.
+     * 
+     * @return la symbol table
+     */
 	public SymbolTable getSymbolTable() {
 		return symbolTable;
 	}
 
+	/**
+     * Restituisce il gestore dei registri.
+     * 
+     * @return il gestore dei registri
+     */
 	public Registers getRegisters() {
 		return registers;
 	}
 
+	/**
+     * {@inheritDoc}
+     */
 	@Override
 	public boolean hasErrors() {
 		return errors.size() > 0;
 	}
 
+	/**
+     * {@inheritDoc}
+     */
 	@Override
 	public List<CompilerError> getErrors() {
 		return List.copyOf(errors);
 	}
 
+	/**
+     * Restituisce il log del Visitor.
+     * 
+     * @return il log
+     */
 	@Override
 	public String toString() {
 		return log.toString();
 	}
 	
+	/**
+     * Visita un nodo di assegnamento e verifica la compatibilità tra il tipo della variabile e il tipo del valore assegnato.
+     * 
+     * @param node il nodo da visitare
+     */
 	@Override
 	public void visit(NodeAssign node) {
 		if (node == null) {
@@ -158,6 +252,11 @@ public class TypeCheckingVisitor implements Visitor {
 		visitResult = id; // int = int || float = float || string = string -> visitResult = id
 	}
 
+	/**
+     * Visita un nodo di operazione binaria e verifica la compatibilità tra i tipi degli operandi.
+     * 
+     * @param node il nodo da visitare
+     */
 	@Override
 	public void visit(NodeBinaryOperation node) {
 		if (node == null) {
@@ -233,6 +332,11 @@ public class TypeCheckingVisitor implements Visitor {
 		visitResult = left; // leftType == rightType -> visitResult = left
 	}
 
+	/**
+     * Visita un nodo costante e assegna il tipo corretto in base al valore.
+     * 
+     * @param node il nodo da visitare
+     */
 	@Override
 	public void visit(NodeConstant node) {
 		if (node == null) {
@@ -267,6 +371,11 @@ public class TypeCheckingVisitor implements Visitor {
 		}
 	}
 
+	/**
+     * Visita un nodo di conversione di tipo.
+     * 
+     * @param node il nodo da visitare
+     */
 	@Override
 	public void visit(NodeConvert node) {
 		if (node == null) {
@@ -279,6 +388,11 @@ public class TypeCheckingVisitor implements Visitor {
 		visitResult = TypeDescriptor.FLOAT;
 	}
 
+	/**
+     * Visita un nodo di dichiarazione e verifica la compatibilità del tipo con l'inizializzazione (se presente).
+     * 
+     * @param node il nodo da visitare
+     */
 	@Override
 	public void visit(NodeDeclaration node) {
 		if (node == null) {
@@ -368,6 +482,7 @@ public class TypeCheckingVisitor implements Visitor {
 					
 				} catch (ASTException e) {
 					logError(line, column, e.getMessage());
+					
 					visitResult = TypeDescriptor.ERROR;
 					return;
 				}
@@ -386,6 +501,11 @@ public class TypeCheckingVisitor implements Visitor {
 		}
 	}
 
+	/**
+     * Visita un nodo di dereferenziamento e verifica che l'identificatore sia valido.
+     * 
+     * @param node il nodo da visitare
+     */
 	@Override
 	public void visit(NodeDereference node) {
 		if (node == null) {
@@ -398,6 +518,11 @@ public class TypeCheckingVisitor implements Visitor {
 		node.getId().accept(this);
 	}
 
+	/**
+     * Visita un nodo identificatore e verifica che sia stato dichiarato.
+     * 
+     * @param node il nodo da visitare
+     */
 	@Override
 	public void visit(NodeId node) {
 		if (node == null) {
@@ -454,6 +579,11 @@ public class TypeCheckingVisitor implements Visitor {
 		}
 	}
 
+	/**
+     * Visita un nodo di stampa e verifica che l'identificatore da stampare sia valido.
+     * 
+     * @param node il nodo da visitare
+     */
 	@Override
 	public void visit(NodePrint node) {
 		if (node == null) {
@@ -467,6 +597,11 @@ public class TypeCheckingVisitor implements Visitor {
 		if (!visitResult.equals(TypeDescriptor.ERROR)) visitResult = TypeDescriptor.OK;
 	}
 
+	/**
+     * Visita il nodo radice del programma e controlla il tipo di ciascuna dichiarazione e istruzione.
+     * 
+     * @param node il nodo da visitare
+     */
 	@Override
 	public void visit(NodeProgram node) {
 		if (node == null) {
@@ -481,16 +616,39 @@ public class TypeCheckingVisitor implements Visitor {
 		logMessage("type checking concluso");
 	}
 
+	/**
+     * Registra un messaggio nel log.
+     * 
+     * @param message il messaggio da registrare
+     */
 	private void logMessage(String message) {
 		log.append("[+] ").append(message).append("\n");
 	}
 	
+	/**
+     * Registra un errore nel log.
+     * 
+     * @param errorMessage il messaggio di errore da registrare
+     */
 	private void logError(String errorMessage) {
 		log.append("[-] ").append(errorMessage).append("\n");
 	}
 	
+	/**
+     * Registra un errore con informazioni sulla posizione nel codice sorgente.
+     * 
+     * @param line la riga dell'errore
+     * @param column la colonna dell'errore
+     * @param errorMessage il messaggio di errore
+     */
 	private void logError(int line, int column, String errorMessage) {
 		logError(errorMessage);
-		errors.add(new CompilerError(line, column, errorMessage));
+
+		try {
+			errors.add(new CompilerError(line, column, errorMessage));
+			
+		} catch (CompilerException e) {
+			logError(e.getMessage());
+		}
 	}
 }

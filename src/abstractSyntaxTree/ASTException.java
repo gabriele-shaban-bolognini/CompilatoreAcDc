@@ -1,12 +1,14 @@
 package abstractSyntaxTree;
 
+import compiler.CompilerException;
+
 /**
  * Eccezione che rappresenta un errore durante la creazione o la modifica di un nodo dell'abstract syntax tree (AST).
  * 
  * @see NodeAST
  * @author Gabriele Shaban Bolognini [Matricola: 20050322]
  */
-public class ASTException extends Exception {
+public class ASTException extends CompilerException {
 
 	private static final long serialVersionUID = 1L;
 

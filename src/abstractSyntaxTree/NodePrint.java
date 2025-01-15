@@ -33,7 +33,10 @@ public class NodePrint extends NodeStatement {
 		
 		this.id = id;
 	}
-
+	
+	/**
+     * {@inheritDoc}
+     */
 	@Override
 	public String toString() {
 		return String.format("[%d:%d] <NodePrint id=%s>", line, column, id);
@@ -48,16 +51,25 @@ public class NodePrint extends NodeStatement {
 		return id;
 	}
 
+	/**
+     * {@inheritDoc}
+     */
 	@Override
 	public int getLine() {
 		return line;
 	}
 
+	/**
+     * {@inheritDoc}
+     */
 	@Override
 	public int getColumn() {
 		return column;
 	}
 	
+	/**
+     * {@inheritDoc}
+     */
 	@Override
 	public void accept(Visitor visitor) {
 		visitor.visit(this);

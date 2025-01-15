@@ -19,6 +19,12 @@ import symbolTable.Registers;
 import symbolTable.SymbolTable;
 import visitor.TypeCheckingVisitor;
 
+/**
+ * Classe di test per {@link TestTypeChecking} 
+ * 
+ * @see TestTypeChecking
+ * @author Gabriele Shaban Bolognini [Matricola: 20050322]
+ */
 class TestTypeChecking {
 	
 	private static final String TEST_FOLDER = "src/test/data/testTypeChecking/";

@@ -1,5 +1,7 @@
 package scanner;
 
+import compiler.CompilerException;
+
 /**
  * Eccezione che rappresenta un errore lessicale durante l'analisi del file sorgente.
  * 
@@ -10,7 +12,7 @@ package scanner;
  * @see Scanner
  * @author Gabriele Shaban Bolognini [Matricola: 20050322]
  */
-public class LexicalException extends Exception {
+public class LexicalException extends CompilerException {
 
 	private static final long serialVersionUID = 1L;
 

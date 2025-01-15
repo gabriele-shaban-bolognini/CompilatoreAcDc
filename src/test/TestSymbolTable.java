@@ -13,6 +13,12 @@ import symbolTable.Registers;
 import symbolTable.SymbolTable;
 import symbolTable.SymbolTableException;
 
+/**
+ * Classe di test per {@link SymbolTable} 
+ * 
+ * @see SymbolTable
+ * @author Gabriele Shaban Bolognini [Matricola: 20050322]
+ */
 class TestSymbolTable {
 
 	private SymbolTable	symbolTable;

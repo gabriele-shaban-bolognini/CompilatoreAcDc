@@ -19,21 +19,18 @@ import abstractSyntaxTree.NodePrint;
 import abstractSyntaxTree.NodeProgram;
 import abstractSyntaxTree.NodeStatement;
 import compiler.CompilerError;
+import compiler.CompilerException;
 import scanner.LexicalException;
 import scanner.Scanner;
 import token.Token;
 import token.TokenType;
 
-/**
- * La classe Parser si occupa della parte di parsing del codice sorgente, 
- * trasformando i token generati dallo scanner in un abstract syntax tree (AST).
- * Implementa un parser top-down a discesa ricorsiva con le seguenti regole di produzione:
- * 
+/*
  * Num. 	LHS 	RHS 			Predict
  * 0. 		Prg 	DSs $ 			{ TYFLOAT, TYINT, TYSTRING, ID, PRINT, EOF }
  * 1. 		DSs 	Dcl DSs 		{ TYFLOAT, TYINT, TYSTRING }
  * 2. 		DSs 	Stm DSs 		{ ID, PRINT }
- * 3. 		DSs 	ϵ 				{ EOF }
+ * 3. 		DSs 	&epsilon; 				{ EOF }
  * 4. 		Dcl 	Ty id DclP 		{ TYFLOAT, TYINT, TYSTRING }
  * 5. 		DclP 	; 				{ SEMI }
  * 6. 		DclP 	= Exp; 			{ ASSIGN }
@@ -42,11 +39,11 @@ import token.TokenType;
  * 9. 		Exp 	Tr ExpP 		{ ID, FLOAT, INT, STRING }
  * 10. 		ExpP 	+Tr ExpP 		{ PLUS }
  * 11. 		ExpP 	-Tr ExpP 		{ MINUS }
- * 12. 		ExpP 	ϵ 				{ SEMI }
+ * 12. 		ExpP 	&epsilon; 				{ SEMI }
  * 13. 		Tr 		Val TrP 		{ ID, FLOAT, INT, STRING }
  * 14. 		TrP 	*Val TrP 		{ TIMES }
  * 15. 		TrP 	/Val TrP 		{ DIVIDE }
- * 16. 		TrP 	ϵ 				{ MINUS, PLUS, SEMI }
+ * 16. 		TrP 	&epsilon; 				{ MINUS, PLUS, SEMI }
  * 17. 		Ty 		float 			{ TYFLOAT }
  * 18. 		Ty 		int 			{ TYINT }
  * 19. 		Ty 		string 			{ TYSTRING }
@@ -54,11 +51,174 @@ import token.TokenType;
  * 21. 		Val 	floatVal 		{ FLOAT }
  * 22. 		Val 	stringVal 		{ STRING }
  * 23. 		Val 	id 				{ ID }
+ */
+
+/**
+ * La classe Parser si occupa della parte di parsing del codice sorgente, 
+ * trasformando i token generati dallo scanner in un abstract syntax tree (AST).
+ * Implementa un parser top-down a discesa ricorsiva con le seguenti regole di produzione:
+ * 
+ * <table border="1">
+ *   <thead>
+ *     <tr>
+ *       <th>Num.</th>
+ *       <th>LHS</th>
+ *       <th>RHS</th>
+ *       <th>Predict</th>
+ *     </tr>
+ *   </thead>
+ *   <tbody>
+ *     <tr>
+ *       <td>0.</td>
+ *       <td>Prg</td>
+ *       <td>DSs $</td>
+ *       <td>{ TYFLOAT, TYINT, TYSTRING, ID, PRINT, EOF }</td>
+ *     </tr>
+ *     <tr>
+ *       <td>1.</td>
+ *       <td>DSs</td>
+ *       <td>Dcl DSs</td>
+ *       <td>{ TYFLOAT, TYINT, TYSTRING }</td>
+ *     </tr>
+ *     <tr>
+ *       <td>2.</td>
+ *       <td>DSs</td>
+ *       <td>Stm DSs</td>
+ *       <td>{ ID, PRINT }</td>
+ *     </tr>
+ *     <tr>
+ *       <td>3.</td>
+ *       <td>DSs</td>
+ *       <td>&epsilon;</td>
+ *       <td>{ ID, PRINT }</td>
+ *     </tr>
+ *     <tr>
+ *       <td>4.</td>
+ *       <td>Dcl</td>
+ *       <td>Ty id DclP</td>
+ *       <td>{ TYFLOAT, TYINT, TYSTRING }</td>
+ *     </tr>
+ *     <tr>
+ *       <td>5.</td>
+ *       <td>DclP</td>
+ *       <td>;</td>
+ *       <td>{ SEMI }</td>
+ *     </tr>
+ *     <tr>
+ *       <td>6.</td>
+ *       <td>DclP</td>
+ *       <td>= Exp;</td>
+ *       <td>{ ASSIGN }</td>
+ *     </tr>
+ *     <tr>
+ *       <td>7.</td>
+ *       <td>Stm</td>
+ *       <td>id opAss Exp;</td>
+ *       <td>{ ID }</td>
+ *     </tr>
+ *     <tr>
+ *       <td>8.</td>
+ *       <td>Stm</td>
+ *       <td>print id;</td>
+ *       <td>{ PRINT }</td>
+ *     </tr>
+ *     <tr>
+ *       <td>9.</td>
+ *       <td>Exp</td>
+ *       <td>Tr ExpP</td>
+ *       <td>{ ID, FLOAT, INT, STRING }</td>
+ *     </tr>
+ *     <tr>
+ *       <td>10.</td>
+ *       <td>ExpP</td>
+ *       <td>+Tr ExpP</td>
+ *       <td>{ PLUS }</td>
+ *     </tr>
+ *     <tr>
+ *       <td>11.</td>
+ *       <td>ExpP</td>
+ *       <td>-Tr ExpP</td>
+ *       <td>{ MINUS }</td>
+ *     </tr>
+ *     <tr>
+ *       <td>12.</td>
+ *       <td>ExpP</td>
+ *       <td>&epsilon;</td>
+ *       <td>{ SEMI }</td>
+ *     </tr>
+ *     <tr>
+ *       <td>13.</td>
+ *       <td>Tr</td>
+ *       <td>Val TrP</td>
+ *       <td>{ ID, FLOAT, INT, STRING }</td>
+ *     </tr>
+ *     <tr>
+ *       <td>14.</td>
+ *       <td>TrP</td>
+ *       <td>*Val TrP</td>
+ *       <td>{ TIMES }</td>
+ *     </tr>
+ *     <tr>
+ *       <td>15.</td>
+ *       <td>TrP</td>
+ *       <td>/Val TrP</td>
+ *       <td>{ DIVIDE }</td>
+ *     </tr>
+ *     <tr>
+ *       <td>16.</td>
+ *       <td>TrP</td>
+ *       <td>&epsilon;</td>
+ *       <td>{ MINUS, PLUS, SEMI }</td>
+ *     </tr>
+ *     <tr>
+ *       <td>17.</td>
+ *       <td>Ty</td>
+ *       <td>float</td>
+ *       <td>{ TYFLOAT }</td>
+ *     </tr>
+ *     <tr>
+ *       <td>18.</td>
+ *       <td>Ty</td>
+ *       <td>int</td>
+ *       <td>{ TYINT }</td>
+ *     </tr>
+ *     <tr>
+ *       <td>19.</td>
+ *       <td>Ty</td>
+ *       <td>string</td>
+ *       <td>{ TYSTRING }</td>
+ *     </tr>
+ *     <tr>
+ *       <td>20.</td>
+ *       <td>Val</td>
+ *       <td>intVal</td>
+ *       <td>{ INT }</td>
+ *     </tr>
+ *     <tr>
+ *       <td>21.</td>
+ *       <td>Val</td>
+ *       <td>floatVal</td>
+ *       <td>{ FLOAT }</td>
+ *     </tr>
+ *     <tr>
+ *       <td>22.</td>
+ *       <td>Val</td>
+ *       <td>stringVal</td>
+ *       <td>{ STRING }</td>
+ *     </tr>
+ *     <tr>
+ *       <td>23.</td>
+ *       <td>Val</td>
+ *       <td>id</td>
+ *       <td>{ ID }</td>
+ *     </tr>
+ *   </tbody>
+ * </table>
+ *
  * 
  * @see Scanner
  * @see NodeAST
  * @see SyntacticException
- * 
  * @author Gabriele Shaban Bolognini [Matricola: 20050322]
  */
 public class Parser {
@@ -173,8 +333,24 @@ public class Parser {
 	/**
 	 * Analizza la struttura di un programma. Implementa la regola:
 	 * 
-	 * Num. 	LHS 	RHS 			Predict
-     * 0. 		Prg 	DSs $ 			{ TYFLOAT, TYINT, TYSTRING, ID, PRINT, EOF }
+     * <table border="1">
+	 *   <thead>
+	 *     <tr>
+	 *       <th>Num.</th>
+	 *       <th>LHS</th>
+	 *       <th>RHS</th>
+	 *       <th>Predict</th>
+	 *     </tr>
+	 *   </thead>
+	 *   <tbody>
+	 *     <tr>
+	 *       <td>0.</td>
+	 *       <td>Prg</td>
+	 *       <td>DSs $</td>
+	 *       <td>{ TYFLOAT, TYINT, TYSTRING, ID, PRINT, EOF }</td>
+	 *     </tr>
+	 *   </tbody>
+	 * </table>
      * 
      * @return un nodo rappresentante il programma.
      * @throws SyntacticException se si verificano errori sintattici.
@@ -209,10 +385,36 @@ public class Parser {
 	/**
      * Analizza una lista di dichiarazioni e/o istruzioni. Implementa le regole:
      * 
-     * Num. 	LHS 	RHS 			Predict
-     * 1. 		DSs 	Dcl DSs 		{ TYFLOAT, TYINT, TYSTRING }
-     * 2. 		DSs 	Stm DSs 		{ ID, PRINT }
-     * 3. 		DSs 	ϵ 				{ EOF }
+     * <table border="1">
+	 *   <thead>
+	 *     <tr>
+	 *       <th>Num.</th>
+	 *       <th>LHS</th>
+	 *       <th>RHS</th>
+	 *       <th>Predict</th>
+	 *     </tr>
+	 *   </thead>
+	 *   <tbody>
+	 *     <tr>
+	 *       <td>1.</td>
+	 *       <td>DSs</td>
+	 *       <td>Dcl DSs</td>
+	 *       <td>{ TYFLOAT, TYINT, TYSTRING }</td>
+	 *     </tr>
+	 *     <tr>
+	 *       <td>2.</td>
+	 *       <td>DSs</td>
+	 *       <td>Stm DSs</td>
+	 *       <td>{ ID, PRINT }</td>
+	 *     </tr>
+	 *     <tr>
+	 *       <td>3.</td>
+	 *       <td>DSs</td>
+	 *       <td>&epsilon;</td>
+	 *       <td>{ ID, PRINT }</td>
+	 *     </tr>
+	 *   </tbody>
+	 * </table>
      * 
      * @return una lista di dichiarazioni e istruzioni.
      * @throws SyntacticException se si verificano errori sintattici.
@@ -253,8 +455,24 @@ public class Parser {
 	/**
      * Analizza una dichiarazione. Implementa la regola:
      * 
-     * Num. 	LHS 	RHS 			Predict
-     * 4. 		Dcl 	Ty id DclP 		{ TYFLOAT, TYINT, TYSTRING }
+     * <table border="1">
+	 *   <thead>
+	 *     <tr>
+	 *       <th>Num.</th>
+	 *       <th>LHS</th>
+	 *       <th>RHS</th>
+	 *       <th>Predict</th>
+	 *     </tr>
+	 *   </thead>
+	 *   <tbody>
+	 *     <tr>
+	 *       <td>4.</td>
+	 *       <td>Dcl</td>
+	 *       <td>Ty id DclP</td>
+	 *       <td>{ TYFLOAT, TYINT, TYSTRING }</td>
+	 *     </tr>
+	 *   </tbody>
+	 * </table> 
      * 
      * @return il nodo dichiarativo.
      * @throws SyntacticException se si verificano errori sintattici.
@@ -305,9 +523,30 @@ public class Parser {
 	/**
      * Analizza la parte successiva a una dichiarazione. Implementa le regole:
      * 
-     * Num. 	LHS 	RHS 			Predict
-     * 5. 		DclP 	; 				{ SEMI }
-     * 6. 		DclP 	= Exp; 			{ ASSIGN }
+     * <table border="1">
+	 *   <thead>
+	 *     <tr>
+	 *       <th>Num.</th>
+	 *       <th>LHS</th>
+	 *       <th>RHS</th>
+	 *       <th>Predict</th>
+	 *     </tr>
+	 *   </thead>
+	 *   <tbody>
+	 *     <tr>
+	 *       <td>5.</td>
+	 *       <td>DclP</td>
+	 *       <td>;</td>
+	 *       <td>{ SEMI }</td>
+	 *     </tr>
+	 *     <tr>
+	 *       <td>6.</td>
+	 *       <td>DclP</td>
+	 *       <td>= Exp;</td>
+	 *       <td>{ ASSIGN }</td>
+	 *     </tr>
+	 *   </tbody>
+	 * </table> 
      * 
      * @return l'espressione da assegnare, se presente.
      * @throws SyntacticException se si verificano errori sintattici.
@@ -343,9 +582,30 @@ public class Parser {
 	/**
      * Analizza un'istruzione. Implementa le regole:
      * 
-     * Num. 	LHS 	RHS 			Predict
-     * 7. 		Stm 	id opAss Exp; 	{ ID }
-     * 8. 		Stm 	print id; 		{ PRINT }
+     * <table border="1">
+	 *   <thead>
+	 *     <tr>
+	 *       <th>Num.</th>
+	 *       <th>LHS</th>
+	 *       <th>RHS</th>
+	 *       <th>Predict</th>
+	 *     </tr>
+	 *   </thead>
+	 *   <tbody>
+	 *     <tr>
+	 *       <td>7.</td>
+	 *       <td>Stm</td>
+	 *       <td>id opAss Exp;</td>
+	 *       <td>{ ID }</td>
+	 *     </tr>
+	 *     <tr>
+	 *       <td>8.</td>
+	 *       <td>Stm</td>
+	 *       <td>print id;</td>
+	 *       <td>{ PRINT }</td>
+	 *     </tr>
+	 *   </tbody>
+	 * </table> 
      * 
      * @return il nodo dell'istruzione.
      * @throws SyntacticException se si verificano errori sintattici.
@@ -398,8 +658,24 @@ public class Parser {
 	/**
      * Analizza un'espressione. Implementa la regola:
      * 
-     * Num. 	LHS 	RHS 			Predict
-     * 9. 		Exp 	Tr ExpP 		{ ID, FLOAT, INT, STRING }
+     * <table border="1">
+	 *   <thead>
+	 *     <tr>
+	 *       <th>Num.</th>
+	 *       <th>LHS</th>
+	 *       <th>RHS</th>
+	 *       <th>Predict</th>
+	 *     </tr>
+	 *   </thead>
+	 *   <tbody>
+	 *     <tr>
+	 *       <td>9.</td>
+	 *       <td>Exp</td>
+	 *       <td>Tr ExpP</td>
+	 *       <td>{ ID, FLOAT, INT, STRING }</td>
+	 *     </tr>
+	 *   </tbody>
+	 * </table> 
      * 
      * @return il nodo dell'espressione.
      * @throws SyntacticException se si verificano errori sintattici.
@@ -433,10 +709,36 @@ public class Parser {
 	/**
      * Analizza un'espressione. Implementa le regole:
      * 
-     * Num. 	LHS 	RHS 			Predict
-     * 10. 		ExpP 	+Tr ExpP 		{ PLUS }
-     * 11. 		ExpP 	-Tr ExpP 		{ MINUS }
-     * 12. 		ExpP 	ϵ 				{ SEMI }
+     * <table border="1">
+	 *   <thead>
+	 *     <tr>
+	 *       <th>Num.</th>
+	 *       <th>LHS</th>
+	 *       <th>RHS</th>
+	 *       <th>Predict</th>
+	 *     </tr>
+	 *   </thead>
+	 *   <tbody>
+	 *     <tr>
+	 *       <td>10.</td>
+	 *       <td>ExpP</td>
+	 *       <td>+Tr ExpP</td>
+	 *       <td>{ PLUS }</td>
+	 *     </tr>
+	 *     <tr>
+	 *       <td>11.</td>
+	 *       <td>ExpP</td>
+	 *       <td>-Tr ExpP</td>
+	 *       <td>{ MINUS }</td>
+	 *     </tr>
+	 *     <tr>
+	 *       <td>12.</td>
+	 *       <td>ExpP</td>
+	 *       <td>&epsilon;</td>
+	 *       <td>{ SEMI }</td>
+	 *     </tr>
+	 *   </tbody>
+	 * </table> 
      * 
      * @return il nodo del termine.
      * @throws SyntacticException se si verificano errori sintattici.
@@ -478,8 +780,24 @@ public class Parser {
 	/**
      * Analizza un'espressione. Implementa la regola:
      * 
-     * Num. 	LHS 	RHS 			Predict
-     * 13. 		Tr 		Val TrP 		{ ID, FLOAT, INT, STRING }
+     * <table border="1">
+	 *   <thead>
+	 *     <tr>
+	 *       <th>Num.</th>
+	 *       <th>LHS</th>
+	 *       <th>RHS</th>
+	 *       <th>Predict</th>
+	 *     </tr>
+	 *   </thead>
+	 *   <tbody>
+	 *     <tr>
+	 *       <td>13.</td>
+	 *       <td>Tr</td>
+	 *       <td>Val TrP</td>
+	 *       <td>{ ID, FLOAT, INT, STRING }</td>
+	 *     </tr>
+	 *   </tbody>
+	 * </table> 
      * 
      * @return il nodo del termine.
      * @throws SyntacticException se si verificano errori sintattici.
@@ -513,10 +831,36 @@ public class Parser {
 	/**
 	 * Analizza un'espressione. Implementa le regole:
 	 * 
-	 * Num. 	LHS 	RHS 			Predict
-	 * 14. 		TrP 	*Val TrP 		{ TIMES }
-	 * 15. 		TrP 	/Val TrP 		{ DIVIDE }
-	 * 16. 		TrP 	ϵ 				{ MINUS, PLUS, SEMI }
+	 * <table border="1">
+	 *   <thead>
+	 *     <tr>
+	 *       <th>Num.</th>
+	 *       <th>LHS</th>
+	 *       <th>RHS</th>
+	 *       <th>Predict</th>
+	 *     </tr>
+	 *   </thead>
+	 *   <tbody>
+	 *     <tr>
+	 *       <td>14.</td>
+	 *       <td>TrP</td>
+	 *       <td>*Val TrP</td>
+	 *       <td>{ TIMES }</td>
+	 *     </tr>
+	 *     <tr>
+	 *       <td>15.</td>
+	 *       <td>TrP</td>
+	 *       <td>/Val TrP</td>
+	 *       <td>{ DIVIDE }</td>
+	 *     </tr>
+	 *     <tr>
+	 *       <td>16.</td>
+	 *       <td>TrP</td>
+	 *       <td>&epsilon;</td>
+	 *       <td>{ MINUS, PLUS, SEMI }</td>
+	 *     </tr>
+	 *   </tbody>
+	 * </table> 
 	 * 
 	 * @param left il nodo di input che rappresenta il lato sinistro del termine.
 	 * @return un nodo che rappresenta l'operazione binaria analizzata.
@@ -562,10 +906,36 @@ public class Parser {
 	/**
      * Analizza un tipo di dato (float, int, string). Implementa la regole:
      * 
-     * Num. 	LHS 	RHS 			Predict
-     * 17. 		Ty 		float 			{ TYFLOAT }
-     * 18. 		Ty 		int 			{ TYINT }
-     * 19. 		Ty 		string 			{ TYSTRING }
+     * <table border="1">
+	 *   <thead>
+	 *     <tr>
+	 *       <th>Num.</th>
+	 *       <th>LHS</th>
+	 *       <th>RHS</th>
+	 *       <th>Predict</th>
+	 *     </tr>
+	 *   </thead>
+	 *   <tbody>
+	 *     <tr>
+	 *       <td>17.</td>
+	 *       <td>Ty</td>
+	 *       <td>float</td>
+	 *       <td>{ TYFLOAT }</td>
+	 *     </tr>
+	 *     <tr>
+	 *       <td>18.</td>
+	 *       <td>Ty</td>
+	 *       <td>int</td>
+	 *       <td>{ TYINT }</td>
+	 *     </tr>
+	 *     <tr>
+	 *       <td>19.</td>
+	 *       <td>Ty</td>
+	 *       <td>string</td>
+	 *       <td>{ TYSTRING }</td>
+	 *     </tr>
+	 *   </tbody>
+	 * </table> 
      * 
      * @throws SyntacticException se si verificano errori sintattici.
      * @throws LexicalException se si verificano errori lessicali.
@@ -597,11 +967,42 @@ public class Parser {
 	/**
 	 * Analizza un valore. Implementa le regole:
 	 * 
-	 * Num. 	LHS 	RHS 			Predict
-	 * 20. 		Val 	intVal 			{ INT }
-	 * 21. 		Val 	floatVal 		{ FLOAT }
-	 * 22. 		Val 	stringVal 		{ STRING }
-	 * 23. 		Val 	id 				{ ID }
+	 * <table border="1">
+	 *   <thead>
+	 *     <tr>
+	 *       <th>Num.</th>
+	 *       <th>LHS</th>
+	 *       <th>RHS</th>
+	 *       <th>Predict</th>
+	 *     </tr>
+	 *   </thead>
+	 *   <tbody>
+	 *     <tr>
+	 *       <td>20.</td>
+	 *       <td>Val</td>
+	 *       <td>intVal</td>
+	 *       <td>{ INT }</td>
+	 *     </tr>
+	 *     <tr>
+	 *       <td>21.</td>
+	 *       <td>Val</td>
+	 *       <td>floatVal</td>
+	 *       <td>{ FLOAT }</td>
+	 *     </tr>
+	 *     <tr>
+	 *       <td>22.</td>
+	 *       <td>Val</td>
+	 *       <td>stringVal</td>
+	 *       <td>{ STRING }</td>
+	 *     </tr>
+	 *     <tr>
+	 *       <td>23.</td>
+	 *       <td>Val</td>
+	 *       <td>id</td>
+	 *       <td>{ ID }</td>
+	 *     </tr>
+	 *   </tbody>
+	 * </table> 
 	 * 
 	 * @return il nodo del valore.
 	 * @throws SyntacticException se si verificano errori sintattici.
@@ -670,7 +1071,13 @@ public class Parser {
 	 */
 	private void logError(int line, int column, String errorMessage) {
 		logError(errorMessage);
-		errors.add(new CompilerError(line, column, errorMessage));
+		
+		try {
+			errors.add(new CompilerError(line, column, errorMessage));
+			
+		} catch (CompilerException e) {
+			logError(e.getMessage());
+		}
 	}
 	
 }

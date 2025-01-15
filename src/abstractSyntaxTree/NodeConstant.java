@@ -42,6 +42,9 @@ public class NodeConstant extends NodeExpression {
 		this.value 	= value;
 	}
 
+	/**
+     * {@inheritDoc}
+     */
 	@Override
 	public String toString() {
 		return String.format("[%d:%d] <NodeConstant type=%s, value=%s>", 
@@ -69,16 +72,25 @@ public class NodeConstant extends NodeExpression {
 		return value;
 	}
 	
+	/**
+     * {@inheritDoc}
+     */
 	@Override
 	public int getLine() {
 		return line;
 	}
 
+	/**
+     * {@inheritDoc}
+     */
 	@Override
 	public int getColumn() {
 		return column;
 	}
 
+	/**
+     * {@inheritDoc}
+     */
 	@Override
 	public void accept(Visitor visitor) {
 		visitor.visit(this);

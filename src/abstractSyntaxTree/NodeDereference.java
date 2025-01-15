@@ -34,6 +34,9 @@ public class NodeDereference extends NodeExpression {
 		this.id = id;
 	}
 	
+	/**
+     * {@inheritDoc}
+     */
 	@Override
 	public String toString() {
 		return String.format("[%d:%d] <NodeDereference id=%s>", line, column, id);
@@ -48,16 +51,25 @@ public class NodeDereference extends NodeExpression {
 		return id;
 	}
 	
+	/**
+     * {@inheritDoc}
+     */
 	@Override
 	public int getLine() {
 		return line;
 	}
 
+	/**
+     * {@inheritDoc}
+     */
 	@Override
 	public int getColumn() {
 		return column;
 	}
 
+	/**
+     * {@inheritDoc}
+     */
 	@Override
 	public void accept(Visitor visitor) {
 		visitor.visit(this);

@@ -20,6 +20,12 @@ import symbolTable.SymbolTable;
 import visitor.InitializationCheckingVisitor;
 import visitor.TypeCheckingVisitor;
 
+/**
+ * Classe di test per {@link InitializationCheckingVisitor} 
+ * 
+ * @see InitializationCheckingVisitor
+ * @author Gabriele Shaban Bolognini [Matricola: 20050322]
+ */
 class TestInitializationChecking {
 
 	private static final String TEST_FOLDER = "src/test/data/testInitializationChecking/";
