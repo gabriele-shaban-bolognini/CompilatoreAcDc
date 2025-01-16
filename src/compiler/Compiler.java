@@ -333,7 +333,7 @@ public class Compiler {
 	/**
      * Mostra gli errori di compilazione, stampando i dettagli e il codice sorgente con i puntatori sugli errori.
      * 
-     * @throws CompilerException Se c'e' un errore nel leggere o visualizzare gli errori
+     * @throws CompilerException Se c'e' un errore nella lettura del file
      */
 	private void displayErrors() throws CompilerException {
 		List<String> lines = readFile();

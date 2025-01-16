@@ -283,7 +283,7 @@ public class Parser {
 	/**
      * Restituisce la lista di errori di compilazione riscontrati durante il parsing.
      * 
-     * @return una lista immutabile di errori di compilazione.
+     * @return la lista di errori di compilazione
      */
 	public List<CompilerError> getErrors() {
 		return List.copyOf(errors);

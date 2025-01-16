@@ -3,7 +3,7 @@ package token;
 /**
  * Rappresenta un token comprendente tipo, posizione e valore opzionale.
  * 
- * Un token è composto da un {@link TokenType} che specifica la sua classificazione 
+ * Un token e' composto da un {@link TokenType} che specifica la sua classificazione 
  * insieme alla sua posizione (riga e colonna) nel file sorgente. Alcuni token, come i letterali, possono includere un valore.
  * 
  * @see TokenType

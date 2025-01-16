@@ -24,7 +24,7 @@ import abstractSyntaxTree.NodePrint;
 import abstractSyntaxTree.NodeProgram;
 
 /**
- * Classe di test per l'abstract syntax tree (AST).
+ * Classe di test per l'{@link NodeAST abstract syntax tree (AST)}.
  * 
  * @see NodeAST
  * @author Gabriele Shaban Bolognini [Matricola: 20050322]

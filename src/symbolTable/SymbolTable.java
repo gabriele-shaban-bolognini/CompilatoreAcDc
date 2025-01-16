@@ -31,9 +31,9 @@ public class SymbolTable {
 	}
 
 	/**
-     * Restituisce una rappresentazione testuale della tabella dei simboli.
+     * Restituisce una rappresentazione testuale della symbol table.
      * 
-     * @return rappresentazione testuale della tabella dei simboli
+     * @return rappresentazione testuale della symbol table
      */
 	@Override
 	public String toString() {
@@ -49,7 +49,7 @@ public class SymbolTable {
 	}
 
 	/**
-     * Aggiunge un identificatore con i suoi attributi alla tabella dei simboli.
+     * Aggiunge un identificatore con i suoi attributi alla symbol table.
      * 
      * @param id l'identificatore (non puo' essere null)
      * @param attributes gli attributi associati all'identificatore (non puo' essere null)
@@ -91,7 +91,7 @@ public class SymbolTable {
 	}
 	
 	/**
-     * Svuota la tabella dei simboli, rimuovendo tutti gli identificatori e i loro attributi.
+     * Svuota la symbol table, rimuovendo tutti gli identificatori e i loro attributi.
      */
 	public void clear() {
 		table.clear();
