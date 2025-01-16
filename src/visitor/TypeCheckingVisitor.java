@@ -223,7 +223,7 @@ public class TypeCheckingVisitor implements Visitor {
 		}
 		
 		if (!id.isCompatibleWith(expression)) { // float = int -> visitResult = id
-			String message = String.format("[%d:%d] conversione in %s", line, column, LanguageType.FLOAT.toString());
+			String message = String.format("[%d:%d] conversione in %s di %s", line, column, LanguageType.FLOAT.toString(), node.getExpression().toString());
 			
 			try {
 				node.setExpression(new NodeConvert(line, column, node.getExpression()));
@@ -292,7 +292,7 @@ public class TypeCheckingVisitor implements Visitor {
 		}
 		
 		if (!left.isCompatibleWith(right)) { // float OP int -> visitResult = left
-			String message = String.format("[%d:%d] conversione in %s", line, column, LanguageType.FLOAT.toString());
+			String message = String.format("[%d:%d] conversione in %s di %s", line, column, LanguageType.FLOAT.toString(), node.getRight().toString());
 			
 			try {
 				node.setRight(new NodeConvert(line, column, node.getRight()));
@@ -311,7 +311,7 @@ public class TypeCheckingVisitor implements Visitor {
 		}
 		
 		if (!right.isCompatibleWith(left)) { // int OP float -> visitResult = right
-			String message = String.format("[%d:%d] conversione in %s", line, column, LanguageType.FLOAT.toString());
+			String message = String.format("[%d:%d] conversione in %s di %s", line, column, LanguageType.FLOAT.toString(), node.getLeft().toString());
 			
 			try {
 				node.setLeft(new NodeConvert(line, column, node.getLeft()));
@@ -476,7 +476,7 @@ public class TypeCheckingVisitor implements Visitor {
 			}
 			
 			if (!declaredType.isCompatibleWith(visitResult)) {// float = int-> visitResult = declaredType
-				String message = String.format("[%d:%d] conversione in %s", line, column, LanguageType.FLOAT.toString());
+				String message = String.format("[%d:%d] conversione in %s di %s", line, column, LanguageType.FLOAT.toString(), node.getInitialization().toString());
 				try {
 					node.setInitialization(new NodeConvert(line, column, node.getInitialization()));
 					

@@ -137,7 +137,6 @@ public class CodeGeneratorVisitor implements Visitor {
 		else {
 			code.append('l');
 			id.accept(this);
-			code.append(' ');
 			expression.accept(this);
 			
 			switch (operator) {
@@ -161,10 +160,12 @@ public class CodeGeneratorVisitor implements Visitor {
 					logError(line, column, String.format("[%d:%d] operatore %s non supportato", line, column, operator));
 			}
 			
+			code.append(' ');
 		}
-		code.append(" s");
+		
+		code.append('s');
 		id.accept(this);
-		code.append(" 0 k\n");
+		code.append("0 k\n");
 		
 		logMessage(String.format("[%d:%d] generazione assegnamento", line, column));
 	}
@@ -246,7 +247,7 @@ public class CodeGeneratorVisitor implements Visitor {
 			initialization.accept(this);
 			code.append('s');
 			node.getId().accept(this);
-			code.append(" 0 k\n");
+			code.append("0 k\n");
 		}
 		
 		logMessage(String.format("[%d:%d] generazione dichiarazione", node.getLine(), node.getColumn()));
@@ -267,7 +268,6 @@ public class CodeGeneratorVisitor implements Visitor {
 	
 		code.append('l');
 		node.getId().accept(this);
-		code.append(' ');
 
 		logMessage(String.format("[%d:%d] generazione dereferenziamento", node.getLine(), node.getColumn()));
 	}
@@ -344,7 +344,7 @@ public class CodeGeneratorVisitor implements Visitor {
 		
 		code.append("l");
 		node.getId().accept(this);
-		code.append(attributes.getType().equals(LanguageType.STRING) ? " P\n" : " p P\n");
+		code.append(attributes.getType().equals(LanguageType.STRING) ? "P\n" : "p P\n");
 
 		logMessage(String.format("[%d:%d] generazione stampa", line, column));
 	}
