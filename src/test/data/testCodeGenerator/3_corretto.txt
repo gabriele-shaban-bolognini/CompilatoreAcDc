@@ -1,4 +1,4 @@
-int a = 8;int b = 10;float temp;
+int a = 8;int b = 10;float temp = .9;
 
 temp = a+b/7; 
 

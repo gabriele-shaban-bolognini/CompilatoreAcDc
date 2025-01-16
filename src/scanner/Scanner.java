@@ -303,14 +303,11 @@ public class Scanner {
 			else if (LETTERS.contains(nextChar) || nextChar == '_') token = scanId();
 			else if (DIGITS.contains(nextChar)) 					token = scanNumber();
 			else if (OPERATOR_TOKENTYPE.containsKey(nextChar)) 		token = scanOperator();
-			else if (DELIMITER_TOKENTYPE.containsKey(nextChar)) 		token = scanDelimiter();
+			else if (DELIMITER_TOKENTYPE.containsKey(nextChar)) 	token = scanDelimiter();
 			
 			if (token == null) {
 				String exMessage = String.format("[%d:%d] carattere non riconosciuto ('%c')", lineOfCurrentToken, firstColumnOfCurrentToken, nextChar);
-				
 				readChar();
-				
-				logError(lineOfCurrentToken, column, exMessage);
 				throw new LexicalException(exMessage);
 			}
 			
