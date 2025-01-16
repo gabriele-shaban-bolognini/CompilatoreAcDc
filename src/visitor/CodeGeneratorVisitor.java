@@ -185,7 +185,7 @@ public class CodeGeneratorVisitor implements Visitor {
 	
 		node.getLeft().accept(this);
 		node.getRight().accept(this);
-		code.append(node.getOperator().toString()).append(' ');
+		code.append(node.getOperator().toString()).append(" 0 k ");
 		
 		logMessage(String.format("[%d:%d] generazione operazione binaria", node.getLine(), node.getColumn()));
 	}
