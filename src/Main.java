@@ -22,7 +22,7 @@ public class Main {
 		  + "  -l          		Stampa log\n"
 		  + "  -t <dimensione>	Imposta dimensione tab (default: " + Scanner.DEFAULT_TAB_WIDTH + ")\n"
 		  + "  -o <file>   		Imposta file di output\n"
-		  + "  -r 	   			Rimuove variabili inutilizzate\n"
+		  + "  -r            	Rimuove variabili inutilizzate\n"
 		  + "  -h          		Stampa questo messaggio\n";
 	
 	
