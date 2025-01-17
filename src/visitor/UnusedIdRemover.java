@@ -177,12 +177,12 @@ public class UnusedIdRemover implements Visitor {
 		logMessage("rimozione id non utilizzati conclusa");
 	}
 
-	private boolean removeUnusedIds(List<NodeDeclarationStatement> declarationsStatements) {
+	private boolean removeUnusedIds(List<NodeDeclarationStatement> declarationsStatements) throws VisitorException {
 		List<NodeDeclarationStatement> unusedIdsDeclarations = declarationsStatements.stream()
 				.filter(declaration -> declaration instanceof NodeDeclaration && !usedIds.contains(((NodeDeclaration) declaration).getId().getName()))
 				.collect(Collectors.toList());
 
-		unusedIdsDeclarations.forEach(unusedIdDeclaration -> {
+		for (NodeDeclarationStatement unusedIdDeclaration : unusedIdsDeclarations) {
 			NodeDeclaration declaration = (NodeDeclaration) unusedIdDeclaration;
 			NodeId unusedId = declaration.getId();
 			int declarationLine = declaration.getLine();
@@ -194,11 +194,11 @@ public class UnusedIdRemover implements Visitor {
 			} catch (SymbolTableException e) {
 				logError(e.getMessage());
 				
-				return;
+				throw new VisitorException(e.getMessage(), e);
 			}
 			
 			logMessage(String.format("rimosso %s (dichiarato [%d:%d])", unusedId.getName(), declarationLine, declarationColumn));
-		});
+		}
 		
 		return declarationsStatements.removeAll(unusedIdsDeclarations);
 	}

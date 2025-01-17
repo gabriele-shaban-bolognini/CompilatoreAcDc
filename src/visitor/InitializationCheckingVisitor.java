@@ -123,10 +123,10 @@ public class InitializationCheckingVisitor implements Visitor {
 		node.getExpression().accept(this);
 		
 		if (attributes == null) {
-			String errorMessage = String.format("[%d:%d] %s non e' definito", line, column, id);
-			logError(line, column, errorMessage);
+			String exMessage = String.format("[%d:%d] %s non e' definito", line, column, id);
+			logError(line, column, exMessage);
 
-			return;
+			throw new VisitorException(exMessage);
 		}
 
 		if (!attributes.isInitialized()) {
@@ -219,10 +219,10 @@ public class InitializationCheckingVisitor implements Visitor {
 		}
 		
 		if (attributes == null) {
-			String errorMessage = String.format("[%d:%d] %s non e' definito", line, column, id);
-			logError(line, column, errorMessage);
+			String exMessage = String.format("[%d:%d] %s non e' definito", line, column, id);
+			logError(line, column, exMessage);
 
-			return;
+			throw new VisitorException(exMessage);
 		}
 		
 		if (node.getInitialization() != null) {

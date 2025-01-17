@@ -457,8 +457,7 @@ public class TypeCheckingVisitor implements Visitor {
 				} catch (ASTException e) {
 					logError(line, column, e.getMessage());
 					
-					visitResult = TypeDescriptor.ERROR;
-					return;
+					throw new VisitorException(e.getMessage(), e);
 				}
 				
 				logMessage(message);

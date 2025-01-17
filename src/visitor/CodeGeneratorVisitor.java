@@ -285,10 +285,11 @@ public class CodeGeneratorVisitor implements Visitor {
 		
 		try {
 			attributes.setRegister(registers.newRegister());
+			
 		} catch (SymbolTableException e) {
 			logError(line, column, e.getMessage());
 			
-			throw new VisitorException(e.getMessage());
+			throw new VisitorException(e.getMessage(), e);
 		}
 	
 		if (initialization != null) {
@@ -347,7 +348,7 @@ public class CodeGeneratorVisitor implements Visitor {
 		} catch (SymbolTableException e) {
 			logError(line, column, e.getMessage());
 		
-			throw new VisitorException(e.getMessage());
+			throw new VisitorException(e.getMessage(), e);
 		}
 		
 		if (attributes == null) {
@@ -395,7 +396,7 @@ public class CodeGeneratorVisitor implements Visitor {
 		} catch (SymbolTableException e) {
 			logError(line, column, e.getMessage());
 
-			throw new VisitorException(e.getMessage());
+			throw new VisitorException(e.getMessage(), e);
 		}
 		
 		if (attributes == null) {
