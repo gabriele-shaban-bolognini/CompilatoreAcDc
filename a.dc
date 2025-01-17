@@ -1,2 +1,5 @@
-5 sa 0 k
-la p P
+8 sa 0 k
+10 sb 0 k
+la lb 7 / 0 k + 0 k 5 k sc 0 k
+la lb - sa 0 k
+lc p P

@@ -165,16 +165,27 @@ public class TypeCheckingVisitor implements Visitor {
 		int line = node.getLine();
 		int column = node.getColumn();
 		String name = node.getId().getName();
+		Attributes attributes;
 		LanguageType type;
 		
 		try {
-			type = symbolTable.get(name).getType();
+			attributes = symbolTable.get(name);
 			
 		} catch (SymbolTableException e) {
 			logError(line, column, e.getMessage());
-			
+
 			throw new VisitorException(e.getMessage());
-		} 
+		}
+		
+		if (attributes == null) {
+			String errorMessage = String.format("[%d:%d] %s non e' definito", line, column, name);
+			logError(line, column, errorMessage);
+			
+			visitResult = TypeDescriptor.ERROR;
+			return;
+		}
+		
+		type = attributes.getType();
 		
 		node.getId().accept(this);
 		TypeDescriptor id = visitResult;
