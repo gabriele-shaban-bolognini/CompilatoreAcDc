@@ -73,6 +73,8 @@ public class NodeDereference extends NodeExpression {
      */
 	@Override
 	public void accept(Visitor visitor) throws VisitorException {
+		if (visitor == null) throw new VisitorException("visitor non puo' essere null");
+		
 		visitor.visit(this);
 	}
 	
