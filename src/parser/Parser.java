@@ -503,21 +503,21 @@ public class Parser {
 		switch (token.getType()) {
 			case TYFLOAT: 
 				parseTy();
-				id = new NodeId(token.getLine(), token.getColumn(), match(TokenType.ID).getValue());
+				id = new NodeId(scanner.peekToken().getLine(), scanner.peekToken().getColumn(), match(TokenType.ID).getValue());
 				expression = parseDclP();
 				declaration = new NodeDeclaration(token.getLine(), token.getColumn(), LanguageType.FLOAT, id, expression);
 				break;
 			
 			case TYINT: 
 				parseTy();
-				id = new NodeId(token.getLine(), token.getColumn(), match(TokenType.ID).getValue());
+				id = new NodeId(scanner.peekToken().getLine(), scanner.peekToken().getColumn(), match(TokenType.ID).getValue());
 				expression = parseDclP();
 				declaration = new NodeDeclaration(token.getLine(), token.getColumn(), LanguageType.INT, id, expression);
 				break;
 		
 			case TYSTRING: 
 				parseTy();
-				id = new NodeId(token.getLine(), token.getColumn(), match(TokenType.ID).getValue());
+				id = new NodeId(scanner.peekToken().getLine(), scanner.peekToken().getColumn(), match(TokenType.ID).getValue());
 				expression = parseDclP();
 				declaration = new NodeDeclaration(token.getLine(), token.getColumn(), LanguageType.STRING, id, expression);
 				break;

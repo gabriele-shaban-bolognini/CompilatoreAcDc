@@ -266,6 +266,7 @@ public class CodeGeneratorVisitor implements Visitor {
 		NodeExpression initialization = node.getInitialization();
 		String name = node.getId().getName();
 		Attributes attributes;
+		char register;
 		
 		try {
 			attributes = symbolTable.get(name);
@@ -284,13 +285,17 @@ public class CodeGeneratorVisitor implements Visitor {
 		}
 		
 		try {
-			attributes.setRegister(registers.newRegister());
+			register = registers.newRegister();
+			attributes.setRegister(register);
 			
 		} catch (SymbolTableException e) {
 			logError(line, column, e.getMessage());
 			
 			throw new VisitorException(e.getMessage(), e);
 		}
+		
+		logMessage(String.format("[%d:%d] assegnato registro %c: %s %s", 
+				line, column, register, attributes.getType().toString(), name));
 	
 		if (initialization != null) {
 			initialization.accept(this);
