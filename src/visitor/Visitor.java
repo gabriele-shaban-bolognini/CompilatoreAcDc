@@ -33,13 +33,6 @@ import compiler.CompilerError;
 public interface Visitor {
 	
 	/**
-    * Verifica se il Visitor ha riscontrato errori durante l'elaborazione.
-    * 
-    * @return {@code true} se ci sono errori, {@code false} altrimenti
-    */
-	public abstract boolean hasErrors();
-	
-	/**
      * Restituisce la lista degli errori rilevati dal Visitor.
      * 
      * @return lista degli errori ({@link CompilerError})

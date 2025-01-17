@@ -133,16 +133,8 @@ public class TypeCheckingVisitor implements Visitor {
      * {@inheritDoc}
      */
 	@Override
-	public boolean hasErrors() {
-		return errors.size() > 0;
-	}
-
-	/**
-     * {@inheritDoc}
-     */
-	@Override
 	public List<CompilerError> getErrors() {
-		return List.copyOf(errors);
+		return errors;
 	}
 
 	/**

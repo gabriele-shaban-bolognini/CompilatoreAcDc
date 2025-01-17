@@ -45,14 +45,6 @@ public class UnusedIdRemover implements Visitor {
      * {@inheritDoc}
      */
 	@Override
-	public boolean hasErrors() {
-		return false;
-	}
-
-	/**
-     * {@inheritDoc}
-     */
-	@Override
 	public List<CompilerError> getErrors() {
 		return new ArrayList<>();
 	}
