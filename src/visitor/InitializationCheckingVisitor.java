@@ -360,8 +360,9 @@ public class InitializationCheckingVisitor implements Visitor {
      * @param line la riga dell'errore
      * @param column la colonna dell'errore
      * @param errorMessage il messaggio di errore
+	 * @throws VisitorException 
      */
-	private void logError(int line, int column, String errorMessage) {
+	private void logError(int line, int column, String errorMessage) throws VisitorException {
 		logError(errorMessage);
 
 		try {
@@ -369,6 +370,8 @@ public class InitializationCheckingVisitor implements Visitor {
 			
 		} catch (CompilerException e) {
 			logError(e.getMessage());
+			
+			throw new VisitorException(e.getMessage(), e);
 		}
 	}
 }
