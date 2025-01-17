@@ -22,6 +22,7 @@ public class Main {
 		  + "  -l          		Stampa log\n"
 		  + "  -t <dimensione>	Imposta dimensione tab (default: " + Scanner.DEFAULT_TAB_WIDTH + ")\n"
 		  + "  -o <file>   		Imposta file di output\n"
+		  + "  -r 	   			Rimuove variabili inutilizzate\n"
 		  + "  -h          		Stampa questo messaggio\n";
 	
 	
@@ -50,6 +51,8 @@ public class Main {
 	 * Nome del file di output generato dal compilatore. 
 	 */
 	private static String outputFileName;
+	
+	private static boolean removeUnusedIds;
 
 	/**
      * Punto di ingresso del programma. Analizza gli argomenti della linea di comando,
@@ -61,7 +64,7 @@ public class Main {
 		if (!parseArgs(args)) return;
 		
 		try {
-			compiler = new Compiler(inputFileName, printLog, tabSize, outputFileName);
+			compiler = new Compiler(inputFileName, printLog, tabSize, outputFileName, removeUnusedIds);
 			compiler.compile();
 			
 		} catch (CompilerException e) {
@@ -84,6 +87,7 @@ public class Main {
     	printLog 		= false;
     	tabSize 		= Scanner.DEFAULT_TAB_WIDTH; 
     	outputFileName 	= Compiler.DEFAULT_OUTPUT_FILE_NAME;
+    	removeUnusedIds = false;
 
         for (int i = 1; i < args.length; ++i) {
         	switch (args[i]) {
@@ -115,6 +119,10 @@ public class Main {
         			}
         		
         			outputFileName = args[++i];
+        			break;
+        			
+        		case "-r":
+        			removeUnusedIds = true;
         			break;
         			
         		default:

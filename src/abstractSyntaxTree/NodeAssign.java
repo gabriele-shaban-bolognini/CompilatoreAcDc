@@ -1,6 +1,7 @@
 package abstractSyntaxTree;
 
 import visitor.Visitor;
+import visitor.VisitorException;
 
 /**
  * Classe che rappresenta un'istruzione di assegnamento nell'abstract syntax tree (AST).
@@ -118,7 +119,7 @@ public class NodeAssign extends NodeStatement {
      * {@inheritDoc}
      */
 	@Override
-	public void accept(Visitor visitor) {
+	public void accept(Visitor visitor) throws VisitorException {
 		visitor.visit(this);
 	}
 	

@@ -1,6 +1,7 @@
 package abstractSyntaxTree;
 
 import visitor.Visitor;
+import visitor.VisitorException;
 
 /**
  * Classe che rappresenta una costante all'interno dell'abstract syntax tree (AST).
@@ -92,7 +93,7 @@ public class NodeConstant extends NodeExpression {
      * {@inheritDoc}
      */
 	@Override
-	public void accept(Visitor visitor) {
+	public void accept(Visitor visitor) throws VisitorException {
 		visitor.visit(this);
 	}
 	

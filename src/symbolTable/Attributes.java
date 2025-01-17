@@ -20,7 +20,7 @@ public class Attributes {
 	/** 
 	 * Il registro associato all'identificatore. 
 	 */
-	private final char register;
+	private char register;
 	
 	/** 
 	 * Stato di inizializzazione dell'identificatore. 
@@ -48,17 +48,16 @@ public class Attributes {
      * @throws SymbolTableException se {@code register} non e' valido
      * @throws SymbolTableException se {@code declarationLine} o {@code declarationColumn} sono minori di 1
      */
-	public Attributes(LanguageType type, char register, int declarationLine, int declarationColumn) throws SymbolTableException {
+	public Attributes(LanguageType type, int declarationLine, int declarationColumn) throws SymbolTableException {
 		super();
 		
 		if (type == null) throw new SymbolTableException("type non puo' essere null");
-		if (!Registers.REGISTERS.contains(register)) throw new SymbolTableException("registro non valido");
 		
 		setDeclarationLine(declarationLine);
 		setDeclarationColumn(declarationColumn);
 		
 		this.type		 		= type;
-		this.register			= register;
+		this.register			= 0;
 		this.initialized 		= false;
 	}
 	
@@ -85,8 +84,11 @@ public class Attributes {
      * Restituisce il registro associato all'identificatore.
      * 
      * @return il registro associato
+	 * @throws SymbolTableException 
      */
-	public char getRegister() {
+	public char getRegister() throws SymbolTableException {
+		if (register == 0) throw new SymbolTableException("registro non assegnato");
+		
 		return register;
 	}
 	
@@ -150,4 +152,10 @@ public class Attributes {
 		this.initialized = initialized;
 	}
 
+	public void setRegister(char register) throws SymbolTableException {
+		if (!Registers.REGISTERS.contains(register)) throw new SymbolTableException("registro non valido");
+
+		this.register = register;
+	}
+	
 }

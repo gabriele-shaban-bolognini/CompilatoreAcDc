@@ -1,6 +1,7 @@
 package abstractSyntaxTree;
 
 import visitor.Visitor;
+import visitor.VisitorException;
 
 /**
  * Classe astratta che rappresenta un nodo generico dell'abstract syntax tree (AST).
@@ -44,7 +45,7 @@ public abstract class NodeAST {
      * 
      * @param visitor {@link Visitor} che implementa un'operazione specifica
      */
-	public abstract void accept(Visitor visitor);
+	public abstract void accept(Visitor visitor) throws VisitorException;
 	
 	/**
      * Restituisce una rappresentazione testuale del nodo.

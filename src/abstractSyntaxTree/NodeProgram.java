@@ -3,6 +3,7 @@ package abstractSyntaxTree;
 import java.util.List;
 
 import visitor.Visitor;
+import visitor.VisitorException;
 
 /**
  * Classe che rappresenta l'intero programma sorgente. Contiene una lista
@@ -51,7 +52,7 @@ public class NodeProgram extends NodeAST {
      * @return una copia immutabile della lista di dichiarazioni e istruzioni
      */
 	public List<NodeDeclarationStatement> getDeclarationsStatements() {
-		return List.copyOf(declarationsStatements);
+		return declarationsStatements;
 	}
 	
 	/**
@@ -74,7 +75,7 @@ public class NodeProgram extends NodeAST {
      * {@inheritDoc}
      */
 	@Override
-	public void accept(Visitor visitor) {
+	public void accept(Visitor visitor) throws VisitorException {
 		visitor.visit(this);
 	}
 	

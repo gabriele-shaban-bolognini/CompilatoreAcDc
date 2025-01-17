@@ -10,6 +10,7 @@ import abstractSyntaxTree.NodeBinaryOperation;
 import abstractSyntaxTree.NodeConstant;
 import abstractSyntaxTree.NodeConvert;
 import abstractSyntaxTree.NodeDeclaration;
+import abstractSyntaxTree.NodeDeclarationStatement;
 import abstractSyntaxTree.NodeDereference;
 import abstractSyntaxTree.NodeExpression;
 import abstractSyntaxTree.NodeId;
@@ -20,6 +21,7 @@ import compiler.CompilerException;
 import symbolTable.SymbolTable;
 import symbolTable.SymbolTableException;
 import symbolTable.Attributes;
+import symbolTable.Registers;
 
 /**
  * Classe che implementa {@link Visitor} per generare il codice dc a partire da un abstract syntax tree (AST).
@@ -34,6 +36,11 @@ public class CodeGeneratorVisitor implements Visitor {
      * La symbol table utilizzata per memorizzare informazioni sugli identificatori.
      */
 	private final SymbolTable symbolTable;
+	
+	/**
+	 * Gestore dei registri.
+	 */
+	private final Registers registers;
 	
 	/**
      * La lista degli errori rilevati durante la generazione del codice.
@@ -57,12 +64,14 @@ public class CodeGeneratorVisitor implements Visitor {
      * @param symbolTable la symbol table utilizzata per la generazione del codice (non puo' essere null)
      * @throws VisitorException se {@code symbolTable} e' null
      */
-	public CodeGeneratorVisitor(SymbolTable symbolTable) throws VisitorException {
+	public CodeGeneratorVisitor(SymbolTable symbolTable, Registers registers) throws VisitorException {
 		super();
 		
 		if (symbolTable == null) throw new VisitorException("symbolTable non puo' essere null");
+		if (registers == null) 	 throw new VisitorException("registers non puo' essere null");
 		
 		this.symbolTable = symbolTable;
+		this.registers 	 = registers;
 		this.errors 	 = new ArrayList<>();
 		this.code		 = new StringBuilder();
 		this.log 		 = new StringBuilder("+-------------------------------+\n"
@@ -77,6 +86,15 @@ public class CodeGeneratorVisitor implements Visitor {
      */
 	public SymbolTable getSymbolTable() {
 		return symbolTable;
+	}
+	
+	/**
+     * Restituisce il gestore dei registri.
+     * 
+     * @return il gestore dei registri
+     */
+	public Registers getRegisters() {
+		return registers;
 	}
 
 	/**
@@ -118,13 +136,15 @@ public class CodeGeneratorVisitor implements Visitor {
      * Genera il codice per un nodo di assegnamento.
      * 
      * @param node il nodo di assegnamento da visitare
+	 * @throws VisitorException 
      */
 	@Override
-	public void visit(NodeAssign node) {
+	public void visit(NodeAssign node) throws VisitorException {
 		if (node == null) {
-			logError("node non puo' essere null");
+			String exMessage = "node non puo' essere null";
+			logError(exMessage);
 
-			return;
+			throw new VisitorException(exMessage);
 		}
 	
 		int line = node.getLine();
@@ -174,13 +194,15 @@ public class CodeGeneratorVisitor implements Visitor {
      * Genera il codice per un nodo di operazione binaria.
      * 
      * @param node il nodo di operazione binaria da visitare
+	 * @throws VisitorException 
      */
 	@Override
-	public void visit(NodeBinaryOperation node) {
+	public void visit(NodeBinaryOperation node) throws VisitorException {
 		if (node == null) {
-			logError("node non puo' essere null");
+			String exMessage = "node non puo' essere null";
+			logError(exMessage);
 
-			return;
+			throw new VisitorException(exMessage);
 		}
 	
 		node.getLeft().accept(this);
@@ -194,13 +216,15 @@ public class CodeGeneratorVisitor implements Visitor {
      * Genera il codice per un nodo costante.
      * 
      * @param node il nodo costante da visitare
+	 * @throws VisitorException 
      */
 	@Override
-	public void visit(NodeConstant node) {
+	public void visit(NodeConstant node) throws VisitorException {
 		if (node == null) {
-			logError("node non puo' essere null");
+			String exMessage = "node non puo' essere null";
+			logError(exMessage);
 
-			return;
+			throw new VisitorException(exMessage);
 		}
 	
 		if (node.getType() == LanguageType.STRING) code.append("[").append(node.getValue()).append("]");
@@ -213,13 +237,15 @@ public class CodeGeneratorVisitor implements Visitor {
      * Genera il codice per un nodo di conversione di tipo.
      * 
      * @param node il nodo di conversione da visitare
+	 * @throws VisitorException 
      */
 	@Override
-	public void visit(NodeConvert node) {
+	public void visit(NodeConvert node) throws VisitorException {
 		if (node == null) {
-			logError("node non puo' essere null");
+			String exMessage = "node non puo' essere null";
+			logError(exMessage);
 
-			return;
+			throw new VisitorException(exMessage);
 		}
 	
 		node.getExpression().accept(this);
@@ -232,17 +258,47 @@ public class CodeGeneratorVisitor implements Visitor {
      * Genera il codice per un nodo di dichiarazione.
      * 
      * @param node il nodo di dichiarazione da visitare
+	 * @throws VisitorException 
      */
 	@Override
-	public void visit(NodeDeclaration node) {
+	public void visit(NodeDeclaration node) throws VisitorException {
 		if (node == null) {
-			logError("node non puo' essere null");
+			String exMessage = "node non puo' essere null";
+			logError(exMessage);
 
-			return;
+			throw new VisitorException(exMessage);
+		}
+		
+		int line = node.getLine();
+		int column = node.getColumn();
+		NodeExpression initialization = node.getInitialization();
+		String name = node.getId().getName();
+		Attributes attributes;
+		
+		try {
+			attributes = symbolTable.get(name);
+			
+		} catch (SymbolTableException e) {
+			logError(line, column, e.getMessage());
+			
+			throw new VisitorException(e.getMessage());
+		}
+		
+		if (attributes == null) {
+			String exMessage = String.format("[%d:%d] %s non e' definito", line, column, name);
+			logError(line, column, exMessage);
+
+			throw new VisitorException(exMessage);
+		}
+		
+		try {
+			attributes.setRegister(registers.newRegister());
+		} catch (SymbolTableException e) {
+			logError(line, column, e.getMessage());
+			
+			throw new VisitorException(e.getMessage());
 		}
 	
-		NodeExpression initialization = node.getInitialization();
-		
 		if (initialization != null) {
 			initialization.accept(this);
 			code.append('s');
@@ -250,20 +306,22 @@ public class CodeGeneratorVisitor implements Visitor {
 			code.append("0 k\n");
 		}
 		
-		logMessage(String.format("[%d:%d] generazione dichiarazione", node.getLine(), node.getColumn()));
+		logMessage(String.format("[%d:%d] generazione dichiarazione", line, column));
 	}
 
 	/**
      * Genera il codice per un nodo di dereferenziamento.
      * 
      * @param node il nodo di dereferenziamento da visitare
+	 * @throws VisitorException 
      */
 	@Override
-	public void visit(NodeDereference node) {
+	public void visit(NodeDereference node) throws VisitorException {
 		if (node == null) {
-			logError("node non puo' essere null");
+			String exMessage = "node non puo' essere null";
+			logError(exMessage);
 
-			return;
+			throw new VisitorException(exMessage);
 		}
 	
 		code.append('l');
@@ -276,13 +334,15 @@ public class CodeGeneratorVisitor implements Visitor {
      * Genera il codice per un nodo identificatore.
      * 
      * @param node il nodo identificatore da visitare
+	 * @throws VisitorException 
      */
 	@Override
-	public void visit(NodeId node) {
+	public void visit(NodeId node) throws VisitorException {
 		if (node == null) {
-			logError("node non puo' essere null");
+			String exMessage = "node non puo' essere null";
+			logError(exMessage);
 
-			return;
+			throw new VisitorException(exMessage);
 		}
 	
 		int line = node.getLine();
@@ -295,17 +355,24 @@ public class CodeGeneratorVisitor implements Visitor {
 		} catch (SymbolTableException e) {
 			logError(line, column, e.getMessage());
 		
-			return;
+			throw new VisitorException(e.getMessage());
 		}
 		
 		if (attributes == null) {
-			String errorMessage = String.format("[%d:%d] %s non e' definito", line, column, node.getName());
-			logError(line, column, errorMessage);
+			String exMessage = String.format("[%d:%d] %s non e' definito", line, column, node.getName());
+			logError(line, column, exMessage);
 
-			return;
+			throw new VisitorException(exMessage);
 		}
 
-		code.append(attributes.getRegister()).append(' ');
+		try {
+			code.append(attributes.getRegister()).append(' ');
+			
+		} catch (SymbolTableException e) {
+			logError(line, column, e.getMessage());
+			
+			throw new VisitorException(e.getMessage(), e);
+		}
 		
 		logMessage(String.format("[%d:%d] generazione id", line, column));
 	}
@@ -314,32 +381,36 @@ public class CodeGeneratorVisitor implements Visitor {
      * Genera il codice per un nodo di stampa.
      * 
      * @param node il nodo di stampa da visitare
+	 * @throws VisitorException 
      */
 	@Override
-	public void visit(NodePrint node) {
+	public void visit(NodePrint node) throws VisitorException {
 		if (node == null) {
-			logError("node non puo' essere null");
+			String exMessage = "node non puo' essere null";
+			logError(exMessage);
 
-			return;
+			throw new VisitorException(exMessage);
 		}
 	
+		NodeId id = node.getId();
 		int line = node.getLine();
 		int column = node.getColumn();
 		Attributes attributes;
 		
 		try {
-			attributes = symbolTable.get(node.getId().getName());
+			attributes = symbolTable.get(id.getName());
 			
 		} catch (SymbolTableException e) {
 			logError(line, column, e.getMessage());
-			return;
+
+			throw new VisitorException(e.getMessage());
 		}
 		
 		if (attributes == null) {
-			String errorMessage = String.format("[%d:%d] %s non e' definito", line, column, node.getId().getName());
-			logError(line, column, errorMessage);
+			String exMessage = String.format("[%d:%d] %s non e' definito", line, column, id.getName());
+			logError(line, column, exMessage);
 
-			return;
+			throw new VisitorException(exMessage);
 		}
 		
 		code.append("l");
@@ -353,16 +424,18 @@ public class CodeGeneratorVisitor implements Visitor {
      * Genera il codice per il nodo principale del programma.
      * 
      * @param node il nodo programma da visitare
+	 * @throws VisitorException 
      */
 	@Override
-	public void visit(NodeProgram node) {
+	public void visit(NodeProgram node) throws VisitorException {
 		if (node == null) {
-			logError("node non puo' essere null");
+			String exMessage = "node non puo' essere null";
+			logError(exMessage);
 
-			return;
+			throw new VisitorException(exMessage);
 		}
 	
-		node.getDeclarationsStatements().forEach(ds -> ds.accept(this));
+		for (NodeDeclarationStatement ds : node.getDeclarationsStatements()) ds.accept(this);
 		
 		logMessage("generazione codice conclusa");
 	}

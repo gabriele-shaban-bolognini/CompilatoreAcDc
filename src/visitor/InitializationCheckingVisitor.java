@@ -8,6 +8,7 @@ import abstractSyntaxTree.NodeBinaryOperation;
 import abstractSyntaxTree.NodeConstant;
 import abstractSyntaxTree.NodeConvert;
 import abstractSyntaxTree.NodeDeclaration;
+import abstractSyntaxTree.NodeDeclarationStatement;
 import abstractSyntaxTree.NodeDereference;
 import abstractSyntaxTree.NodeId;
 import abstractSyntaxTree.NodePrint;
@@ -102,13 +103,15 @@ public class InitializationCheckingVisitor implements Visitor {
      * lo stato di inizializzazione dell'identificatore nel nodo {@link NodeAssign}.
      * 
      * @param node il nodo di assegnamento da visitare
+	 * @throws VisitorException 
      */
 	@Override
-	public void visit(NodeAssign node) {
+	public void visit(NodeAssign node) throws VisitorException {
 		if (node == null) {
-			logError("node non puo' essere null");
+			String exMessage = "node non puo' essere null";
+			logError(exMessage);
 
-			return;
+			throw new VisitorException(exMessage);
 		}
 	
 		int line = node.getLine();
@@ -122,7 +125,7 @@ public class InitializationCheckingVisitor implements Visitor {
 		} catch (SymbolTableException e) {
 			logError(line, column, e.getMessage());
 			
-			return;
+			throw new VisitorException(e.getMessage());
 		}
 		
 		node.getExpression().accept(this);
@@ -147,13 +150,15 @@ public class InitializationCheckingVisitor implements Visitor {
      * Verifica l'inizializzazione delle variabili utilizzate negli operandi dell'operazione binaria nel nodo {@link NodeBinaryOperation}.
      * 
      * @param node il nodo di operazione binaria da visitare
+	 * @throws VisitorException 
      */
 	@Override
-	public void visit(NodeBinaryOperation node) {
+	public void visit(NodeBinaryOperation node) throws VisitorException {
 		if (node == null) {
-			logError("node non puo' essere null");
+			String exMessage = "node non puo' essere null";
+			logError(exMessage);
 
-			return;
+			throw new VisitorException(exMessage);
 		}
 	
 		node.getLeft().accept(this);
@@ -162,13 +167,15 @@ public class InitializationCheckingVisitor implements Visitor {
 
 	/**
      * {@inheritDoc}
+	 * @throws VisitorException 
      */
 	@Override
-	public void visit(NodeConstant node) {
+	public void visit(NodeConstant node) throws VisitorException {
 		if (node == null) {
-			logError("node non puo' essere null");
+			String exMessage = "node non puo' essere null";
+			logError(exMessage);
 
-			return;
+			throw new VisitorException(exMessage);
 		}
 	}
 
@@ -176,13 +183,15 @@ public class InitializationCheckingVisitor implements Visitor {
      * Verifica l'inizializzazione delle variabili nel nodo {@link NodeConvert}.
      * 
      * @param node il nodo di conversione da visitare
+	 * @throws VisitorException 
      */
 	@Override
-	public void visit(NodeConvert node) {
+	public void visit(NodeConvert node) throws VisitorException {
 		if (node == null) {
-			logError("node non puo' essere null");
+			String exMessage = "node non puo' essere null";
+			logError(exMessage);
 
-			return;
+			throw new VisitorException(exMessage);
 		}
 	
 		node.getExpression().accept(this);
@@ -192,13 +201,15 @@ public class InitializationCheckingVisitor implements Visitor {
      * Verifica e aggiorna lo stato di inizializzazione della variabile dichiarata nel nodo {@link NodeDeclaration}.
      * 
      * @param node il nodo di dichiarazione da visitare
+	 * @throws VisitorException 
      */
 	@Override
-	public void visit(NodeDeclaration node) {
+	public void visit(NodeDeclaration node) throws VisitorException {
 		if (node == null) {
-			logError("node non puo' essere null");
+			String exMessage = "node non puo' essere null";
+			logError(exMessage);
 
-			return;
+			throw new VisitorException(exMessage);
 		}
 	
 		int line = node.getLine();
@@ -212,7 +223,7 @@ public class InitializationCheckingVisitor implements Visitor {
 		} catch (SymbolTableException e) {
 			logError(node.getLine(), node.getColumn(), e.getMessage());
 			
-			return;
+			throw new VisitorException(e.getMessage());
 		}
 		
 		if (attributes == null) {
@@ -237,13 +248,15 @@ public class InitializationCheckingVisitor implements Visitor {
      * Verifica l'inizializzazione dell'identificatore dereferenziato nel nodo {@link NodeDereference}.
      * 
      * @param node il nodo di dereferenziazione da visitare
+	 * @throws VisitorException 
      */
 	@Override
-	public void visit(NodeDereference node) {
+	public void visit(NodeDereference node) throws VisitorException {
 		if (node == null) {
-			logError("node non puo' essere null");
+			String exMessage = "node non puo' essere null";
+			logError(exMessage);
 
-			return;
+			throw new VisitorException(exMessage);
 		}
 	
 		node.getId().accept(this);
@@ -253,13 +266,15 @@ public class InitializationCheckingVisitor implements Visitor {
      * Verifica che l'identificatore rappresentato dal nodo {@link NodeId} sia stato inizializzato.
      * 
      * @param node il nodo identificatore da visitare
+	 * @throws VisitorException 
      */
 	@Override
-	public void visit(NodeId node) {
+	public void visit(NodeId node) throws VisitorException {
 		if (node == null) {
-			logError("node non puo' essere null");
+			String exMessage = "node non puo' essere null";
+			logError(exMessage);
 
-			return;
+			throw new VisitorException(exMessage);
 		}
 	
 		int line = node.getLine();
@@ -273,14 +288,14 @@ public class InitializationCheckingVisitor implements Visitor {
 		} catch (SymbolTableException e) {
 			logError(line, column, e.getMessage());
 			
-			return;
+			throw new VisitorException(e.getMessage());
 		}
 		
 		if (attributes == null) {
-			String errorMessage = String.format("[%d:%d] %s non e' definito", line, column, name);
-			logError(line, column, errorMessage);
+			String exMessage = String.format("[%d:%d] %s non e' definito", line, column, name);
+			logError(line, column, exMessage);
 
-			return;
+			throw new VisitorException(exMessage);
 		}
 		
 		if (!attributes.isInitialized()) {
@@ -294,13 +309,15 @@ public class InitializationCheckingVisitor implements Visitor {
      * Verifica l'inizializzazione della variabile utilizzata nell'istruzione di stampa rappresentata dal nodo {@link NodePrint}.
      * 
      * @param node il nodo di stampa da visitare
+	 * @throws VisitorException 
      */
 	@Override
-	public void visit(NodePrint node) {
+	public void visit(NodePrint node) throws VisitorException {
 		if (node == null) {
-			logError("node non puo' essere null");
+			String exMessage = "node non puo' essere null";
+			logError(exMessage);
 
-			return;
+			throw new VisitorException(exMessage);
 		}
 	
 		node.getId().accept(this);
@@ -310,16 +327,18 @@ public class InitializationCheckingVisitor implements Visitor {
      * Verifica l'inizializzazione delle variabili in tutte le dichiarazioni e istruzioni del programma rappresentato dal nodo {@link NodeProgram}.
      * 
      * @param node il nodo programma da visitare
+	 * @throws VisitorException 
      */
 	@Override
-	public void visit(NodeProgram node) {
+	public void visit(NodeProgram node) throws VisitorException {
 		if (node == null) {
-			logError("node non puo' essere null");
+			String exMessage = "node non puo' essere null";
+			logError(exMessage);
 
-			return;
+			throw new VisitorException(exMessage);
 		}
 	
-		node.getDeclarationsStatements().forEach(ds -> ds.accept(this));
+		for (NodeDeclarationStatement ds : node.getDeclarationsStatements()) ds.accept(this);
 		
 		logMessage("initialization checking concluso");
 	}

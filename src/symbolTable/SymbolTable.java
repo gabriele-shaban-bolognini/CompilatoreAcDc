@@ -42,7 +42,12 @@ public class SymbolTable {
 	   		 	 							   + "|         Symbol Table          |\n"
 	   		 	 							   + "+-------------------------------+\n");
 		
-		entries.sort((entry1, entry2) -> Character.compare(entry1.getValue().getRegister(), entry2.getValue().getRegister()));
+		entries.sort((entry1, entry2) -> {
+			int lineComparison = Integer.compare(entry1.getValue().getDeclarationLine(), entry2.getValue().getDeclarationLine());
+			int columnComparison = Integer.compare(entry1.getValue().getDeclarationColumn(), entry2.getValue().getDeclarationColumn());
+			
+			return lineComparison != 0 ? lineComparison : columnComparison;
+		});
 		entries.stream().forEach(entry -> string.append('<').append(entry.getKey()).append(", ").append(entry.getValue()).append(">\n"));
 		
 		return string.toString();
@@ -55,16 +60,11 @@ public class SymbolTable {
      * @param attributes gli attributi associati all'identificatore (non puo' essere null)
      * @return gli attributi precedenti associati all'identificatore, o null se era nuovo
      * @throws SymbolTableException se {@code id} o {@code attributes} sono null
-     * @throws SymbolTableException se {@code register} contenuto in {@code attributes} e' gia' stato assegnato
      */
 	public Attributes put(String id, Attributes attributes) throws SymbolTableException {
 		if (id == null) 		throw new SymbolTableException("id non puo' essere null");
 		if (attributes == null) throw new SymbolTableException("attributes non puo' essere null");
 
-		for (Attributes entryAttributes : table.values()) 
-			if (Character.compare(entryAttributes.getRegister(), attributes.getRegister()) == 0)
-				throw new SymbolTableException("registro gia' assegnato");
-		
 		return table.put(id, attributes);
 	}
 	
@@ -79,6 +79,12 @@ public class SymbolTable {
 		if (id == null) throw new SymbolTableException("id non puo' essere null");
 		
 		return table.get(id);
+	}
+	
+	public Attributes remove(String id) throws SymbolTableException {
+		if (id == null) throw new SymbolTableException("id non puo' essere null");
+		
+		return table.remove(id);
 	}
 	
 	/**

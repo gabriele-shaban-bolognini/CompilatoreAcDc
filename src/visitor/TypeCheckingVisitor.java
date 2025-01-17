@@ -10,6 +10,7 @@ import abstractSyntaxTree.NodeBinaryOperation;
 import abstractSyntaxTree.NodeConstant;
 import abstractSyntaxTree.NodeConvert;
 import abstractSyntaxTree.NodeDeclaration;
+import abstractSyntaxTree.NodeDeclarationStatement;
 import abstractSyntaxTree.NodeDereference;
 import abstractSyntaxTree.NodeExpression;
 import abstractSyntaxTree.NodeId;
@@ -18,7 +19,6 @@ import abstractSyntaxTree.NodeProgram;
 import compiler.CompilerError;
 import compiler.CompilerException;
 import symbolTable.Attributes;
-import symbolTable.Registers;
 import symbolTable.SymbolTable;
 import symbolTable.SymbolTableException;
 
@@ -85,11 +85,6 @@ public class TypeCheckingVisitor implements Visitor {
 	private final SymbolTable symbolTable;
 	
 	/**
-	 * Gestore dei registri.
-	 */
-	private final Registers registers;
-	
-	/**
      * Lista degli errori rilevati durante il type checking.
      * Ogni errore e' rappresentato da un oggetto {@link CompilerError}.
      */
@@ -113,14 +108,12 @@ public class TypeCheckingVisitor implements Visitor {
      * @param registers l'oggetto Registers per la gestione dei registri (non puo' essere null)
      * @throws VisitorException se {@code symbolTable} o {@code registers} sono null
      */
-	public TypeCheckingVisitor(SymbolTable symbolTable, Registers registers) throws VisitorException {
+	public TypeCheckingVisitor(SymbolTable symbolTable) throws VisitorException {
 		super();
 		
 		if (symbolTable == null) throw new VisitorException("symbolTable non puo' essere null");
-		if (registers == null) 	 throw new VisitorException("registers non puo' essere null");
 		
 		this.symbolTable = symbolTable;
-		this.registers 	 = registers;
 		this.errors 	 = new ArrayList<>();
 		this.log 		 = new StringBuilder("+-------------------------------+\n"
 										   + "|         Type Checking         |\n"
@@ -134,15 +127,6 @@ public class TypeCheckingVisitor implements Visitor {
      */
 	public SymbolTable getSymbolTable() {
 		return symbolTable;
-	}
-
-	/**
-     * Restituisce il gestore dei registri.
-     * 
-     * @return il gestore dei registri
-     */
-	public Registers getRegisters() {
-		return registers;
 	}
 
 	/**
@@ -175,14 +159,15 @@ public class TypeCheckingVisitor implements Visitor {
      * Visita un nodo di assegnamento e verifica la compatibilità tra il tipo della variabile e il tipo del valore assegnato.
      * 
      * @param node il nodo da visitare
+	 * @throws VisitorException 
      */
 	@Override
-	public void visit(NodeAssign node) {
+	public void visit(NodeAssign node) throws VisitorException {
 		if (node == null) {
-			logError("node non puo' essere null");
+			String exMessage = "node non puo' essere null";
+			logError(exMessage);
 
-			visitResult = TypeDescriptor.ERROR;
-			return;
+			throw new VisitorException(exMessage);
 		}
 		
 		int line = node.getLine();
@@ -196,8 +181,7 @@ public class TypeCheckingVisitor implements Visitor {
 		} catch (SymbolTableException e) {
 			logError(line, column, e.getMessage());
 			
-			visitResult = TypeDescriptor.ERROR;
-			return;
+			throw new VisitorException(e.getMessage());
 		} 
 		
 		node.getId().accept(this);
@@ -231,8 +215,7 @@ public class TypeCheckingVisitor implements Visitor {
 			} catch (ASTException e) {
 				logError(line, column, e.getMessage());
 				
-				visitResult = TypeDescriptor.ERROR;
-				return;
+				throw new VisitorException(e.getMessage());
 			}
 			
 			logMessage(message);
@@ -256,14 +239,15 @@ public class TypeCheckingVisitor implements Visitor {
      * Visita un nodo di operazione binaria e verifica la compatibilità tra i tipi degli operandi.
      * 
      * @param node il nodo da visitare
+	 * @throws VisitorException 
      */
 	@Override
-	public void visit(NodeBinaryOperation node) {
+	public void visit(NodeBinaryOperation node) throws VisitorException {
 		if (node == null) {
-			logError("node non puo' essere null");
+			String exMessage = "node non puo' essere null";
+			logError(exMessage);
 
-			visitResult = TypeDescriptor.ERROR;
-			return;
+			throw new VisitorException(exMessage);
 		}
 	
 		int line = node.getLine();
@@ -300,8 +284,7 @@ public class TypeCheckingVisitor implements Visitor {
 			} catch (ASTException e) {
 				logError(line, column, e.getMessage());
 				
-				visitResult = TypeDescriptor.ERROR;
-				return;
+				throw new VisitorException(e.getMessage());
 			}
 			
 			logMessage(message);
@@ -319,8 +302,7 @@ public class TypeCheckingVisitor implements Visitor {
 			} catch (ASTException e) {
 				logError(line, column, e.getMessage());
 				
-				visitResult = TypeDescriptor.ERROR;
-				return;
+				throw new VisitorException(e.getMessage());
 			}
 			
 			logMessage(message);
@@ -336,14 +318,15 @@ public class TypeCheckingVisitor implements Visitor {
      * Visita un nodo costante e assegna il tipo corretto in base al valore.
      * 
      * @param node il nodo da visitare
+	 * @throws VisitorException 
      */
 	@Override
-	public void visit(NodeConstant node) {
+	public void visit(NodeConstant node) throws VisitorException {
 		if (node == null) {
-			logError("node non puo' essere null");
+			String exMessage = "node non puo' essere null";
+			logError(exMessage);
 
-			visitResult = TypeDescriptor.ERROR;
-			return;
+			throw new VisitorException(exMessage);
 		}
 	
 		LanguageType type = node.getType();
@@ -375,14 +358,15 @@ public class TypeCheckingVisitor implements Visitor {
      * Visita un nodo di conversione di tipo.
      * 
      * @param node il nodo da visitare
+	 * @throws VisitorException 
      */
 	@Override
-	public void visit(NodeConvert node) {
+	public void visit(NodeConvert node) throws VisitorException {
 		if (node == null) {
-			logError("node non puo' essere null");
+			String exMessage = "node non puo' essere null";
+			logError(exMessage);
 
-			visitResult = TypeDescriptor.ERROR;
-			return;
+			throw new VisitorException(exMessage);
 		}
 	
 		visitResult = TypeDescriptor.FLOAT;
@@ -392,14 +376,15 @@ public class TypeCheckingVisitor implements Visitor {
      * Visita un nodo di dichiarazione e verifica la compatibilità del tipo con l'inizializzazione (se presente).
      * 
      * @param node il nodo da visitare
+	 * @throws VisitorException 
      */
 	@Override
-	public void visit(NodeDeclaration node) {
+	public void visit(NodeDeclaration node) throws VisitorException {
 		if (node == null) {
-			logError("node non puo' essere null");
+			String exMessage = "node non puo' essere null";
+			logError(exMessage);
 
-			visitResult = TypeDescriptor.ERROR;
-			return;
+			throw new VisitorException(exMessage);
 		}
 	
 		LanguageType type = node.getType();
@@ -416,8 +401,7 @@ public class TypeCheckingVisitor implements Visitor {
 		} catch (SymbolTableException e) {
 			logError(line, node.getColumn(), e.getMessage());
 			
-			visitResult = TypeDescriptor.ERROR;
-			return;
+			throw new VisitorException(e.getMessage());
 		}
 		
 		if (attributes != null) {
@@ -430,8 +414,6 @@ public class TypeCheckingVisitor implements Visitor {
 		}
 		
 		try {
-			char register = registers.newRegister();
-			
 			switch (type) {
 				case INT: 
 					declaredType = TypeDescriptor.INT;
@@ -452,14 +434,14 @@ public class TypeCheckingVisitor implements Visitor {
 					visitResult = TypeDescriptor.ERROR;
 					return;
 			}
-			symbolTable.put(id, new Attributes(type, register, line, column));
+			
+			symbolTable.put(id, new Attributes(type, line, column));
 			
 		} catch (SymbolTableException e) {
-			String errorMessage = String.format("[%d:%d] %s", line, column, e.getMessage());
-			logError(line, column, errorMessage);
+			String exMessage = String.format("[%d:%d] %s", line, column, e.getMessage());
+			logError(line, column, exMessage);
 			
-			visitResult = TypeDescriptor.ERROR;
-			return;
+			throw new VisitorException(exMessage, e);
 		}
 		
 		if (initialization != null) {
@@ -505,14 +487,15 @@ public class TypeCheckingVisitor implements Visitor {
      * Visita un nodo di dereferenziamento e verifica che l'identificatore sia valido.
      * 
      * @param node il nodo da visitare
+	 * @throws VisitorException 
      */
 	@Override
-	public void visit(NodeDereference node) {
+	public void visit(NodeDereference node) throws VisitorException {
 		if (node == null) {
-			logError("node non puo' essere null");
+			String exMessage = "node non puo' essere null";
+			logError(exMessage);
 
-			visitResult = TypeDescriptor.ERROR;
-			return;
+			throw new VisitorException(exMessage);
 		}
 	
 		node.getId().accept(this);
@@ -522,14 +505,15 @@ public class TypeCheckingVisitor implements Visitor {
      * Visita un nodo identificatore e verifica che sia stato dichiarato.
      * 
      * @param node il nodo da visitare
+	 * @throws VisitorException 
      */
 	@Override
-	public void visit(NodeId node) {
+	public void visit(NodeId node) throws VisitorException {
 		if (node == null) {
-			logError("node non puo' essere null");
+			String exMessage = "node non puo' essere null";
+			logError(exMessage);
 
-			visitResult = TypeDescriptor.ERROR;
-			return;
+			throw new VisitorException(exMessage);
 		}
 	
 		String id = node.getName();
@@ -543,9 +527,8 @@ public class TypeCheckingVisitor implements Visitor {
 			
 		} catch (SymbolTableException e) {
 			logError(line, column, e.getMessage());
-			
-			visitResult = TypeDescriptor.ERROR;
-			return;
+
+			throw new VisitorException(e.getMessage());
 		}
 		
 		if (attributes == null) {
@@ -583,14 +566,15 @@ public class TypeCheckingVisitor implements Visitor {
      * Visita un nodo di stampa e verifica che l'identificatore da stampare sia valido.
      * 
      * @param node il nodo da visitare
+	 * @throws VisitorException 
      */
 	@Override
-	public void visit(NodePrint node) {
+	public void visit(NodePrint node) throws VisitorException {
 		if (node == null) {
-			logError("node non puo' essere null");
+			String exMessage = "node non puo' essere null";
+			logError(exMessage);
 
-			visitResult = TypeDescriptor.ERROR;
-			return;
+			throw new VisitorException(exMessage);
 		}
 	
 		node.getId().accept(this);
@@ -603,7 +587,7 @@ public class TypeCheckingVisitor implements Visitor {
      * @param node il nodo da visitare
      */
 	@Override
-	public void visit(NodeProgram node) {
+	public void visit(NodeProgram node) throws VisitorException {
 		if (node == null) {
 			logError("node non puo' essere null");
 
@@ -611,7 +595,7 @@ public class TypeCheckingVisitor implements Visitor {
 			return;
 		}
 	
-		node.getDeclarationsStatements().forEach(ds -> ds.accept(this));
+		for (NodeDeclarationStatement ds : node.getDeclarationsStatements()) ds.accept(this);
 		
 		logMessage("type checking concluso");
 	}

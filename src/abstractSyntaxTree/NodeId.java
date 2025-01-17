@@ -1,6 +1,7 @@
 package abstractSyntaxTree;
 
 import visitor.Visitor;
+import visitor.VisitorException;
 
 /**
  * Classe che rappresenta un identificatore all'interno dell'albero sintattico astratto (AST).
@@ -70,7 +71,7 @@ public class NodeId extends NodeAST {
      * {@inheritDoc}
      */
 	@Override
-	public void accept(Visitor visitor) {
+	public void accept(Visitor visitor) throws VisitorException {
 		visitor.visit(this);
 	}
 	

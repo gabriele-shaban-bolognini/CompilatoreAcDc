@@ -1,6 +1,7 @@
 package abstractSyntaxTree;
 
 import visitor.Visitor;
+import visitor.VisitorException;
 
 /**
  * Classe che rappresenta un'operazione binaria nell'abstract syntax tree (AST).
@@ -128,7 +129,7 @@ public class NodeBinaryOperation extends NodeExpression {
      * {@inheritDoc}
      */
 	@Override
-	public void accept(Visitor visitor) {
+	public void accept(Visitor visitor) throws VisitorException {
 		visitor.visit(this);
 	}
 	

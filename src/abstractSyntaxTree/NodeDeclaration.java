@@ -1,6 +1,7 @@
 package abstractSyntaxTree;
 
 import visitor.Visitor;
+import visitor.VisitorException;
 
 /**
  * Classe che rappresenta una dichiarazione di variabile all'interno dell'abstract syntax tree (AST).
@@ -116,7 +117,7 @@ public class NodeDeclaration extends NodeDeclarationStatement {
      * {@inheritDoc}
      */
 	@Override
-	public void accept(Visitor visitor) {
+	public void accept(Visitor visitor) throws VisitorException {
 		visitor.visit(this);
 	}
 	

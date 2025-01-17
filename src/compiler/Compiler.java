@@ -17,7 +17,7 @@ import symbolTable.SymbolTable;
 import visitor.CodeGeneratorVisitor;
 import visitor.InitializationCheckingVisitor;
 import visitor.TypeCheckingVisitor;
-import visitor.Visitor;
+import visitor.UnusedIdRemover;
 
 /**
  * Classe che rappresenta un compilatore che legge un file sorgente, esegue la fase di analisi lessicale,  
@@ -42,6 +42,8 @@ public class Compiler {
 	 * Opzione predefinita per stampare o meno il log 
 	 */
 	public static final boolean DEFAULT_PRINT_LOG_OPTION = false;
+
+	public static final boolean DEFAULT_REMOVE_UNUSED_IDS_OPTION = false;
 	
 	
 	
@@ -59,6 +61,8 @@ public class Compiler {
 	 * Larghezza della tabulazione 
 	 */
 	private final int tabWidth;
+	
+	private final boolean removeUnusedIds;
 	
 	/** 
 	 * Nome del file di output 
@@ -90,15 +94,16 @@ public class Compiler {
 	 */
 	private final Registers registers;
 	
+	private final TypeCheckingVisitor typeCheck;
+
+	private final InitializationCheckingVisitor initCheck;
+	
+	private final UnusedIdRemover unusedIdsRemover;
+
 	/** 
 	 * Visitor per la generazione del codice 
 	 */
 	private final CodeGeneratorVisitor codeGenerator;
-	
-	/** 
-	 * Array di Visitor per i controlli semantici 
-	 */
-	private final Visitor[] checkingVisitors;
 	
 	/** 
 	 * Nodo radice del programma analizzato 
@@ -114,7 +119,7 @@ public class Compiler {
      * @param outputFileName Nome del file di output
      * @throws CompilerException Se c'e' un errore durante la creazione del compilatore
      */
-	public Compiler(String inputFileName, boolean printLog, int tabWidth, String outputFileName) throws CompilerException {
+	public Compiler(String inputFileName, boolean printLog, int tabWidth, String outputFileName, boolean removeUnusedIds) throws CompilerException {
 		
 		if (inputFileName == null)  throw new CompilerException("inputFileName non puo' essere null");
 		if (outputFileName == null) throw new CompilerException("outputFileName non puo' essere null");
@@ -123,94 +128,16 @@ public class Compiler {
 		this.printLog 		  = printLog;
 		this.tabWidth 	      = tabWidth;
 		this.outputFileName   = outputFileName;
+		this.removeUnusedIds  = removeUnusedIds;
 		this.errors 		  = new ArrayList<>();
 		this.scanner	  	  = new Scanner(inputFileName, tabWidth);
 		this.parser 	  	  = new Parser(scanner);
 		this.symbolTable	  = new SymbolTable();
 		this.registers	      = new Registers();
-		this.codeGenerator	  = new CodeGeneratorVisitor(symbolTable);
-		this.checkingVisitors = new Visitor[] { new TypeCheckingVisitor(symbolTable, registers), new InitializationCheckingVisitor(symbolTable) };
-	}
-	
-	/**
-     * Costruttore del compilatore con parametri personalizzati e tabulazione predefinita.
-     * 
-     * @param inputFileName Nome del file sorgente
-     * @param printLog Flag per determinare se stampare il log
-     * @param outputFileName Nome del file di output
-     * @throws CompilerException Se c'e' un errore durante la creazione del compilatore
-     */
-	public Compiler(String inputFileName, boolean printLog, String outputFileName) throws CompilerException {
-		this(inputFileName, printLog, Scanner.DEFAULT_TAB_WIDTH, outputFileName);
-	}
-	
-	/**
-     * Costruttore del compilatore con parametri personalizzati e nome del file di output predefinito.
-     * 
-     * @param inputFileName Nome del file sorgente
-     * @param printLog Flag per determinare se stampare il log
-     * @param tabWidth Larghezza della tabulazione
-     * @throws CompilerException Se c'e' un errore durante la creazione del compilatore
-     */
-	public Compiler(String inputFileName, boolean printLog, int tabWidth) throws CompilerException {
-		this(inputFileName, printLog, tabWidth, DEFAULT_OUTPUT_FILE_NAME);
-	}
-	
-	/**
-     * Costruttore del compilatore con parametri personalizzati. Tabulazione e nome del file di output predefiniti.
-     * 
-     * @param inputFileName Nome del file sorgente
-     * @param printLog Flag per determinare se stampare il log
-     * @throws CompilerException Se c'e' un errore durante la creazione del compilatore
-     */
-	public Compiler(String inputFileName, boolean printLog) throws CompilerException {
-		this(inputFileName, printLog, Scanner.DEFAULT_TAB_WIDTH, DEFAULT_OUTPUT_FILE_NAME);
-	}
-	
-	/**
-     * Costruttore del compilatore con parametri personalizzati e flag per determinare se stampare il log predefinito.
-     * 
-     * @param inputFileName Nome del file sorgente
-     * @param tabWidth Larghezza della tabulazione
-     * @param outputFileName Nome del file di output
-     * @throws CompilerException Se c'e' un errore durante la creazione del compilatore
-     */
-	public Compiler(String inputFileName, int tabWidth, String outputFileName) throws CompilerException {
-		this(inputFileName, DEFAULT_PRINT_LOG_OPTION, tabWidth, outputFileName);
-	}
-	
-	/**
-     * Costruttore del compilatore con parametri personalizzati. 
-     * Flag per determinare se stampare il log e nome del file di output predefiniti.
-     * 
-     * @param inputFileName Nome del file sorgente
-     * @param tabWidth Larghezza della tabulazione
-     * @throws CompilerException Se c'e' un errore durante la creazione del compilatore
-     */
-	public Compiler(String inputFileName, int tabWidth) throws CompilerException {
-		this(inputFileName, DEFAULT_PRINT_LOG_OPTION, tabWidth, DEFAULT_OUTPUT_FILE_NAME);
-	}
-	
-	/**
-     * Costruttore del compilatore con parametri personalizzati. 
-     * Flag per determinare se stampare il log, tabulazione  e nome del file di output predefiniti.
-     * 
-     * @param inputFileName Nome del file sorgente
-     * @param outputFileName Nome del file di output
-     * @throws CompilerException Se c'e' un errore durante la creazione del compilatore
-     */
-	public Compiler(String inputFileName, String outputFileName) throws CompilerException {
-		this(inputFileName, DEFAULT_PRINT_LOG_OPTION, Scanner.DEFAULT_TAB_WIDTH, DEFAULT_OUTPUT_FILE_NAME);
-	}
-	
-	/**
-     * Costruttore del compilatore con parametri predefiniti.
-     * 
-     * @param inputFileName Nome del file sorgente
-     * @throws CompilerException Se c'e' un errore durante la creazione del compilatore
-     */
-	public Compiler(String inputFileName) throws CompilerException {
-		this(inputFileName, DEFAULT_PRINT_LOG_OPTION, Scanner.DEFAULT_TAB_WIDTH, DEFAULT_OUTPUT_FILE_NAME);
+		this.typeCheck 		  = new TypeCheckingVisitor(symbolTable);
+		this.initCheck 		  = new InitializationCheckingVisitor(symbolTable);
+		this.unusedIdsRemover = new UnusedIdRemover(symbolTable);
+		this.codeGenerator	  = new CodeGeneratorVisitor(symbolTable, registers);
 	}
 	
 	/**
@@ -274,11 +201,23 @@ public class Compiler {
 		printLog(scanner.toString());
 		printLog(parser.toString());	
 
-		for (Visitor visitor : checkingVisitors) {
-			program.accept(visitor);
-			errors.addAll(visitor.getErrors());
-			printLog(visitor.toString());
+		program.accept(typeCheck);
+		errors.addAll(typeCheck.getErrors());
+		printLog(typeCheck.toString());
+
+		program.accept(initCheck);
+		errors.addAll(initCheck.getErrors());
+		printLog(initCheck.toString());
+		
+		if (removeUnusedIds) {
+			program.accept(unusedIdsRemover);
+			errors.addAll(unusedIdsRemover.getErrors());
+			printLog(unusedIdsRemover.toString());
 		}
+		
+		program.accept(codeGenerator);
+		errors.addAll(codeGenerator.getErrors());
+		printLog(codeGenerator.toString());
 		
 		printLog(symbolTable.toString());
 			
@@ -289,8 +228,6 @@ public class Compiler {
 			return;
 		}
 		
-		program.accept(codeGenerator);
-		printLog(codeGenerator.toString());
 		writeFile(codeGenerator.getCode());
 		
 		System.out.println("Compilazione terminata\n\nfile generato = " + outputFileName);

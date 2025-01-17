@@ -51,62 +51,62 @@ public interface Visitor {
      * 
      * @param node il nodo da visitare
      */
-	public abstract void visit (NodeAssign node);
+	public abstract void visit (NodeAssign node) throws VisitorException;
 	
 	/**
      * Visita un nodo di tipo {@link NodeBinaryOperation}.
      * 
      * @param node il nodo da visitare
      */
-	public abstract void visit (NodeBinaryOperation node);
+	public abstract void visit (NodeBinaryOperation node) throws VisitorException;
 	
 	/**
      * Visita un nodo di tipo {@link NodeConstant}.
      * 
      * @param node il nodo da visitare
      */
-	public abstract void visit (NodeConstant node);
+	public abstract void visit (NodeConstant node) throws VisitorException;
 	
 	/**
      * Visita un nodo di tipo {@link NodeConvert}.
      * 
      * @param node il nodo da visitare
      */
-	public abstract void visit (NodeConvert node);
+	public abstract void visit (NodeConvert node) throws VisitorException;
 	
 	/**
      * Visita un nodo di tipo {@link NodeDeclaration}.
      * 
      * @param node il nodo da visitare
      */
-	public abstract void visit (NodeDeclaration node);
+	public abstract void visit (NodeDeclaration node) throws VisitorException;
 	
 	/**
      * Visita un nodo di tipo {@link NodeDereference}.
      * 
      * @param node il nodo da visitare
      */
-	public abstract void visit (NodeDereference node);
+	public abstract void visit (NodeDereference node) throws VisitorException;
 	
 	/**
      * Visita un nodo di tipo {@link NodeId}.
      * 
      * @param node il nodo da visitare
      */
-	public abstract void visit (NodeId node);
+	public abstract void visit (NodeId node) throws VisitorException;
 	
 	/**
      * Visita un nodo di tipo {@link NodePrint}.
      * 
      * @param node il nodo da visitare
      */
-	public abstract void visit (NodePrint node);
+	public abstract void visit (NodePrint node) throws VisitorException;
 	
 	/**
      * Visita un nodo di tipo {@link NodeProgram}.
      * 
      * @param node il nodo da visitare
      */
-	public abstract void visit (NodeProgram node);
+	public abstract void visit (NodeProgram node) throws VisitorException;
 	
 }
