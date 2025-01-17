@@ -294,7 +294,7 @@ public class CodeGeneratorVisitor implements Visitor {
 			throw new VisitorException(e.getMessage(), e);
 		}
 		
-		logMessage(String.format("[%d:%d] assegnato registro %c: %s %s", 
+		logMessage(String.format("[%d:%d] assegnato registro '%c' a %s %s", 
 				line, column, register, attributes.getType().toString(), name));
 	
 		if (initialization != null) {
