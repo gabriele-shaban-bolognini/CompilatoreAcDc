@@ -363,11 +363,7 @@ public class CodeGeneratorVisitor implements Visitor {
 			
 		} catch (SymbolTableException e) {
 			logError(line, column, e.getMessage());
-			
-			return;
 		}
-		
-		logMessage(String.format("[%d:%d] generazione id", line, column));
 	}
 
 	/**
