@@ -1,6 +1,5 @@
 package visitor;
 
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -17,11 +16,10 @@ import abstractSyntaxTree.NodeExpression;
 import abstractSyntaxTree.NodeId;
 import abstractSyntaxTree.NodePrint;
 import abstractSyntaxTree.NodeProgram;
-import compiler.CompilerError;
 import symbolTable.SymbolTable;
 import symbolTable.SymbolTableException;
 
-public class UnusedIdRemover implements Visitor {
+public class UnusedIdRemoverVisitor implements Visitor {
 	
 	private final SymbolTable symbolTable;
 	
@@ -29,7 +27,7 @@ public class UnusedIdRemover implements Visitor {
 	
 	private final StringBuilder log;
 
-	public UnusedIdRemover(SymbolTable symbolTable) throws VisitorException {
+	public UnusedIdRemoverVisitor(SymbolTable symbolTable) throws VisitorException {
 		super();
 		
 		if (symbolTable == null) throw new VisitorException("symbolTable non puo' essere null");
@@ -39,14 +37,6 @@ public class UnusedIdRemover implements Visitor {
 		this.log 	 = new StringBuilder("+-------------------------------+\n"
 				   					   + "|        Unused Id Remover      |\n"
 				   					   + "+-------------------------------+\n");
-	}
-
-	/**
-     * {@inheritDoc}
-     */
-	@Override
-	public List<CompilerError> getErrors() {
-		return new ArrayList<>();
 	}
 
 	/**
@@ -197,7 +187,7 @@ public class UnusedIdRemover implements Visitor {
 				throw new VisitorException(e.getMessage(), e);
 			}
 			
-			logMessage(String.format("rimosso %s (dichiarato [%d:%d])", unusedId.getName(), declarationLine, declarationColumn));
+			logMessage(String.format("[%d:%d] rimosso %s", declarationLine, declarationColumn, unusedId.getName()));
 		}
 		
 		return declarationsStatements.removeAll(unusedIdsDeclarations);

@@ -16,7 +16,6 @@ import abstractSyntaxTree.NodeExpression;
 import abstractSyntaxTree.NodeId;
 import abstractSyntaxTree.NodePrint;
 import abstractSyntaxTree.NodeProgram;
-import compiler.CompilerError;
 import compiler.CompilerException;
 import symbolTable.SymbolTable;
 import symbolTable.SymbolTableException;
@@ -44,9 +43,9 @@ public class CodeGeneratorVisitor implements Visitor {
 	
 	/**
      * La lista degli errori rilevati durante la generazione del codice.
-     * Ogni errore e' rappresentato da un oggetto {@link CompilerError}.
+     * Ogni errore e' rappresentato da un oggetto {@link SemanticError}.
      */
-	private final List<CompilerError> errors;
+	private final List<SemanticError> errors;
 	
 	/**
      * La rappresentazione testuale del codice generato.
@@ -116,11 +115,7 @@ public class CodeGeneratorVisitor implements Visitor {
 		return code.toString();
 	}
 	
-	/**
-     * {@inheritDoc}
-     */
-	@Override
-	public List<CompilerError> getErrors() {
+	public List<SemanticError> getErrors() {
 		return errors;
 	}
 
@@ -289,9 +284,9 @@ public class CodeGeneratorVisitor implements Visitor {
 			attributes.setRegister(register);
 			
 		} catch (SymbolTableException e) {
-			logError(line, column, e.getMessage());
+			logError(line, column, String.format("[%d:%d] %s (%s %s)", line, column, e.getMessage(), attributes.getType().toString(), name));
 			
-			throw new VisitorException(e.getMessage(), e);
+			return;
 		}
 		
 		logMessage(String.format("[%d:%d] assegnato registro '%c' a %s %s", 
@@ -353,7 +348,7 @@ public class CodeGeneratorVisitor implements Visitor {
 		} catch (SymbolTableException e) {
 			logError(line, column, e.getMessage());
 		
-			throw new VisitorException(e.getMessage(), e);
+			throw new VisitorException(String.format("[%d:%d] %s", line, column, e.getMessage()), e);
 		}
 		
 		if (attributes == null) {
@@ -369,7 +364,7 @@ public class CodeGeneratorVisitor implements Visitor {
 		} catch (SymbolTableException e) {
 			logError(line, column, e.getMessage());
 			
-			throw new VisitorException(e.getMessage(), e);
+			return;
 		}
 		
 		logMessage(String.format("[%d:%d] generazione id", line, column));
@@ -401,7 +396,7 @@ public class CodeGeneratorVisitor implements Visitor {
 		} catch (SymbolTableException e) {
 			logError(line, column, e.getMessage());
 
-			throw new VisitorException(e.getMessage(), e);
+			throw new VisitorException(String.format("[%d:%d] %s", line, column, e.getMessage()), e);
 		}
 		
 		if (attributes == null) {
@@ -468,7 +463,7 @@ public class CodeGeneratorVisitor implements Visitor {
 		logError(errorMessage);
 
 		try {
-			errors.add(new CompilerError(line, column, errorMessage));
+			errors.add(new SemanticError(line, column, errorMessage));
 			
 		} catch (CompilerException e) {
 			logError(e.getMessage());

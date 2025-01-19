@@ -12,11 +12,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import abstractSyntaxTree.NodeProgram;
-import compiler.CompilerError;
 import parser.Parser;
 import scanner.Scanner;
 import symbolTable.Registers;
 import symbolTable.SymbolTable;
+import visitor.SemanticError;
 import visitor.InitializationCheckingVisitor;
 import visitor.TypeCheckingVisitor;
 
@@ -39,7 +39,7 @@ class TestInitializationChecking {
 	private NodeProgram 					program;
 	private TypeCheckingVisitor 			typeCheck;
 	private InitializationCheckingVisitor 	initCheck;
-	private List<CompilerError> 			errors;
+	private List<SemanticError> 			errors;
 	
 	private void parseProgram(String fileName) {
 		assertDoesNotThrow(() -> program = new Parser(new Scanner(getTestFilePath(fileName))).parse());

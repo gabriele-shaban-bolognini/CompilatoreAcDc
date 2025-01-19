@@ -16,13 +16,17 @@ public class LexicalException extends CompilerException {
 
 	private static final long serialVersionUID = 1L;
 
-	
+	private final int line;
+	private final int column;
 	
 	/**
      * Costruttore di default.
      */
-	public LexicalException() {
+	public LexicalException(int line, int column) {
 		super();
+		
+		this.line   = line;
+		this.column = column;
 	}
 
 	/**
@@ -34,8 +38,11 @@ public class LexicalException extends CompilerException {
      * @param enableSuppression se true, la soppressione e' abilitata
      * @param writableStackTrace se true, lo stack trace e' scrivibile
      */
-	public LexicalException(String message, Throwable cause, boolean enableSuppression, boolean writableStackTrace) {
+	public LexicalException(int line, int column, String message, Throwable cause, boolean enableSuppression, boolean writableStackTrace) {
 		super(message, cause, enableSuppression, writableStackTrace);
+		
+		this.line   = line;
+		this.column = column;
 	}
 
 	/**
@@ -44,8 +51,11 @@ public class LexicalException extends CompilerException {
      * @param message il messaggio che descrive l'errore
      * @param cause l'eccezione che ha causato questo errore
      */
-	public LexicalException(String message, Throwable cause) {
+	public LexicalException(int line, int column, String message, Throwable cause) {
 		super(message, cause);
+
+		this.line   = line;
+		this.column = column;
 	}
 
 	/**
@@ -53,8 +63,11 @@ public class LexicalException extends CompilerException {
      * 
      * @param message il messaggio che descrive l'errore
      */
-	public LexicalException(String message) {
+	public LexicalException(int line, int column, String message) {
 		super(message);
+
+		this.line   = line;
+		this.column = column;
 	}
 
 	/**
@@ -62,8 +75,19 @@ public class LexicalException extends CompilerException {
      * 
      * @param cause l'eccezione che ha causato questo errore
      */
-	public LexicalException(Throwable cause) {
+	public LexicalException(int line, int column, Throwable cause) {
 		super(cause);
+
+		this.line   = line;
+		this.column = column;
 	}
 
+	public int getLine() {
+		return line;
+	}
+
+	public int getColumn() {
+		return column;
+	}
+	
 }

@@ -1,7 +1,5 @@
 package visitor;
 
-import java.util.List;
-
 import abstractSyntaxTree.NodeAST;
 import abstractSyntaxTree.NodeAssign;
 import abstractSyntaxTree.NodeBinaryOperation;
@@ -12,7 +10,6 @@ import abstractSyntaxTree.NodeDereference;
 import abstractSyntaxTree.NodeId;
 import abstractSyntaxTree.NodePrint;
 import abstractSyntaxTree.NodeProgram;
-import compiler.CompilerError;
 
 /**
  * Interfaccia che rappresenta un Visitor per l'attraversamento e l'elaborazione
@@ -31,13 +28,6 @@ import compiler.CompilerError;
  * @author Gabriele Shaban Bolognini [Matricola: 20050322]
  */
 public interface Visitor {
-	
-	/**
-     * Restituisce la lista degli errori rilevati dal Visitor.
-     * 
-     * @return lista degli errori ({@link CompilerError})
-     */
-	public abstract List<CompilerError> getErrors();
 	
 	/**
      * Visita un nodo di tipo {@link NodeAssign}.

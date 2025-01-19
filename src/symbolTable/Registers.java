@@ -38,10 +38,10 @@ public class Registers {
      * Allocazione di un nuovo registro.
      * 
      * @return il prossimo registro libero
-     * @throws SymbolTableException se non ci sono registri liberi
+     * @throws RegistersException se non ci sono registri liberi
      */
-	public char newRegister() throws SymbolTableException {
-		if (!freeRegisters.hasNext()) throw new SymbolTableException("registri terminati");
+	public char newRegister() throws RegistersException {
+		if (!freeRegisters.hasNext()) throw new RegistersException("registri terminati");
 		
 		return freeRegisters.next();
 	}

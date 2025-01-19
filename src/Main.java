@@ -84,10 +84,10 @@ public class Main {
 		for (String arg : args) if (arg.equals("-h")) return printHelp();
         
         inputFileName 	= args[0]; 
-    	printLog 		= false;
+    	printLog 		= Compiler.DEFAULT_PRINT_LOG_OPTION;
     	tabSize 		= Scanner.DEFAULT_TAB_WIDTH; 
     	outputFileName 	= Compiler.DEFAULT_OUTPUT_FILE_NAME;
-    	removeUnusedIds = false;
+    	removeUnusedIds = Compiler.DEFAULT_REMOVE_UNUSED_IDS_OPTION;
 
         for (int i = 1; i < args.length; ++i) {
         	switch (args[i]) {

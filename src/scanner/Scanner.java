@@ -8,11 +8,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import compiler.CompilerError;
 import compiler.CompilerException;
 import token.Token;
 import token.TokenException;
 import token.TokenType;
+import visitor.SemanticError;
 
 /**
  * Classe per analizzare un file sorgente e generare i relativi token.
@@ -122,7 +122,7 @@ public class Scanner {
 	/**
 	 * La lista degli errori di compilazione rilevati durante l'analisi lessicale.
 	 */
-	private final List<CompilerError> errors;
+	private final List<SemanticError> errors;
 	
 	/**
 	 * Il numero di riga corrente nel file sorgente.
@@ -159,14 +159,14 @@ public class Scanner {
 	public Scanner(String fileName, int tabWidth) throws LexicalException {
 		super();
 		
-		if (tabWidth < 1) throw new LexicalException("tabWidth deve essere maggiore di 0");
+		if (tabWidth < 1) throw new LexicalException(0, 0, "tabWidth deve essere maggiore di 0");
 
 		try {
 			reader = new PushbackReader(new FileReader(fileName));
 		} catch (NullPointerException e) {
-			throw new LexicalException("fileName non puo' essere null", e);
+			throw new LexicalException(0, 0, "fileName non puo' essere null", e);
 		} catch (FileNotFoundException e) {
-			throw new LexicalException("errore apertura file: " + e.getMessage(), e);
+			throw new LexicalException(0, 0, "errore apertura file: " + e.getMessage(), e);
 		}
 		
 		this.fileName 	= fileName;
@@ -207,7 +207,7 @@ public class Scanner {
      * 
      * @return lista di errori
      */
-	public List<CompilerError> getErrors() {
+	public List<SemanticError> getErrors() {
 		return List.copyOf(errors);
 	}
 	
@@ -269,7 +269,7 @@ public class Scanner {
 	    } catch (IOException e) {
 	    	String exMessage = "errore chiusura scanner:" + e.getMessage() + "\n";
 	        logError(exMessage);
-	        throw new LexicalException(exMessage, e);
+	        throw new LexicalException(0, 0, exMessage, e);
 	    }
 	}
 	
@@ -308,7 +308,7 @@ public class Scanner {
 			if (token == null) {
 				String exMessage = String.format("[%d:%d] carattere non riconosciuto ('%c')", lineOfCurrentToken, firstColumnOfCurrentToken, nextChar);
 				readChar();
-				throw new LexicalException(exMessage);
+				throw new LexicalException(lineOfCurrentToken, firstColumnOfCurrentToken, exMessage);
 			}
 			
 			logMessage(token.toString());
@@ -318,12 +318,12 @@ public class Scanner {
 		} catch (IOException e) {
 			String exMessage = "errore lettura file: " + (e.getMessage() == "Stream closed" ? "scanner chiuso" : e.getMessage());
 			logError(exMessage);
-			throw new LexicalException(exMessage, e);
+			throw new LexicalException(lineOfCurrentToken, firstColumnOfCurrentToken, exMessage, e);
 			
 		} catch (TokenException e) {
 			String exMessage = "errore creazione token: " + e.getMessage();
 			logError(exMessage);
-			throw new LexicalException(exMessage, e);
+			throw new LexicalException(lineOfCurrentToken, firstColumnOfCurrentToken, exMessage, e);
 
 		} catch (LexicalException e) {
 			logError(lineOfCurrentToken, firstColumnOfCurrentToken, e.getMessage());
@@ -397,7 +397,7 @@ public class Scanner {
 				}
 				readChar();
 
-				throw new LexicalException(String.format("[%d:%d] stringa non riconosciuta (\"%s\"): dopo '\\' va inserito '\\' o '%c'", lineOfCurrentToken, firstColumnOfCurrentToken, value.toString(), STRING_DELIMITER));
+				throw new LexicalException(lineOfCurrentToken, firstColumnOfCurrentToken, String.format("[%d:%d] stringa non riconosciuta (\"%s\"): dopo '\\' va inserito '\\' o '%c'", lineOfCurrentToken, firstColumnOfCurrentToken, value.toString(), STRING_DELIMITER));
 			}
 
 			value.append(readChar());
@@ -415,7 +415,7 @@ public class Scanner {
 		}
 		readChar();
 
-		throw new LexicalException(String.format("[%d:%d] stringa non riconosciuta (\"%s\")", lineOfCurrentToken, firstColumnOfCurrentToken, value.toString()));
+		throw new LexicalException(lineOfCurrentToken, firstColumnOfCurrentToken, String.format("[%d:%d] stringa non riconosciuta (\"%s\")", lineOfCurrentToken, firstColumnOfCurrentToken, value.toString()));
 
 	}
 	
@@ -444,7 +444,7 @@ public class Scanner {
 			nextChar = peekChar();
 		}
 
-		throw new LexicalException(String.format("[%d:%d] id non riconosciuto (\"%s\")", lineOfCurrentToken, firstColumnOfCurrentToken, value.toString()));
+		throw new LexicalException(lineOfCurrentToken, firstColumnOfCurrentToken, String.format("[%d:%d] id non riconosciuto (\"%s\")", lineOfCurrentToken, firstColumnOfCurrentToken, value.toString()));
 	}
 	
     /**
@@ -502,15 +502,14 @@ public class Scanner {
 			while (DIGITS.contains(nextChar)) {
 				value.append(readChar());
 				if (++decimalsCount > 5) 
-					throw new LexicalException(String.format("[%d:%d] numero non riconosciuto (%s): piu' di 5 cifre decimali",
-									lineOfCurrentToken, firstColumnOfCurrentToken, value.toString()));
+					throw new LexicalException(lineOfCurrentToken, firstColumnOfCurrentToken, String.format("[%d:%d] numero non riconosciuto (%s): piu' di 5 cifre decimali", lineOfCurrentToken, firstColumnOfCurrentToken, value.toString()));
 
 				nextChar = peekChar();
 			}
 		}
 
 		if (value.length() > 1 && value.charAt(0) == '0' && value.charAt(1) != '.')
-			throw new LexicalException(String.format("[%d:%d] numero non riconosciuto (%s): inizia per 0", lineOfCurrentToken, firstColumnOfCurrentToken, value.toString()));
+			throw new LexicalException(lineOfCurrentToken, firstColumnOfCurrentToken, String.format("[%d:%d] numero non riconosciuto (%s): inizia per 0", lineOfCurrentToken, firstColumnOfCurrentToken, value.toString()));
 
 		if (nextChar == EOF || OPERATOR_TOKENTYPE.containsKey(nextChar) || DELIMITER_TOKENTYPE.containsKey(nextChar) || SKIP_CHARS.contains(nextChar))
 			return new Token(lineOfCurrentToken, firstColumnOfCurrentToken, value.toString().contains(".") ? TokenType.FLOAT : TokenType.INT, value.toString());
@@ -520,7 +519,7 @@ public class Scanner {
 			nextChar = peekChar();
 		}
 
-		throw new LexicalException(String.format("[%d:%d] numero non riconosciuto (%s)", lineOfCurrentToken, firstColumnOfCurrentToken, value.toString()));
+		throw new LexicalException(lineOfCurrentToken, firstColumnOfCurrentToken, String.format("[%d:%d] numero non riconosciuto (%s)", lineOfCurrentToken, firstColumnOfCurrentToken, value.toString()));
 	}
 	
 	/**
@@ -597,7 +596,7 @@ public class Scanner {
 		logError(errorMessage);
 		
 		try {
-			errors.add(new CompilerError(line, column, errorMessage));
+			errors.add(new SemanticError(line, column, errorMessage));
 			
 		} catch (CompilerException e) {
 			logError(e.getMessage());

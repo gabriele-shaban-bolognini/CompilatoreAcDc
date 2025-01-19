@@ -18,12 +18,12 @@ import abstractSyntaxTree.NodeId;
 import abstractSyntaxTree.NodePrint;
 import abstractSyntaxTree.NodeProgram;
 import abstractSyntaxTree.NodeStatement;
-import compiler.CompilerError;
 import compiler.CompilerException;
 import scanner.LexicalException;
 import scanner.Scanner;
 import token.Token;
 import token.TokenType;
+import visitor.SemanticError;
 
 /* Regole di produzione:
  * 
@@ -241,7 +241,7 @@ public class Parser {
 	/**
 	 * La lista degli errori di compilazione rilevati durante l'analisi sintattica.
 	 */
-	private final List<CompilerError> errors;
+	private final List<SemanticError> errors;
 	
 	/**
 	 * Lo scanner per leggere i {@link Token}
@@ -262,7 +262,7 @@ public class Parser {
 	public Parser(Scanner scanner) throws SyntacticException {
 		super();
 		
-		if (scanner == null) throw new SyntacticException("scanner non puo' essere null");
+		if (scanner == null) throw new SyntacticException(0, 0, "scanner non puo' essere null");
 		
 		this.scanner 	= scanner;
 		this.errors 	= new ArrayList<>();	
@@ -285,7 +285,7 @@ public class Parser {
      * 
      * @return la lista di errori di compilazione
      */
-	public List<CompilerError> getErrors() {
+	public List<SemanticError> getErrors() {
 		return List.copyOf(errors);
 	}
 	
@@ -318,11 +318,11 @@ public class Parser {
 		} catch (LexicalException e) {
 			String exMessage = "errore scanner: " + e.getMessage();
 			logError(exMessage);
-			throw new SyntacticException(exMessage, e);
+			throw new SyntacticException(0, 0, exMessage, e);
 		} catch (ASTException e) {
 			String exMessage = "errore AST: " + e.getMessage();
 			logError(exMessage);
-			throw new SyntacticException(exMessage, e);
+			throw new SyntacticException(0, 0, exMessage, e);
 		}
 	}
 	
@@ -342,7 +342,7 @@ public class Parser {
 		scanner.close();
 		String exMessage = "token non riconosciuto: " + token.toString() + " (tipo token aspettato: " + type + ")";
 		logError(token.getLine(), token.getColumn(), exMessage);
-		throw new SyntacticException(exMessage);
+		throw new SyntacticException(token.getLine(), token.getColumn(), exMessage);
 	}
 	
 	/**
@@ -391,7 +391,7 @@ public class Parser {
 				scanner.close();
 				String exMessage = "token non riconosciuto: " + token.toString();
 				logError(token.getLine(), token.getColumn(), exMessage);
-				throw new SyntacticException(exMessage);
+				throw new SyntacticException(token.getLine(), token.getColumn(), exMessage);
 		}
 
 		return new NodeProgram(token.getLine(), token.getColumn(), declarationsStatements);
@@ -461,7 +461,7 @@ public class Parser {
 				scanner.close();
 				String exMessage = "token non riconosciuto: " + token.toString();
 				logError(token.getLine(), token.getColumn(), exMessage);
-				throw new SyntacticException(exMessage);
+				throw new SyntacticException(token.getLine(), token.getColumn(), exMessage);
 		}
 
 		return declarationsStatements;
@@ -526,7 +526,7 @@ public class Parser {
 				scanner.close();
 				String exMessage = "dichiarazione non riconosciuta: " + token.toString();
 				logError(token.getLine(), token.getColumn(), exMessage);
-				throw new SyntacticException(exMessage);
+				throw new SyntacticException(token.getLine(), token.getColumn(), exMessage);
 		
 		}
 
@@ -588,7 +588,7 @@ public class Parser {
 				scanner.close();
 				String exMessage = "dichiarazione non riconosciuta: " + token.toString();
 				logError(token.getLine(), token.getColumn(), exMessage);
-				throw new SyntacticException(exMessage);
+				throw new SyntacticException(token.getLine(), token.getColumn(), exMessage);
 		}
 
 		return expression;
@@ -654,7 +654,7 @@ public class Parser {
 				scanner.close();
 				String exMessage = "istruzione non riconosciuta: " + token.toString();
 				logError(token.getLine(), token.getColumn(), exMessage);
-				throw new SyntacticException(exMessage);
+				throw new SyntacticException(token.getLine(), token.getColumn(), exMessage);
 		}
 
 		logMessage(statement.toString());
@@ -707,7 +707,7 @@ public class Parser {
 				scanner.close();
 				String exMessage = "espressione non riconosciuta: " + token.toString();
 				logError(token.getLine(), token.getColumn(), exMessage);
-				throw new SyntacticException(exMessage);
+				throw new SyntacticException(token.getLine(), token.getColumn(), exMessage);
 		}
 
 		return expression;
@@ -778,7 +778,7 @@ public class Parser {
 				scanner.close();
 				String exMessage = "espressione non riconosciuta: " + token.toString();
 				logError(token.getLine(), token.getColumn(), exMessage);
-				throw new SyntacticException(exMessage);
+				throw new SyntacticException(token.getLine(), token.getColumn(), exMessage);
 		}
 
 		return expression;
@@ -829,7 +829,7 @@ public class Parser {
 				scanner.close();
 				String exMessage = "espressione non riconosciuta: " + token.toString();
 				logError(token.getLine(), token.getColumn(), exMessage);
-				throw new SyntacticException(exMessage);
+				throw new SyntacticException(token.getLine(), token.getColumn(), exMessage);
 		}
 
 		return expression;
@@ -904,7 +904,7 @@ public class Parser {
 				scanner.close();
 				String exMessage = "espressione non riconosciuta: " + token.toString();
 				logError(token.getLine(), token.getColumn(), exMessage);
-				throw new SyntacticException(exMessage);
+				throw new SyntacticException(token.getLine(), token.getColumn(), exMessage);
 		}
 
 		return expression;
@@ -967,7 +967,7 @@ public class Parser {
 				scanner.close();
 				String exMessage = "tipo non riconosciuto: " + token.toString();
 				logError(token.getLine(), token.getColumn(), exMessage);
-				throw new SyntacticException(exMessage);
+				throw new SyntacticException(token.getLine(), token.getColumn(), exMessage);
 		}
 	}
 
@@ -1045,7 +1045,7 @@ public class Parser {
 				scanner.close();
 				String exMessage = "valore non riconosciuto: " + token.toString();
 				logError(token.getLine(), token.getColumn(), exMessage);
-				throw new SyntacticException(exMessage);
+				throw new SyntacticException(token.getLine(), token.getColumn(), exMessage);
 		}
 
 		return expression;
@@ -1101,7 +1101,7 @@ public class Parser {
 				scanner.close();
 				String exMessage = "operatore non riconosciuto: " + token.toString();
 				logError(token.getLine(), token.getColumn(), exMessage);
-				throw new SyntacticException(exMessage);
+				throw new SyntacticException(token.getLine(), token.getColumn(), exMessage);
 		}
 
 		return operator;
@@ -1136,7 +1136,7 @@ public class Parser {
 		logError(errorMessage);
 		
 		try {
-			errors.add(new CompilerError(line, column, errorMessage));
+			errors.add(new SemanticError(line, column, errorMessage));
 			
 		} catch (CompilerException e) {
 			logError(e.getMessage());

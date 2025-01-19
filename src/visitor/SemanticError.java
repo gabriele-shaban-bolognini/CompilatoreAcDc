@@ -1,10 +1,9 @@
-package compiler;
+package visitor;
 
+import compiler.Compiler;
+import compiler.CompilerException;
 import parser.Parser;
 import scanner.Scanner;
-import visitor.CodeGeneratorVisitor;
-import visitor.InitializationCheckingVisitor;
-import visitor.TypeCheckingVisitor;
 
 /**
  * Classe che rappresenta un errore del compilatore con informazioni sulla posizione e sul messaggio di errore.
@@ -23,7 +22,7 @@ import visitor.TypeCheckingVisitor;
  * @see CompilerException
  * @author Gabriele Shaban Bolognini [Matricola: 20050322]
  */
-public class CompilerError implements Comparable<CompilerError> {
+public class SemanticError implements Comparable<SemanticError> {
 
 	/** 
 	 * La riga in cui si e' verificato l'errore. 
@@ -49,7 +48,7 @@ public class CompilerError implements Comparable<CompilerError> {
      * @throws CompilerException se {@code line} o {@code column} sono minori di 1
      * @throws CompilerException se {@code errorMessage} e' {@code null}
      */
-	public CompilerError(int line, int column, String errorMessage) throws CompilerException {
+	public SemanticError(int line, int column, String errorMessage) throws CompilerException {
 		super();
 		
 		if (line < 1) 				throw new CompilerException("line non puo' essere minore di 1");
@@ -97,7 +96,7 @@ public class CompilerError implements Comparable<CompilerError> {
      * @return un valore negativo se questo errore e' prima dell'altro, positivo se e' dopo, o 0 se sono uguali
      */
 	@Override
-	public int compareTo(CompilerError o) {
+	public int compareTo(SemanticError o) {
 		int lineComparison = Integer.compare(this.line, o.line);
 		int columnComparison = Integer.compare(this.column, o.column);
 		

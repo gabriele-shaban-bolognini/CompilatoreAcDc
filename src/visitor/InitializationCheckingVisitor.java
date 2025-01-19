@@ -13,7 +13,6 @@ import abstractSyntaxTree.NodeDereference;
 import abstractSyntaxTree.NodeId;
 import abstractSyntaxTree.NodePrint;
 import abstractSyntaxTree.NodeProgram;
-import compiler.CompilerError;
 import compiler.CompilerException;
 import symbolTable.SymbolTable;
 import symbolTable.SymbolTableException;
@@ -36,9 +35,9 @@ public class InitializationCheckingVisitor implements Visitor {
 	
 	/**
      * La lista degli errori rilevati durante il controllo dell'inizializzazione.
-     * Ogni errore e' rappresentato da un oggetto {@link CompilerError}.
+     * Ogni errore e' rappresentato da un oggetto {@link SemanticError}.
      */
-	private final List<CompilerError> errors;
+	private final List<SemanticError> errors;
 	
 	/**
      * Il log dei messaggi e degli errori generati durante il controllo dell'inizializzazione.
@@ -72,11 +71,7 @@ public class InitializationCheckingVisitor implements Visitor {
 		return symbolTable;
 	}
 	
-	/**
-     * {@inheritDoc}
-     */
-	@Override
-	public List<CompilerError> getErrors() {
+	public List<SemanticError> getErrors() {
 		return errors;
 	}
 	
@@ -366,7 +361,7 @@ public class InitializationCheckingVisitor implements Visitor {
 		logError(errorMessage);
 
 		try {
-			errors.add(new CompilerError(line, column, errorMessage));
+			errors.add(new SemanticError(line, column, errorMessage));
 			
 		} catch (CompilerException e) {
 			logError(e.getMessage());

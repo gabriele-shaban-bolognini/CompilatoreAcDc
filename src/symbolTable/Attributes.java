@@ -7,7 +7,7 @@ import abstractSyntaxTree.LanguageType;
  * 
  * @see SymbolTable
  * @see LanguageType
- * @see SymbolTableException
+ * @see AttributesException
  * @author Gabriele Shaban Bolognini [Matricola: 20050322]
  */
 public class Attributes {
@@ -44,14 +44,14 @@ public class Attributes {
      * @param register il registro associato all'identificatore
      * @param declarationLine la riga della dichiarazione (deve essere maggiore o uguale a 1)
      * @param declarationColumn la colonna della dichiarazione (deve essere maggiore o uguale a 1)
-     * @throws SymbolTableException se {@code type} e' null
-     * @throws SymbolTableException se {@code register} non e' valido
-     * @throws SymbolTableException se {@code declarationLine} o {@code declarationColumn} sono minori di 1
+     * @throws AttributesException se {@code type} e' null
+     * @throws AttributesException se {@code register} non e' valido
+     * @throws AttributesException se {@code declarationLine} o {@code declarationColumn} sono minori di 1
      */
-	public Attributes(LanguageType type, int declarationLine, int declarationColumn) throws SymbolTableException {
+	public Attributes(LanguageType type, int declarationLine, int declarationColumn) throws AttributesException {
 		super();
 		
-		if (type == null) throw new SymbolTableException("type non puo' essere null");
+		if (type == null) throw new AttributesException("type non puo' essere null");
 		
 		setDeclarationLine(declarationLine);
 		setDeclarationColumn(declarationColumn);
@@ -84,10 +84,10 @@ public class Attributes {
      * Restituisce il registro associato all'identificatore.
      * 
      * @return il registro associato
-	 * @throws SymbolTableException 
+	 * @throws AttributesException 
      */
-	public char getRegister() throws SymbolTableException {
-		if (register == 0) throw new SymbolTableException("registro non assegnato");
+	public char getRegister() throws AttributesException {
+		if (register == 0) throw new AttributesException("registro non assegnato");
 		
 		return register;
 	}
@@ -114,10 +114,10 @@ public class Attributes {
      * Imposta la riga del codice sorgente in cui e' dichiarato l'identificatore.
      * 
      * @param declarationLine la riga della dichiarazione (deve essere maggiore o uguale a 1)
-     * @throws SymbolTableException se {@code declarationLine} e' minore di 1
+     * @throws AttributesException se {@code declarationLine} e' minore di 1
      */
-	public void setDeclarationLine(int declarationLine) throws SymbolTableException {
-		if (declarationLine < 1) throw new SymbolTableException("declarationLine non puo' essere minore di 1");
+	public void setDeclarationLine(int declarationLine) throws AttributesException {
+		if (declarationLine < 1) throw new AttributesException("declarationLine non puo' essere minore di 1");
 		
 		this.declarationLine = declarationLine;
 	}
@@ -135,10 +135,10 @@ public class Attributes {
      * Imposta la colonna del codice sorgente in cui e' dichiarato l'identificatore.
      * 
      * @param declarationColumn la colonna della dichiarazione (deve essere maggiore o uguale a 1)
-     * @throws SymbolTableException se {@code declarationColumn} e' minore di 1
+     * @throws AttributesException se {@code declarationColumn} e' minore di 1
      */
-	public void setDeclarationColumn(int declarationColumn) throws SymbolTableException {
-		if (declarationColumn < 1) throw new SymbolTableException("declarationColumn non puo' essere minore di 1");
+	public void setDeclarationColumn(int declarationColumn) throws AttributesException {
+		if (declarationColumn < 1) throw new AttributesException("declarationColumn non puo' essere minore di 1");
 
 		this.declarationColumn = declarationColumn;
 	}
@@ -152,8 +152,8 @@ public class Attributes {
 		this.initialized = initialized;
 	}
 
-	public void setRegister(char register) throws SymbolTableException {
-		if (!Registers.REGISTERS.contains(register)) throw new SymbolTableException("registro non valido");
+	public void setRegister(char register) throws AttributesException {
+		if (!Registers.REGISTERS.contains(register)) throw new AttributesException("registro non valido");
 
 		this.register = register;
 	}

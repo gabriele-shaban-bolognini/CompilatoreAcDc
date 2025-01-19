@@ -16,7 +16,6 @@ import abstractSyntaxTree.NodeExpression;
 import abstractSyntaxTree.NodeId;
 import abstractSyntaxTree.NodePrint;
 import abstractSyntaxTree.NodeProgram;
-import compiler.CompilerError;
 import compiler.CompilerException;
 import symbolTable.Attributes;
 import symbolTable.SymbolTable;
@@ -86,9 +85,9 @@ public class TypeCheckingVisitor implements Visitor {
 	
 	/**
      * Lista degli errori rilevati durante il type checking.
-     * Ogni errore e' rappresentato da un oggetto {@link CompilerError}.
+     * Ogni errore e' rappresentato da un oggetto {@link SemanticError}.
      */
-	private final List<CompilerError> errors;
+	private final List<SemanticError> errors;
 	
 	/**
      * Il log dei messaggi e degli errori generati durante il type checking.
@@ -129,11 +128,7 @@ public class TypeCheckingVisitor implements Visitor {
 		return symbolTable;
 	}
 
-	/**
-     * {@inheritDoc}
-     */
-	@Override
-	public List<CompilerError> getErrors() {
+	public List<SemanticError> getErrors() {
 		return errors;
 	}
 
@@ -632,7 +627,7 @@ public class TypeCheckingVisitor implements Visitor {
 		logError(errorMessage);
 
 		try {
-			errors.add(new CompilerError(line, column, errorMessage));
+			errors.add(new SemanticError(line, column, errorMessage));
 			
 		} catch (CompilerException e) {
 			logError(e.getMessage());

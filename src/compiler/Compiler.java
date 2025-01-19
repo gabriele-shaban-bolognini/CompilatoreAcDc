@@ -16,8 +16,9 @@ import symbolTable.Registers;
 import symbolTable.SymbolTable;
 import visitor.CodeGeneratorVisitor;
 import visitor.InitializationCheckingVisitor;
+import visitor.SemanticError;
 import visitor.TypeCheckingVisitor;
-import visitor.UnusedIdRemover;
+import visitor.UnusedIdRemoverVisitor;
 
 /**
  * Classe che rappresenta un compilatore che legge un file sorgente, esegue la fase di analisi lessicale,  
@@ -72,7 +73,7 @@ public class Compiler {
 	/** 
 	 * Lista degli errori del compilatore 
 	 */
-	private final List<CompilerError> errors;
+	private final List<SemanticError> semanticErrors;
 	
 	/** 
 	 * Scanner per l'analisi lessicale 
@@ -98,7 +99,7 @@ public class Compiler {
 
 	private final InitializationCheckingVisitor initCheck;
 	
-	private final UnusedIdRemover unusedIdsRemover;
+	private final UnusedIdRemoverVisitor unusedIdsRemover;
 
 	/** 
 	 * Visitor per la generazione del codice 
@@ -129,14 +130,14 @@ public class Compiler {
 		this.tabWidth 	      = tabWidth;
 		this.outputFileName   = outputFileName;
 		this.removeUnusedIds  = removeUnusedIds;
-		this.errors 		  = new ArrayList<>();
+		this.semanticErrors 		  = new ArrayList<>();
 		this.scanner	  	  = new Scanner(inputFileName, tabWidth);
 		this.parser 	  	  = new Parser(scanner);
 		this.symbolTable	  = new SymbolTable();
 		this.registers	      = new Registers();
 		this.typeCheck 		  = new TypeCheckingVisitor(symbolTable);
 		this.initCheck 		  = new InitializationCheckingVisitor(symbolTable);
-		this.unusedIdsRemover = new UnusedIdRemover(symbolTable);
+		this.unusedIdsRemover = new UnusedIdRemoverVisitor(symbolTable);
 		this.codeGenerator	  = new CodeGeneratorVisitor(symbolTable, registers);
 	}
 	
@@ -186,51 +187,41 @@ public class Compiler {
 	public void compile() throws CompilerException {
 		try {
 			program = parser.parse();
-		
+			printLog(scanner.toString());
+			printLog(parser.toString());	
+			
 		} catch (SyntacticException e) {
 			printLog(scanner.toString());
 			printLog(parser.toString());			
 
-			errors.addAll(scanner.getErrors());
-			errors.addAll(parser.getErrors());
-			displayErrors();
-			
+			displaySyntacticError(e);
 			return;
 		}
-		
-		printLog(scanner.toString());
-		printLog(parser.toString());	
 
 		program.accept(typeCheck);
-		errors.addAll(typeCheck.getErrors());
+		semanticErrors.addAll(typeCheck.getErrors());
 		printLog(typeCheck.toString());
-
+			
 		program.accept(initCheck);
-		errors.addAll(initCheck.getErrors());
+		semanticErrors.addAll(initCheck.getErrors());
 		printLog(initCheck.toString());
-		
+			
 		if (removeUnusedIds) {
 			program.accept(unusedIdsRemover);
-			errors.addAll(unusedIdsRemover.getErrors());
 			printLog(unusedIdsRemover.toString());
 		}
-		
+			
 		program.accept(codeGenerator);
-		errors.addAll(codeGenerator.getErrors());
+		semanticErrors.addAll(codeGenerator.getErrors());
 		printLog(codeGenerator.toString());
-		
+			
 		printLog(symbolTable.toString());
 			
-		if (!errors.isEmpty()) {
-			errors.sort((err1, err2) -> err1.compareTo(err2));
-			displayErrors();
-			
-			return;
+		if (semanticErrors.isEmpty()) {
+			writeFile(codeGenerator.getCode());
+			System.out.println("Compilazione terminata\n\nfile generato = " + outputFileName);
 		}
-		
-		writeFile(codeGenerator.getCode());
-		
-		System.out.println("Compilazione terminata\n\nfile generato = " + outputFileName);
+		else displaySemanticErrors();
 	}
 
 	/**
@@ -272,41 +263,61 @@ public class Compiler {
      * 
      * @throws CompilerException Se c'e' un errore nella lettura del file
      */
-	private void displayErrors() throws CompilerException {
+	private void displaySemanticErrors() throws CompilerException {
 		List<String> lines = readFile();
 		
 		System.err.println("Compilazione fallita\n");
 
-		for (CompilerError error : errors) {
+		semanticErrors.sort(SemanticError::compareTo);
+		
+		for (SemanticError error : semanticErrors) {
 			int errorLine = error.getLine();
 			int errorColumn = error.getColumn();
 			String errorMessage = error.toString();
-			String originalLine = lines.get(errorLine - 1);
-			int currentColumn = 1;
-
-			StringBuilder expandedTabsLine = new StringBuilder();
-			for (char c : originalLine.toCharArray()) {
-				if (c == '\t') {
-					int spacesToAdd = tabWidth - ((currentColumn - 1) % tabWidth);
-					expandedTabsLine.append(" ".repeat(spacesToAdd));
-					currentColumn += spacesToAdd;
-				} else {
-					expandedTabsLine.append(c);
-					currentColumn++;
-				}
-			}
-			System.err.println(expandedTabsLine.toString());
-
-			StringBuilder pointerLine = new StringBuilder();
-			for (int i = 0; i < errorColumn - 1; ++i) pointerLine.append(" ");
-			pointerLine.append("^");
 			
-			System.err.println(pointerLine.toString());
+			printErrorLine(errorLine, errorColumn, lines.get(errorLine - 1));
 
 			System.err.println(errorMessage + "\n\n");
 		}
 	}
 
+	private void displaySyntacticError(SyntacticException e) throws CompilerException {
+		List<String> lines = readFile();
+		
+		System.err.println("Compilazione fallita\n");
+
+		int errorLine = e.getLine();
+		int errorColumn = e.getColumn();
+		String errorMessage = e.toString();
+			
+		if (errorLine >= 1 && errorColumn >= 1) printErrorLine(errorLine, errorColumn, lines.get(errorLine - 1));
+			
+		System.err.println(errorMessage + "\n\n");
+	}
+	
+	private void printErrorLine(int errorLine, int errorColumn, String line) {
+		int currentColumn = 1;
+
+		StringBuilder expandedTabsLine = new StringBuilder();
+		for (char c : line.toCharArray()) {
+			if (c == '\t') {
+				int spacesToAdd = tabWidth - ((currentColumn - 1) % tabWidth);
+				expandedTabsLine.append(" ".repeat(spacesToAdd));
+				currentColumn += spacesToAdd;
+			} else {
+				expandedTabsLine.append(c);
+				++currentColumn;
+			}
+		}
+		System.err.println(expandedTabsLine.toString());
+
+		StringBuilder pointerLine = new StringBuilder();
+		for (int i = 0; i < errorColumn - 1; ++i) pointerLine.append(" ");
+		pointerLine.append("^");
+
+		System.err.println(pointerLine.toString());
+	}
+	
 	/**
      * Stampa il log se l'opzione e' attivata.
      * 
