@@ -196,12 +196,22 @@ public class TypeCheckingVisitor implements Visitor {
 			return;
 		}
 		
-		if (!id.isCompatibleWith(expression) && (id.equals(TypeDescriptor.STRING) || expression.equals(TypeDescriptor.STRING))) {
-			String errorMessage = String.format("[%d:%d] %s %s non e' compatibile con il valore assegnato", line, column, type.toString(), name);
-			logError(line, column, errorMessage);
+		if (id.equals(TypeDescriptor.STRING) || expression.equals(TypeDescriptor.STRING)) {
+			if (!id.isCompatibleWith(expression)) {
+				String errorMessage = String.format("[%d:%d] %s %s non e' compatibile con il valore assegnato", line, column, type.toString(), name);
+				logError(line, column, errorMessage);
+				
+				visitResult = TypeDescriptor.ERROR;
+				return;
+			}
 			
-			visitResult = TypeDescriptor.ERROR;
-			return;
+			if (node.getOperator() != null) {
+				String errorMessage = String.format("[%d:%d] operazioni su stringhe non permesse", line, column); 
+				logError(line, column, errorMessage);
+				
+				visitResult = TypeDescriptor.ERROR;
+				return;
+			}
 		}
 		
 		if (!id.isCompatibleWith(expression)) { // float = int -> visitResult = id
