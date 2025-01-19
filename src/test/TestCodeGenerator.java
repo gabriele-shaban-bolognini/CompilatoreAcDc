@@ -47,27 +47,30 @@ class TestCodeGenerator {
 		registers = new Registers();
 		
 		assertDoesNotThrow(() -> {
-			typeCheck = new TypeCheckingVisitor(symbolTable, registers);
+			typeCheck = new TypeCheckingVisitor(symbolTable);
 			initCheck = new InitializationCheckingVisitor(symbolTable);
-			codeGen = new CodeGeneratorVisitor(symbolTable);
+			codeGen = new CodeGeneratorVisitor(symbolTable, registers);
 		});
 	}
 	
 	@Test
 	void testCodeGenerator1() {
 		parseProgram("1_corretto.txt");
-		program.accept(typeCheck);
-		program.accept(initCheck);
-		program.accept(codeGen);
 		
-		assertFalse(typeCheck.hasErrors());
-		assertFalse(initCheck.hasErrors());
-		assertFalse(codeGen.hasErrors());
+		assertDoesNotThrow(() -> {
+			program.accept(typeCheck);
+			program.accept(initCheck);
+			program.accept(codeGen);
+		});
+		
+		assertEquals(0, typeCheck.getErrors().size());
+		assertEquals(0, initCheck.getErrors().size());
+		assertEquals(0, codeGen.getErrors().size());
 		assertEquals("3 5 k sa 0 k\n"
 				   + "0 sb 0 k\n"
-				   + "la 1 5 k + sa 0 k\n"
-				   + "lb 1 7 3 / + * sb 0 k\n"
-				   + "lb 5 k la - sa 0 k\n"
+				   + "la 1 5 k + 0 k sa 0 k\n"
+				   + "lb 1 7 3 / 0 k + 0 k * sb 0 k\n"
+				   + "lb 5 k la - 0 k sa 0 k\n"
 				   + "lb p P\n", 
 				   codeGen.getCode());
 	}
@@ -75,16 +78,19 @@ class TestCodeGenerator {
 	@Test
 	void testCodeGenerator2() {
 		parseProgram("2_corretto.txt");
-		program.accept(typeCheck);
-		program.accept(initCheck);
-		program.accept(codeGen);
 		
-		assertFalse(typeCheck.hasErrors());
-		assertFalse(initCheck.hasErrors());
-		assertFalse(codeGen.hasErrors());
+		assertDoesNotThrow(() -> {
+			program.accept(typeCheck);
+			program.accept(initCheck);
+			program.accept(codeGen);
+		});
+		
+		assertEquals(0, typeCheck.getErrors().size());
+		assertEquals(0, initCheck.getErrors().size());
+		assertEquals(0, codeGen.getErrors().size());
 		assertEquals("5 sa 0 k\n"
 				   + "4 5 k sb 0 k\n"
-				   + "la 5 k 3.2 lb / - sb 0 k\n"
+				   + "la 5 k 3.2 lb / 0 k - 0 k sb 0 k\n"
 				   + "lb p P\n", 
 				   codeGen.getCode());
 	}
@@ -92,16 +98,20 @@ class TestCodeGenerator {
 	@Test
 	void testCodeGenerator3() {
 		parseProgram("3_corretto.txt");
-		program.accept(typeCheck);
-		program.accept(initCheck);
-		program.accept(codeGen);
 		
-		assertFalse(typeCheck.hasErrors());
-		assertFalse(initCheck.hasErrors());
-		assertFalse(codeGen.hasErrors());
+		assertDoesNotThrow(() -> {
+			program.accept(typeCheck);
+			program.accept(initCheck);
+			program.accept(codeGen);
+		});
+		
+		assertEquals(0, typeCheck.getErrors().size());
+		assertEquals(0, initCheck.getErrors().size());
+		assertEquals(0, codeGen.getErrors().size());
 		assertEquals("8 sa 0 k\n"
 				   + "10 sb 0 k\n"
-				   + "la lb 7 / + 5 k sc 0 k\n"
+				   + "9 5 k sc 0 k\n"
+				   + "la lb 7 / 0 k + 0 k 5 k sc 0 k\n"
 				   + "la lb - sa 0 k\n"
 				   + "lc p P\n",
 				   codeGen.getCode());

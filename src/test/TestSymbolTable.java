@@ -34,7 +34,7 @@ class TestSymbolTable {
 	@Test
 	void testAttributes() {
 		assertDoesNotThrow(() -> {
-			Attributes attributes = new Attributes(LanguageType.INT, registers.newRegister(), 1, 2);
+			Attributes attributes = new Attributes(LanguageType.INT, 1, 2);
 			
 			assertEquals(LanguageType.INT, 	attributes.getType());
 			assertEquals(1, 				attributes.getDeclarationLine());
@@ -42,13 +42,13 @@ class TestSymbolTable {
 			assertEquals('a', 				attributes.getRegister());
 		});
 		
-		ex = assertThrows(SymbolTableException.class, () -> new Attributes(null, registers.newRegister(), 1, 1));
+		ex = assertThrows(SymbolTableException.class, () -> new Attributes(null, 1, 1));
 		assertEquals("type non puo' essere null", ex.getMessage());
 		
-		ex = assertThrows(SymbolTableException.class, () -> new Attributes(LanguageType.INT, registers.newRegister(), 0, 1));
+		ex = assertThrows(SymbolTableException.class, () -> new Attributes(LanguageType.INT, 0, 1));
 		assertEquals("declarationLine non puo' essere minore di 1", ex.getMessage());
 		
-		ex = assertThrows(SymbolTableException.class, () -> new Attributes(LanguageType.INT, registers.newRegister(), 1, 0));
+		ex = assertThrows(SymbolTableException.class, () -> new Attributes(LanguageType.INT, 1, 0));
 		assertEquals("declarationColumn non puo' essere minore di 1", ex.getMessage());
 	}
 
@@ -70,7 +70,7 @@ class TestSymbolTable {
 	@Test
 	void testSymbolTable() {
 		assertDoesNotThrow(() -> {
-			symbolTable.put("x", new Attributes(LanguageType.INT, registers.newRegister(), 1, 2));
+			symbolTable.put("x", new Attributes(LanguageType.INT, 1, 2));
 			
 			assertEquals(LanguageType.INT, 	symbolTable.get("x").getType());
 			assertEquals(1, 				symbolTable.get("x").getDeclarationLine());
@@ -83,7 +83,7 @@ class TestSymbolTable {
 		symbolTable.clear();
 		assertEquals(0, symbolTable.size());
 		
-		ex = assertThrows(SymbolTableException.class, () -> symbolTable.put(null, new Attributes(LanguageType.INT, registers.newRegister(), 1, 2)));
+		ex = assertThrows(SymbolTableException.class, () -> symbolTable.put(null, new Attributes(LanguageType.INT, 1, 2)));
 		assertEquals("id non puo' essere null", ex.getMessage());
 		
 		ex = assertThrows(SymbolTableException.class, () -> symbolTable.put("x", null));

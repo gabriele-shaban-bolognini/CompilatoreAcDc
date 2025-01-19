@@ -2,8 +2,6 @@ package test;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.File;
 import java.util.List;
@@ -14,10 +12,9 @@ import org.junit.jupiter.api.Test;
 import abstractSyntaxTree.NodeProgram;
 import parser.Parser;
 import scanner.Scanner;
-import symbolTable.Registers;
 import symbolTable.SymbolTable;
-import visitor.SemanticError;
 import visitor.InitializationCheckingVisitor;
+import visitor.SemanticError;
 import visitor.TypeCheckingVisitor;
 
 /**
@@ -35,7 +32,6 @@ class TestInitializationChecking {
 	}
 	
 	private SymbolTable						symbolTable;
-	private Registers 						registers;
 	private NodeProgram 					program;
 	private TypeCheckingVisitor 			typeCheck;
 	private InitializationCheckingVisitor 	initCheck;
@@ -48,10 +44,9 @@ class TestInitializationChecking {
 	@BeforeEach
 	void initialize() {
 		symbolTable = new SymbolTable();
-		registers = new Registers();
 		
 		assertDoesNotThrow(() -> {
-			typeCheck = new TypeCheckingVisitor(symbolTable, registers);
+			typeCheck = new TypeCheckingVisitor(symbolTable);
 			initCheck = new InitializationCheckingVisitor(symbolTable);
 		});
 	}
@@ -59,47 +54,56 @@ class TestInitializationChecking {
 	@Test
 	void testInitializationChecking1() {
 		parseProgram("1_corretto.txt");
-		program.accept(typeCheck);
-		program.accept(initCheck);
-		errors = initCheck.getErrors();
+
+		assertDoesNotThrow(() -> {
+			program.accept(typeCheck);
+			program.accept(initCheck);
+		});
 		
-		assertFalse(typeCheck.hasErrors());
-		assertFalse(initCheck.hasErrors());
-		assertEquals(0, errors.size());
+		
+		assertEquals(0, typeCheck.getErrors().size());
+		assertEquals(0, initCheck.getErrors().size());
 	}
 
 	@Test
 	void testInitializationChecking2() {
 		parseProgram("2_corretto.txt");
-		program.accept(typeCheck);
-		program.accept(initCheck);
-		errors = initCheck.getErrors();
+
+		assertDoesNotThrow(() -> {
+			program.accept(typeCheck);
+			program.accept(initCheck);
+		});
 		
-		assertFalse(typeCheck.hasErrors());
-		assertFalse(initCheck.hasErrors());
-		assertEquals(0, errors.size());
+		
+		assertEquals(0, typeCheck.getErrors().size());
+		assertEquals(0, initCheck.getErrors().size());
 	}
 	
 	@Test
 	void testInitializationChecking3() {
 		parseProgram("3_corretto.txt");
-		program.accept(typeCheck);
-		program.accept(initCheck);
-		errors = initCheck.getErrors();
+
+		assertDoesNotThrow(() -> {
+			program.accept(typeCheck);
+			program.accept(initCheck);
+		});
 		
-		assertFalse(initCheck.hasErrors());
-		assertEquals(0, errors.size());
+		assertEquals(0, typeCheck.getErrors().size());
+		assertEquals(0, initCheck.getErrors().size());
 	}
 	
 	@Test
 	void testIntNonInizializzato() {
 		parseProgram("4_intNonInizializzato.txt");
-		program.accept(typeCheck);
-		program.accept(initCheck);
+
+		assertDoesNotThrow(() -> {
+			program.accept(typeCheck);
+			program.accept(initCheck);
+		});
+		
 		errors = initCheck.getErrors();
 		
-		assertFalse(typeCheck.hasErrors());
-		assertTrue(initCheck.hasErrors());
+		assertEquals(0, typeCheck.getErrors().size());
 		assertEquals(2, errors.size());
 		assertEquals("[3:10] int b non inizializzato (dichiarato [1:11])", errors.get(0).toString());
 		assertEquals("[5:6] int b non inizializzato (dichiarato [1:11])", errors.get(1).toString());
@@ -108,12 +112,15 @@ class TestInitializationChecking {
 	@Test
 	void testFloatNonInizializzato() {
 		parseProgram("5_floatNonInizializzato.txt");
-		program.accept(typeCheck);
-		program.accept(initCheck);
+
+		assertDoesNotThrow(() -> {
+			program.accept(typeCheck);
+			program.accept(initCheck);
+		});
+		
 		errors = initCheck.getErrors();
 		
-		assertFalse(typeCheck.hasErrors());
-		assertTrue(initCheck.hasErrors());
+		assertEquals(0, typeCheck.getErrors().size());
 		assertEquals(2, errors.size());
 		assertEquals("[3:10] float b non inizializzato (dichiarato [1:11])", errors.get(0).toString());
 		assertEquals("[5:6] int c non inizializzato (dichiarato [1:19])", errors.get(1).toString());
@@ -122,13 +129,15 @@ class TestInitializationChecking {
 	@Test
 	void testStringNonInizializzata() {
 		parseProgram("6_stringNonInizializzata.txt");
-		program.accept(typeCheck);
-		program.accept(initCheck);
+		
+		assertDoesNotThrow(() -> {
+			program.accept(typeCheck);
+			program.accept(initCheck);
+		});
 		errors = initCheck.getErrors();
 		
-		assertFalse(typeCheck.hasErrors());
-		assertTrue(initCheck.hasErrors());
+		assertEquals(0, typeCheck.getErrors().size());
 		assertEquals(1, errors.size());
-		assertEquals("[3:1] string hello non inizializzato (dichiarato [1:1])", errors.get(0).toString());
+		assertEquals("[3:7] string hello non inizializzato (dichiarato [1:1])", errors.get(0).toString());
 	}
 }

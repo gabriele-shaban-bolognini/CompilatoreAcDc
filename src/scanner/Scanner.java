@@ -4,15 +4,12 @@ import java.io.FileNotFoundException;
 import java.io.FileReader;
 import java.io.IOException;
 import java.io.PushbackReader;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import compiler.CompilerException;
 import token.Token;
 import token.TokenException;
 import token.TokenType;
-import visitor.SemanticError;
 
 /**
  * Classe per analizzare un file sorgente e generare i relativi token.
@@ -120,11 +117,6 @@ public class Scanner {
 	private final StringBuilder log;
 	
 	/**
-	 * La lista degli errori di compilazione rilevati durante l'analisi lessicale.
-	 */
-	private final List<SemanticError> errors;
-	
-	/**
 	 * Il numero di riga corrente nel file sorgente.
 	 */
 	private int line;
@@ -174,7 +166,6 @@ public class Scanner {
 		this.line 		= 1;
 		this.column		= 1;
 		this.nextToken 	= null;
-		this.errors 	= new ArrayList<>();
 		this.log 		= new StringBuilder("+-------------------------------+\n"
 			   		  					  + "|            Scanner            |\n"
 			   		  					  + "+-------------------------------+\n");
@@ -192,25 +183,7 @@ public class Scanner {
 	public Scanner(String fileName) throws LexicalException {
 		this(fileName, DEFAULT_TAB_WIDTH);
 	}
-	
-	/**
-     * Verifica se ci sono errori nel processo di scansione.
-     * 
-     * @return true se ci sono errori, false altrimenti
-     */
-	public boolean hasErrors() {
-		return errors.size() > 0;
-	}
-	
-	/**
-     * Restituisce la lista degli errori riscontrati durante la scansione.
-     * 
-     * @return lista di errori
-     */
-	public List<SemanticError> getErrors() {
-		return List.copyOf(errors);
-	}
-	
+
 	/**
      * Restituisce il log dello scanner.
      * 
@@ -306,9 +279,8 @@ public class Scanner {
 			else if (DELIMITER_TOKENTYPE.containsKey(nextChar)) 	token = scanDelimiter();
 			
 			if (token == null) {
-				String exMessage = String.format("[%d:%d] carattere non riconosciuto ('%c')", lineOfCurrentToken, firstColumnOfCurrentToken, nextChar);
 				readChar();
-				throw new LexicalException(lineOfCurrentToken, firstColumnOfCurrentToken, exMessage);
+				throw new LexicalException(lineOfCurrentToken, firstColumnOfCurrentToken, String.format("[%d:%d] carattere non riconosciuto ('%c')", lineOfCurrentToken, firstColumnOfCurrentToken, nextChar));
 			}
 			
 			logMessage(token.toString());
@@ -326,7 +298,7 @@ public class Scanner {
 			throw new LexicalException(lineOfCurrentToken, firstColumnOfCurrentToken, exMessage, e);
 
 		} catch (LexicalException e) {
-			logError(lineOfCurrentToken, firstColumnOfCurrentToken, e.getMessage());
+			logError(e.getMessage());
 			throw e;
 		} 
 
@@ -583,24 +555,6 @@ public class Scanner {
 	 */
 	private void logError(String errorMessage) {
 		log.append("[-] ").append(errorMessage).append("\n");
-	}
-	
-	/**
-	 * Aggiunge un errore al log con informazioni su riga e colonna.
-	 * 
-	 * @param line la riga dell'errore
-	 * @param column la colonna dell'errore
-	 * @param errorMessage il messaggio dell'errore
-	 */
-	private void logError(int line, int column, String errorMessage) {
-		logError(errorMessage);
-		
-		try {
-			errors.add(new SemanticError(line, column, errorMessage));
-			
-		} catch (CompilerException e) {
-			logError(e.getMessage());
-		}
 	}
 	
 }

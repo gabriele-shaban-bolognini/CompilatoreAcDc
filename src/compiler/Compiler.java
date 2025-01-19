@@ -288,7 +288,7 @@ public class Compiler {
 
 		int errorLine = e.getLine();
 		int errorColumn = e.getColumn();
-		String errorMessage = e.toString();
+		String errorMessage = e.getMessage();
 			
 		if (errorLine >= 1 && errorColumn >= 1) printErrorLine(errorLine, errorColumn, lines.get(errorLine - 1));
 			

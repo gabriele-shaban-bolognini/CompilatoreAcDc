@@ -51,12 +51,12 @@ public class SemanticError implements Comparable<SemanticError> {
 	public SemanticError(int line, int column, String errorMessage) throws CompilerException {
 		super();
 		
-		if (line < 1) 				throw new CompilerException("line non puo' essere minore di 1");
-		if (column < 1) 			throw new CompilerException("column non puo' essere minore di 1");
-		if (errorMessage == null) 	throw new CompilerException("errorMessage non puo' essere null");
+		if (line < 1) 			  throw new VisitorException("line non puo' essere minore di 1");
+		if (column < 1) 		  throw new VisitorException("column non puo' essere minore di 1");
+		if (errorMessage == null) throw new VisitorException("errorMessage non puo' essere null");
 		
-		this.line = line;
-		this.column = column;
+		this.line 		  = line;
+		this.column 	  = column;
 		this.errorMessage = errorMessage;
 	}
 

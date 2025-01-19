@@ -2,8 +2,6 @@ package test;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.File;
 import java.util.List;
@@ -14,7 +12,6 @@ import org.junit.jupiter.api.Test;
 import abstractSyntaxTree.NodeProgram;
 import parser.Parser;
 import scanner.Scanner;
-import symbolTable.Registers;
 import symbolTable.SymbolTable;
 import visitor.SemanticError;
 import visitor.TypeCheckingVisitor;
@@ -34,7 +31,6 @@ class TestTypeChecking {
 	}
 	
 	private SymbolTable			symbolTable;
-	private Registers 			registers;
 	private NodeProgram 		program;
 	private TypeCheckingVisitor typeCheck;
 	private List<SemanticError> errors;
@@ -46,48 +42,53 @@ class TestTypeChecking {
 	@BeforeEach
 	void initialize() {
 		symbolTable = new SymbolTable();
-		registers = new Registers();
 		
-		assertDoesNotThrow(() -> typeCheck = new TypeCheckingVisitor(symbolTable, registers));
+		assertDoesNotThrow(() -> typeCheck = new TypeCheckingVisitor(symbolTable));
 	}
 	
 	@Test
 	void testTypeChecking1() {
 		parseProgram("5_corretto.txt");
-		program.accept(typeCheck);
-		errors = typeCheck.getErrors();
 		
-		assertFalse(typeCheck.hasErrors());
-		assertEquals(0, errors.size());
+		assertDoesNotThrow(() -> {
+			program.accept(typeCheck);
+		});
+		
+		assertEquals(0, typeCheck.getErrors().size());
 	}
 	
 	@Test
 	void testTypeChecking2() {
 		parseProgram("6_corretto.txt");
-		program.accept(typeCheck);
-		errors = typeCheck.getErrors();
+
+		assertDoesNotThrow(() -> {
+			program.accept(typeCheck);
+		});
 		
-		assertFalse(typeCheck.hasErrors());
-		assertEquals(0, errors.size());
+		assertEquals(0, typeCheck.getErrors().size());
 	}
 	
 	@Test
 	void testTypeChecking3() {
 		parseProgram("7_corretto.txt");
-		program.accept(typeCheck);
-		errors = typeCheck.getErrors();
+
+		assertDoesNotThrow(() -> {
+			program.accept(typeCheck);
+		});
 		
-		assertFalse(typeCheck.hasErrors());
-		assertEquals(0, errors.size());
+		assertEquals(0, typeCheck.getErrors().size());
 	}
 	
 	@Test
 	void testDichiarazioniRipetute() {
 		parseProgram("1_dicRipetute.txt");
-		program.accept(typeCheck);
+
+		assertDoesNotThrow(() -> {
+			program.accept(typeCheck);
+		});
+		
 		errors = typeCheck.getErrors();
 		
-		assertTrue(typeCheck.hasErrors());
 		assertEquals(1, errors.size());
 		assertEquals("[3:1] int a e' gia' stato dichiarato (dichiarato [1:1])", errors.get(0).toString());
 	}
@@ -95,21 +96,27 @@ class TestTypeChecking {
 	@Test
 	void testIdNonDichiarato1() {
 		parseProgram("2_idNonDec.txt");
-		program.accept(typeCheck);
+
+		assertDoesNotThrow(() -> {
+			program.accept(typeCheck);
+		});
+		
 		errors = typeCheck.getErrors();
 		
-		assertTrue(typeCheck.hasErrors());
 		assertEquals(1, errors.size());
-		assertEquals("[5:1] b non e' definito", errors.get(0).toString());
+		assertEquals("[5:7] b non e' definito", errors.get(0).toString());
 	}
 
 	@Test
 	void testIdNonDichiarato2() {
 		parseProgram("3_idNonDec.txt");
-		program.accept(typeCheck);
+
+		assertDoesNotThrow(() -> {
+			program.accept(typeCheck);
+		});
+		
 		errors = typeCheck.getErrors();
 		
-		assertTrue(typeCheck.hasErrors());
 		assertEquals(1, errors.size());
 		assertEquals("[6:12] c non e' definito", errors.get(0).toString());
 	}
@@ -117,10 +124,13 @@ class TestTypeChecking {
 	@Test
 	void testTipoNonCompatibile() {
 		parseProgram("4_tipoNonCompatibile.txt");
-		program.accept(typeCheck);
+
+		assertDoesNotThrow(() -> {
+			program.accept(typeCheck);
+		});
+		
 		errors = typeCheck.getErrors();
 		
-		assertTrue(typeCheck.hasErrors());
 		assertEquals(4, errors.size());
 		assertEquals("[3:1] int b non e' compatibile con il valore assegnato", 		errors.get(0).toString());
 		assertEquals("[5:1] int b non e' compatibile con il valore assegnato", 		errors.get(1).toString());

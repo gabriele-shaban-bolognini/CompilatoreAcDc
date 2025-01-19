@@ -1,6 +1,6 @@
 string hello_world;
 int t;
-int _a_ = 1 - 3;
+int _a_ = 1 - 3
 float _b_ = 1.54321 + _a_;
 int c=12;
 
