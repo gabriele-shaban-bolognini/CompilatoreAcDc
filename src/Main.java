@@ -1,5 +1,3 @@
-import java.nio.file.Path;
-
 import compiler.Compiler;
 import compiler.CompilerException;
 import scanner.Scanner;
@@ -17,7 +15,7 @@ public class Main {
 	 * Messaggio di aiuto. 
 	 */
 	private static final String HELP_MESSAGE = 
-			"\nUtilizzo: java -jar " + Path.of(System.getProperty("java.class.path")).getFileName().toString() + " <input_file> [opzioni]\n"
+			"\nUtilizzo: java -jar " + System.getProperty("java.class.path") + " <input_file> [opzioni]\n"
 		  + "Opzioni:\n"
 		  + "  -l          		Stampa log\n"
 		  + "  -t <dimensione>	Imposta dimensione tab (default: " + Scanner.DEFAULT_TAB_WIDTH + ")\n"
