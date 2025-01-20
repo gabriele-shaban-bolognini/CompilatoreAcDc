@@ -92,7 +92,7 @@ public class Main {
         for (int i = 1; i < args.length; ++i) {
         	switch (args[i]) {
         		case "-l":
-        			printLog = true;
+        			printLog = !printLog;
         			break;
         			
         		case "-t":
@@ -122,7 +122,7 @@ public class Main {
         			break;
         			
         		case "-r":
-        			removeUnusedIds = true;
+        			removeUnusedIds = !removeUnusedIds;
         			break;
         			
         		default:
@@ -141,7 +141,6 @@ public class Main {
      */
     private static boolean printHelp() {
         System.out.println(HELP_MESSAGE);
-        
         return false;
     }
     

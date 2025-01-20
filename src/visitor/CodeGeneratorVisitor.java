@@ -42,7 +42,7 @@ public class CodeGeneratorVisitor implements Visitor {
 	private final Registers registers;
 	
 	/**
-     * La lista degli errori rilevati durante la generazione del codice.
+     * La lista degli errori rilevati durante la generato del codice.
      * Ogni errore e' rappresentato da un oggetto {@link SemanticError}.
      */
 	private final List<SemanticError> errors;
@@ -53,14 +53,14 @@ public class CodeGeneratorVisitor implements Visitor {
 	private final StringBuilder code;
 	
 	/**
-     * Il log dei messaggi e degli errori generati durante la generazione del codice.
+     * Il log dei messaggi e degli errori generati durante la generato del codice.
      */
 	private final StringBuilder log;
 
 	/**
-     * Costruttore per creare un Visitor per la generazione del codice.
+     * Costruttore per creare un Visitor per la generato del codice.
      * 
-     * @param symbolTable la symbol table utilizzata per la generazione del codice (non puo' essere null)
+     * @param symbolTable la symbol table utilizzata per la generato del codice (non puo' essere null)
      * @throws VisitorException se {@code symbolTable} e' null
      */
 	public CodeGeneratorVisitor(SymbolTable symbolTable, Registers registers) throws VisitorException {
@@ -174,7 +174,7 @@ public class CodeGeneratorVisitor implements Visitor {
 		id.accept(this);
 		code.append("0 k\n");
 		
-		logMessage(String.format("[%d:%d] generazione assegnamento", line, column));
+		logMessage(String.format("[%d:%d] generato assegnamento", line, column));
 	}
 
 	/**
@@ -196,7 +196,7 @@ public class CodeGeneratorVisitor implements Visitor {
 		node.getRight().accept(this);
 		code.append(node.getOperator().toString()).append(" 0 k ");
 		
-		logMessage(String.format("[%d:%d] generazione operazione binaria", node.getLine(), node.getColumn()));
+		logMessage(String.format("[%d:%d] generato operazione binaria", node.getLine(), node.getColumn()));
 	}
 
 	/**
@@ -238,7 +238,7 @@ public class CodeGeneratorVisitor implements Visitor {
 		node.getExpression().accept(this);
 		code.append("5 k ");
 		
-		logMessage(String.format("[%d:%d] generazione conversione in float", node.getLine(), node.getColumn()));
+		logMessage(String.format("[%d:%d] generato conversione in float", node.getLine(), node.getColumn()));
 	}
 
 	/**
@@ -299,7 +299,7 @@ public class CodeGeneratorVisitor implements Visitor {
 			code.append("0 k\n");
 		}
 		
-		logMessage(String.format("[%d:%d] generazione dichiarazione", line, column));
+		logMessage(String.format("[%d:%d] generato dichiarazione", line, column));
 	}
 
 	/**
@@ -320,7 +320,7 @@ public class CodeGeneratorVisitor implements Visitor {
 		code.append('l');
 		node.getId().accept(this);
 
-		logMessage(String.format("[%d:%d] generazione dereferenziamento", node.getLine(), node.getColumn()));
+		logMessage(String.format("[%d:%d] generato dereferenziamento", node.getLine(), node.getColumn()));
 	}
 
 	/**
@@ -406,7 +406,7 @@ public class CodeGeneratorVisitor implements Visitor {
 		node.getId().accept(this);
 		code.append(attributes.getType().equals(LanguageType.STRING) ? "P\n" : "p P\n");
 
-		logMessage(String.format("[%d:%d] generazione stampa", line, column));
+		logMessage(String.format("[%d:%d] generato stampa", line, column));
 	}
 
 	/**
