@@ -1,10 +1,5 @@
 package compiler;
 
-import java.io.BufferedReader;
-import java.io.BufferedWriter;
-import java.io.FileReader;
-import java.io.FileWriter;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -50,11 +45,6 @@ public class Compiler {
 	 * Flag per determinare se rimouvere o meno le variabili inutilizzate 
 	 */
 	private final boolean removeUnusedIds;
-	
-	/** 
-	 * Nome del file di output 
-	 */
-	private final String outputFileName;
 	
 	/** 
 	 * Lista degli errori del compilatore 
@@ -111,12 +101,10 @@ public class Compiler {
      * @param outputFileName Nome del file di output
      * @throws CompilerException Se c'e' un errore durante la creazione del compilatore
      */
-	public Compiler(String inputFileName, int tabWidth, String outputFileName, boolean removeUnusedIds) throws CompilerException {
+	public Compiler(String inputFileName, int tabWidth, boolean removeUnusedIds) throws CompilerException {
 		
 		if (inputFileName == null)  throw new CompilerException("inputFileName non puo' essere null");
-		if (outputFileName == null) throw new CompilerException("outputFileName non puo' essere null");
 		
-		this.outputFileName   = outputFileName;
 		this.removeUnusedIds  = removeUnusedIds;
 		this.semanticErrors   = new ArrayList<>();
 		this.scanner	  	  = new Scanner(inputFileName, tabWidth);
@@ -130,9 +118,8 @@ public class Compiler {
 		this.log 			  = new StringBuilder("+-------------------------------+\n")
 					  					  .append("|           Compiler            |\n")
 					  					  .append("+-------------------------------+\n")
-					  					  .append("file input  = ").append(inputFileName).append('\n')
-					  					  .append("file output = ").append(outputFileName).append('\n')
-					  					  .append("tab         = ").append(getTabSize()).append('\n');
+					  					  .append("file = ").append(inputFileName).append('\n')
+					  					  .append("tab  = ").append(getTabSize()).append("\n\n");
 	}
 	
 	/**
@@ -157,13 +144,8 @@ public class Compiler {
 		return scanner.getTabWidth();
 	}
 
-	/**
-     * Restituisce il nome del file di output.
-     * 
-     * @return Nome del file di output
-     */
-	public String getOutputFileName() {
-		return outputFileName;
+	public List<SemanticError> getSemanticErrors() {
+		return semanticErrors;
 	}
 
 	@Override
@@ -178,7 +160,7 @@ public class Compiler {
      * 
      * @throws CompilerException Se si verifica un errore durante la compilazione
      */
-	public void compile() throws CompilerException {
+	public String compile() throws CompilerException {
 		try {
 			program = parser.parse();
 			logMessage(scanner.toString());
@@ -188,8 +170,7 @@ public class Compiler {
 			logMessage(scanner.toString());
 			logMessage(parser.toString());			
 
-			displaySyntacticError(e);
-			return;
+			throw e;
 		}
 
 		program.accept(typeCheck);
@@ -211,106 +192,8 @@ public class Compiler {
 			
 		logMessage(symbolTable.toString());
 			
-		if (semanticErrors.isEmpty()) {
-			writeFile(codeGenerator.getCode());
-			logMessage("Compilazione terminata");
-		}
-		else displaySemanticErrors();
-	}
-
-	/**
-     * Legge il contenuto del file sorgente.
-     * 
-     * @return Lista di righe lette dal file sorgente
-     * @throws CompilerException Se c'e' un errore nella lettura del file
-     */
-	private List<String> readFile() throws CompilerException {
-		List<String> lines = new ArrayList<>();
-
-		try (BufferedReader reader = new BufferedReader(new FileReader(getInputFileName()))) {
-			String line;
-			while ((line = reader.readLine()) != null) lines.add(line);
-			
-		} catch (IOException e) {
-			throw new CompilerException(e.getMessage(), e);
-		}
-
-		return lines;
-	}
-
-	/**
-     * Scrive il codice generato nel file di output.
-     * 
-     * @param code Il codice generato da scrivere nel file
-     * @throws CompilerException Se c'e' un errore durante la scrittura del file
-     */
-	private void writeFile(String code) throws CompilerException {
-		try (BufferedWriter writer = new BufferedWriter(new FileWriter(outputFileName))) {
-			writer.write(code);
-		} catch (IOException e) {
-			throw new CompilerException(e.getMessage(), e);
-		}
-	}
-
-	/**
-     * Mostra gli errori di compilazione, stampando i dettagli e il codice sorgente con i puntatori sugli errori.
-     * 
-     * @throws CompilerException Se c'e' un errore nella lettura del file
-     */
-	private void displaySemanticErrors() throws CompilerException {
-		List<String> lines = readFile();
-		
-		System.err.println("Compilazione fallita\n");
-
-		semanticErrors.sort(SemanticError::compareTo);
-		
-		for (SemanticError error : semanticErrors) {
-			int errorLine = error.getLine();
-			int errorColumn = error.getColumn();
-			String errorMessage = error.toString();
-			
-			printErrorLine(lines.get(errorLine - 1), errorColumn);
-
-			System.err.println(errorMessage + "\n\n");
-		}
-	}
-
-	private void displaySyntacticError(SyntacticException e) throws CompilerException {
-		List<String> lines = readFile();
-		
-		System.err.println("Compilazione fallita\n");
-
-		int errorLine = e.getLine();
-		int errorColumn = e.getColumn();
-		String errorMessage = e.getMessage();
-			
-		if (errorLine >= 1 && errorColumn >= 1) printErrorLine(lines.get(errorLine - 1), errorColumn);
-			
-		System.err.println(errorMessage + "\n\n");
-	}
-	
-	private void printErrorLine(String line, int errorColumn) {
-		int currentColumn = 1;
-		int tabWidth = getTabSize();
-
-		StringBuilder expandedTabsLine = new StringBuilder();
-		for (char c : line.toCharArray()) {
-			if (c == '\t') {
-				int spacesToAdd = tabWidth - ((currentColumn - 1) % tabWidth);
-				expandedTabsLine.append(" ".repeat(spacesToAdd));
-				currentColumn += spacesToAdd;
-			} else {
-				expandedTabsLine.append(c);
-				++currentColumn;
-			}
-		}
-		System.err.println(expandedTabsLine.toString());
-
-		StringBuilder pointerLine = new StringBuilder();
-		for (int i = 0; i < errorColumn - 1; ++i) pointerLine.append(" ");
-		pointerLine.append("^");
-
-		System.err.println(pointerLine.toString());
+		if (!semanticErrors.isEmpty()) throw new CompilerException("errori semantici"); 
+		else return codeGenerator.getCode();
 	}
 	
 	/**

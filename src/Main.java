@@ -1,6 +1,16 @@
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.FileReader;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+
 import compiler.Compiler;
 import compiler.CompilerException;
+import parser.SyntacticException;
 import scanner.Scanner;
+import visitor.SemanticError;
 
 /**
  * Classe che gestisce le opzioni da linea di comando ed esegue la compilazione del file di input.
@@ -45,7 +55,7 @@ public class Main {
 	/** 
 	 * Dimensione della tabulazione. 
 	 */
-	private static int tabSize;
+	private static int tabWidth;
 	
 	/** 
 	 * Nome del file di output generato dal compilatore. 
@@ -64,15 +74,22 @@ public class Main {
 		if (!parseArgs(args)) return;
 		
 		try {
-			compiler = new Compiler(inputFileName, tabSize, outputFileName, removeUnusedIds);
-			compiler.compile();
+			compiler = new Compiler(inputFileName, tabWidth, removeUnusedIds);
+			writeFile(compiler.compile());
 			
 			if (printLog) System.out.println(compiler.toString());
-			
 			System.out.println("Compilazione terminata\n\nfile generato: " + outputFileName + "\n");
 			
+		} catch (SyntacticException e) {
+			if (printLog) System.out.println(compiler.toString());
+			displaySyntacticError(e);
+			
 		} catch (CompilerException e) {
-			System.err.println("Compilazione fallita\n\n" + e.getMessage() + "\n");
+			if (compiler != null) {
+				if (printLog) System.out.println(compiler.toString());
+				displaySemanticErrors(compiler.getSemanticErrors());
+			}
+			else System.err.println("Compilazione fallita\n\n" + e.getMessage() + "\n");
 		}
 	}
 	
@@ -89,7 +106,7 @@ public class Main {
         
         inputFileName 	= args[0]; 
     	printLog 		= DEFAULT_PRINT_LOG_OPTION;
-    	tabSize 		= Scanner.DEFAULT_TAB_WIDTH; 
+    	tabWidth 		= Scanner.DEFAULT_TAB_WIDTH; 
     	outputFileName 	= Compiler.DEFAULT_OUTPUT_FILE_NAME;
     	removeUnusedIds = Compiler.DEFAULT_REMOVE_UNUSED_IDS_OPTION;
 
@@ -106,9 +123,9 @@ public class Main {
         			}
         		
         			try {
-        				tabSize = Integer.parseInt(args[++i]);
+        				tabWidth = Integer.parseInt(args[++i]);
         				
-        				if (tabSize < 1) throw new NumberFormatException();
+        				if (tabWidth < 1) throw new NumberFormatException();
         				
         			} catch (NumberFormatException e) {
         				System.err.println("ERRORE: dimensione tab (-t) deve essere un numero intero maggiore di 0");
@@ -148,6 +165,97 @@ public class Main {
         
         return false;
     }
+    
+    /**
+     * Legge il contenuto del file sorgente.
+     * 
+     * @return Lista di righe lette dal file sorgente
+     * @throws CompilerException Se c'e' un errore nella lettura del file
+     */
+	private static List<String> readFile() {
+		List<String> lines = new ArrayList<>();
+
+		try (BufferedReader reader = new BufferedReader(new FileReader(inputFileName))) {
+			String line;
+			while ((line = reader.readLine()) != null) lines.add(line);
+			
+		} catch (IOException e) {
+			System.err.println(e);
+		}
+
+		return lines;
+	}
+
+	/**
+     * Scrive il codice generato nel file di output.
+     * 
+     * @param code Il codice generato da scrivere nel file
+     */
+	private static void writeFile(String code) {
+		try (BufferedWriter writer = new BufferedWriter(new FileWriter(outputFileName))) {
+			writer.write(code);
+		} catch (IOException e) {
+			System.err.println(e);
+		}
+	}
+
+	/**
+     * Mostra gli errori di compilazione, stampando i dettagli e il codice sorgente con i puntatori sugli errori.
+     */
+	private static void displaySemanticErrors(List<SemanticError> semanticErrors) {
+		List<String> lines = readFile();
+		
+		System.err.println("Compilazione fallita\n");
+
+		semanticErrors.sort(SemanticError::compareTo);
+		
+		for (SemanticError error : semanticErrors) {
+			int errorLine = error.getLine();
+			int errorColumn = error.getColumn();
+			String errorMessage = error.toString();
+			
+			printErrorLine(lines.get(errorLine - 1), errorColumn);
+
+			System.err.println(errorMessage + "\n\n");
+		}
+	}
+
+	private static void displaySyntacticError(SyntacticException e) {
+		List<String> lines = readFile();
+		
+		System.err.println("Compilazione fallita\n");
+
+		int errorLine = e.getLine();
+		int errorColumn = e.getColumn();
+		String errorMessage = e.getMessage();
+			
+		if (errorLine >= 1 && errorColumn >= 1) printErrorLine(lines.get(errorLine - 1), errorColumn);
+			
+		System.err.println(errorMessage + "\n\n");
+	}
+	
+	private static void printErrorLine(String line, int errorColumn) {
+		int currentColumn = 1;
+
+		StringBuilder expandedTabsLine = new StringBuilder();
+		for (char c : line.toCharArray()) {
+			if (c == '\t') {
+				int spacesToAdd = tabWidth - ((currentColumn - 1) % tabWidth);
+				expandedTabsLine.append(" ".repeat(spacesToAdd));
+				currentColumn += spacesToAdd;
+			} else {
+				expandedTabsLine.append(c);
+				++currentColumn;
+			}
+		}
+		System.err.println(expandedTabsLine.toString());
+
+		StringBuilder pointerLine = new StringBuilder();
+		for (int i = 0; i < errorColumn - 1; ++i) pointerLine.append(" ");
+		pointerLine.append("^");
+
+		System.err.println(pointerLine.toString());
+	}
     
 }
     
