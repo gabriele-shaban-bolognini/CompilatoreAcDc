@@ -100,12 +100,12 @@ public class Main {
 				return;
 			}
 			
-			if (printLog) System.out.println(compiler.toString());
-			System.out.println("Compilazione terminata\n\nfile generato: " + outputFileName + "\n");
-			
 		} catch (IOException e) {
 			System.err.println("ERRORE: " + e.getMessage());
 		}
+
+		if (printLog) System.out.println(compiler.toString());
+		System.out.println("Compilazione terminata\n\nfile generato: " + outputFileName + "\n");
 	}
 	
 	/**
