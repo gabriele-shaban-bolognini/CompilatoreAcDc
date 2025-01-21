@@ -30,11 +30,6 @@ import visitor.UnusedIdsRemoverVisitor;
 public class Compiler {
 	
 	/** 
-	 * Nome del file di output predefinito 
-	 */
-	public static final String DEFAULT_OUTPUT_FILE_NAME = "a.dc";
-	
-	/** 
 	 * Opzione predefinita per rimuovere o meno le variabili inutilizzate 
 	 */
 	public static final boolean DEFAULT_REMOVE_UNUSED_IDS_OPTION = false;
@@ -102,8 +97,9 @@ public class Compiler {
      * @throws CompilerException Se c'e' un errore durante la creazione del compilatore
      */
 	public Compiler(String inputFileName, int tabWidth, boolean removeUnusedIds) throws CompilerException {
+		super();
 		
-		if (inputFileName == null)  throw new CompilerException("inputFileName non puo' essere null");
+		if (inputFileName == null) throw new CompilerException("inputFileName non puo' essere null");
 		
 		this.removeUnusedIds  = removeUnusedIds;
 		this.semanticErrors   = new ArrayList<>();
@@ -120,6 +116,18 @@ public class Compiler {
 					  					  .append("+-------------------------------+\n")
 					  					  .append("file = ").append(inputFileName).append('\n')
 					  					  .append("tab  = ").append(getTabSize()).append("\n\n");
+	}
+	
+	public Compiler(String inputFileName, int tabWidth) throws CompilerException {
+		this(inputFileName, tabWidth, DEFAULT_REMOVE_UNUSED_IDS_OPTION);
+	}
+	
+	public Compiler(String inputFileName, boolean removeUnusedIds) throws CompilerException {
+		this(inputFileName, Scanner.DEFAULT_TAB_WIDTH, removeUnusedIds);
+	}
+	
+	public Compiler(String inputFileName) throws CompilerException {
+		this(inputFileName, Scanner.DEFAULT_TAB_WIDTH, DEFAULT_REMOVE_UNUSED_IDS_OPTION);
 	}
 	
 	/**
@@ -193,7 +201,8 @@ public class Compiler {
 		appendToLog(symbolTable.toString());
 			
 		if (!semanticErrors.isEmpty()) throw new CompilerException("errori semantici"); 
-		else return codeGenerator.getCode();
+		
+		return codeGenerator.getCode();
 	}
 	
 	/**

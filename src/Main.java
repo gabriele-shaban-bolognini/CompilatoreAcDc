@@ -21,6 +21,11 @@ import visitor.SemanticError;
  */
 public class Main {
 	
+	/** 
+	 * Nome del file di output predefinito 
+	 */
+	private static final String DEFAULT_OUTPUT_FILE_NAME = "a.dc";
+	
 	private static final boolean DEFAULT_PRINT_LOG_OPTION = false;
 	
 	/** 
@@ -63,6 +68,8 @@ public class Main {
 	private static String outputFileName;
 	
 	private static boolean removeUnusedIds;
+	
+	private static String code;
 
 	/**
      * Punto di ingresso del programma. Analizza gli argomenti della linea di comando,
@@ -85,26 +92,30 @@ public class Main {
 		try {
 			
 			try {
-				writeFile(compiler.compile());
+				code = compiler.compile();
 				
 			} catch (SyntacticException e) {
-				if (printLog) System.out.println(compiler.toString());
+				printLog();
 				displaySyntacticError(e);
 				
 				return;
 				
 			} catch (CompilerException e) {
-				if (printLog) System.out.println(compiler.toString());
+				printLog();
 				displaySemanticErrors(compiler.getSemanticErrors());
 				
 				return;
 			}
 			
+			writeFile();
+			
 		} catch (IOException e) {
 			System.err.println("ERRORE: " + e.getMessage());
+			
+			return;
 		}
 
-		if (printLog) System.out.println(compiler.toString());
+		printLog();
 		System.out.println("Compilazione terminata\n\nfile generato: " + outputFileName + "\n");
 	}
 	
@@ -115,14 +126,22 @@ public class Main {
      * @return {@code true} se gli argomenti sono stati analizzati correttamente, altrimenti {@code false}
      */
 	private static boolean parseArgs(String[] args) {
-		if (args.length == 0) return printHelp();
+		if (args.length == 0) {
+			printHelp();
+			
+			return false; 
+		}
 
-		for (String arg : args) if (arg.equals("-h")) return printHelp();
+		for (String arg : args) if (arg.equals("-h")) {
+			printHelp();
+			
+			return false; 
+		}
         
         inputFileName 	= args[0]; 
     	printLog 		= DEFAULT_PRINT_LOG_OPTION;
     	tabWidth 		= Scanner.DEFAULT_TAB_WIDTH; 
-    	outputFileName 	= Compiler.DEFAULT_OUTPUT_FILE_NAME;
+    	outputFileName 	= DEFAULT_OUTPUT_FILE_NAME;
     	removeUnusedIds = Compiler.DEFAULT_REMOVE_UNUSED_IDS_OPTION;
 
         for (int i = 1; i < args.length; ++i) {
@@ -134,7 +153,9 @@ public class Main {
         		case "-t":
         			if (i + 1 >= args.length) {
         				System.err.println("ERRORE: dimensione tab (-t) richiede un valore");
-        				return printHelp();
+        				printHelp();
+        						
+        				return false; 
         			}
         		
         			try {
@@ -144,14 +165,18 @@ public class Main {
         				
         			} catch (NumberFormatException e) {
         				System.err.println("ERRORE: dimensione tab (-t) deve essere un numero intero maggiore di 0");
-        				return printHelp();
+        				printHelp();
+						
+        				return false; 
         			}
         			break;
         			
         		case "-o": 
         			if (i + 1 >= args.length) {
         				System.err.println("ERRORE: output file (-o) richiede un valore");
-        				return printHelp();
+        				printHelp();
+						
+        				return false; 
         			}
         		
         			outputFileName = args[++i];
@@ -163,7 +188,9 @@ public class Main {
         			
         		default:
         			System.err.println("ERRORE: opzione sconosciuta " + args[i]);
-        			return printHelp();
+        			printHelp();
+					
+    				return false; 
         	}
         }
         
@@ -173,12 +200,13 @@ public class Main {
 	/**
      * Stampa il messaggio di aiuto.
      * 
-     * @return {@code false} poiche' il programma termina dopo aver stampato il messaggio di aiuto
      */
-    private static boolean printHelp() {
+    private static void printHelp() {
         System.out.println(HELP_MESSAGE);
-        
-        return false;
+    }
+    
+    private static void printLog() {
+    	if (printLog) System.out.println(compiler.toString());
     }
     
     /**
@@ -205,7 +233,7 @@ public class Main {
      * @param code Il codice generato da scrivere nel file
 	 * @throws IOException 
      */
-	private static void writeFile(String code) throws IOException {
+	private static void writeFile() throws IOException {
 		try (BufferedWriter writer = new BufferedWriter(new FileWriter(outputFileName))) {
 			writer.write(code);
 		} 
