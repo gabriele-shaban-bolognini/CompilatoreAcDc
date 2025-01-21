@@ -23,6 +23,7 @@ import visitor.UnusedIdsRemoverVisitor;
  * @see Parser
  * @see TypeCheckingVisitor
  * @see InitializationCheckingVisitor
+ * @see UnusedIdsRemoverVisitor
  * @see CodeGeneratorVisitor
  * @see CompilerException
  * @author Gabriele Shaban Bolognini [Matricola: 20050322]
@@ -42,7 +43,7 @@ public class Compiler {
 	private final boolean removeUnusedIds;
 	
 	/** 
-	 * Lista degli errori del compilatore 
+	 * Lista degli errori semantici
 	 */
 	private final List<SemanticError> semanticErrors;
 	
@@ -71,10 +72,19 @@ public class Compiler {
 	 */
 	private final Registers registers;
 	
+	/** 
+	 * Visitor per il type checking 
+	 */
 	private final TypeCheckingVisitor typeCheck;
 
+	/** 
+	 * Visitor per l'initialization checking
+	 */
 	private final InitializationCheckingVisitor initCheck;
-	
+
+	/** 
+	 * Visitor per la rimozione della variabili inutilizzate
+	 */
 	private final UnusedIdsRemoverVisitor unusedIdsRemover;
 
 	/** 
@@ -91,9 +101,8 @@ public class Compiler {
      * Costruttore del compilatore con parametri personalizzati.
      * 
      * @param inputFileName Nome del file sorgente
-     * @param printLog Flag per determinare se stampare il log
      * @param tabWidth Larghezza della tabulazione
-     * @param outputFileName Nome del file di output
+     * @param removeUnusedIds Flag per determinare se la variabili inutilizzate devono essere rimosse 
      * @throws CompilerException Se c'e' un errore durante la creazione del compilatore
      */
 	public Compiler(String inputFileName, int tabWidth, boolean removeUnusedIds) throws CompilerException {
@@ -118,14 +127,34 @@ public class Compiler {
 					  					  .append("tab  = ").append(getTabSize()).append("\n\n");
 	}
 	
+	/**
+     * Costruttore del compilatore con larghezza della tabulazione personalizzata.
+     * 
+     * @param inputFileName Nome del file sorgente
+     * @param tabWidth Larghezza della tabulazione
+     * @throws CompilerException Se c'e' un errore durante la creazione del compilatore
+     */
 	public Compiler(String inputFileName, int tabWidth) throws CompilerException {
 		this(inputFileName, tabWidth, DEFAULT_REMOVE_UNUSED_IDS_OPTION);
 	}
 	
+	/**
+     * Costruttore del compilatore con flag personalizzato per determinare se la variabili inutilizzate devono essere rimosse.
+     * 
+     * @param inputFileName Nome del file sorgente
+     * @param removeUnusedIds Flag per determinare se le variabili inutilizzate devono essere rimosse 
+     * @throws CompilerException Se c'e' un errore durante la creazione del compilatore
+     */
 	public Compiler(String inputFileName, boolean removeUnusedIds) throws CompilerException {
 		this(inputFileName, Scanner.DEFAULT_TAB_WIDTH, removeUnusedIds);
 	}
 	
+	/**
+     * Costruttore del compilatore con parametri predefiniti.
+     * 
+     * @param inputFileName Nome del file sorgente
+     * @throws CompilerException Se c'e' un errore durante la creazione del compilatore
+     */
 	public Compiler(String inputFileName) throws CompilerException {
 		this(inputFileName, Scanner.DEFAULT_TAB_WIDTH, DEFAULT_REMOVE_UNUSED_IDS_OPTION);
 	}
@@ -139,6 +168,11 @@ public class Compiler {
 		return scanner.getFileName();
 	}
 
+	/**
+     * Restituisce se le variabili inutilizzate devono essere rimosse. 
+     * 
+     * @return {@code true} se le variabili inutilizzate devono essere rimosse, {@code false} altrimenti
+     */
 	public boolean isEachUnusedIdRemoved() {
 		return removeUnusedIds;
 	}
@@ -152,10 +186,20 @@ public class Compiler {
 		return scanner.getTabWidth();
 	}
 
+	/**
+     * Restituisce la lista degli errori semantici.
+     * 
+     * @return lista degli errori semantici
+     */
 	public List<SemanticError> getSemanticErrors() {
 		return semanticErrors;
 	}
 
+	/**
+     * Restituisce il log del compilatore.
+     * 
+     * @return log del compilatore
+     */
 	@Override
 	public String toString() {
 		return log.toString();
@@ -164,8 +208,9 @@ public class Compiler {
 	/**
      * Esegue la compilazione del programma.
      * Questo metodo esegue tutte le fasi del compilatore: analisi lessicale, sintattica, 
-     * semantica, generazione del codice dc e del file di output.
+     * semantica e generazione del codice dc.
      * 
+     * @return codice dc
      * @throws CompilerException Se si verifica un errore durante la compilazione
      */
 	public String compile() throws CompilerException {
@@ -206,9 +251,9 @@ public class Compiler {
 	}
 	
 	/**
-     * Stampa il log se l'opzione e' attivata.
+     * Aggiunge il messaggio al log.
      * 
-     * @param log Il messaggio da stampare
+     * @param log Il messaggio da aggiungere
      */
 	private void appendToLog(String message) {
 		log.append(message).append('\n');

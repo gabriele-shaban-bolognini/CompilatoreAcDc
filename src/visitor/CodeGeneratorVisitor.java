@@ -42,7 +42,7 @@ public class CodeGeneratorVisitor implements Visitor {
 	private final Registers registers;
 	
 	/**
-     * La lista degli errori rilevati durante la generato del codice.
+     * La lista degli errori rilevati durante la generazione del codice.
      * Ogni errore e' rappresentato da un oggetto {@link SemanticError}.
      */
 	private final List<SemanticError> errors;
@@ -53,15 +53,16 @@ public class CodeGeneratorVisitor implements Visitor {
 	private final StringBuilder code;
 	
 	/**
-     * Il log dei messaggi e degli errori generati durante la generato del codice.
+     * Il log dei messaggi e degli errori generati durante la generazione del codice.
      */
 	private final StringBuilder log;
 
 	/**
-     * Costruttore per creare un Visitor per la generato del codice.
+     * Costruttore per creare un Visitor per la generazione del codice.
      * 
-     * @param symbolTable la symbol table utilizzata per la generato del codice (non puo' essere null)
-     * @throws VisitorException se {@code symbolTable} e' null
+     * @param symbolTable la symbol table utilizzata per la generazione del codice (non puo' essere {@code null}
+     * @param registers l'oggetto Registers per la gestione dei registri (non puo' essere {@code null})
+     * @throws VisitorException se {@code symbolTable} e' {@code null}
      */
 	public CodeGeneratorVisitor(SymbolTable symbolTable, Registers registers) throws VisitorException {
 		super();
@@ -115,6 +116,11 @@ public class CodeGeneratorVisitor implements Visitor {
 		return code.toString();
 	}
 	
+	/**
+	 * Restituisce la lista di errori rilevati durante il controllo dell'inizializzazione delle variabili.
+	 * 
+	 * @return la lista di errori
+	 */
 	public List<SemanticError> getErrors() {
 		return errors;
 	}
@@ -123,7 +129,7 @@ public class CodeGeneratorVisitor implements Visitor {
      * Genera il codice per un nodo di assegnamento.
      * 
      * @param node il nodo di assegnamento da visitare
-	 * @throws VisitorException 
+	 * @throws VisitorException se node e' {@code null}
      */
 	@Override
 	public void visit(NodeAssign node) throws VisitorException {
@@ -181,7 +187,7 @@ public class CodeGeneratorVisitor implements Visitor {
      * Genera il codice per un nodo di operazione binaria.
      * 
      * @param node il nodo di operazione binaria da visitare
-	 * @throws VisitorException 
+	 * @throws VisitorException se node e' {@code null}
      */
 	@Override
 	public void visit(NodeBinaryOperation node) throws VisitorException {
@@ -203,7 +209,7 @@ public class CodeGeneratorVisitor implements Visitor {
      * Genera il codice per un nodo costante.
      * 
      * @param node il nodo costante da visitare
-	 * @throws VisitorException 
+	 * @throws VisitorException se node e' {@code null}
      */
 	@Override
 	public void visit(NodeConstant node) throws VisitorException {
@@ -224,7 +230,7 @@ public class CodeGeneratorVisitor implements Visitor {
      * Genera il codice per un nodo di conversione di tipo.
      * 
      * @param node il nodo di conversione da visitare
-	 * @throws VisitorException 
+	 * @throws VisitorException se node e' {@code null}
      */
 	@Override
 	public void visit(NodeConvert node) throws VisitorException {
@@ -245,7 +251,8 @@ public class CodeGeneratorVisitor implements Visitor {
      * Genera il codice per un nodo di dichiarazione.
      * 
      * @param node il nodo di dichiarazione da visitare
-	 * @throws VisitorException 
+	 * @throws VisitorException se node e' {@code null}
+	 * @throws VisitorException se si verificano errori con i registri o con la symbol table 
      */
 	@Override
 	public void visit(NodeDeclaration node) throws VisitorException {
@@ -289,8 +296,7 @@ public class CodeGeneratorVisitor implements Visitor {
 			return;
 		}
 		
-		logMessage(String.format("[%d:%d] assegnato registro '%c' a %s %s", 
-				line, column, register, attributes.getType().toString(), name));
+		logMessage(String.format("[%d:%d] assegnato registro '%c' a %s %s", line, column, register, attributes.getType().toString(), name));
 	
 		if (initialization != null) {
 			initialization.accept(this);
@@ -306,7 +312,7 @@ public class CodeGeneratorVisitor implements Visitor {
      * Genera il codice per un nodo di dereferenziamento.
      * 
      * @param node il nodo di dereferenziamento da visitare
-	 * @throws VisitorException 
+	 * @throws VisitorException se node e' {@code null}
      */
 	@Override
 	public void visit(NodeDereference node) throws VisitorException {
@@ -327,7 +333,8 @@ public class CodeGeneratorVisitor implements Visitor {
      * Genera il codice per un nodo identificatore.
      * 
      * @param node il nodo identificatore da visitare
-	 * @throws VisitorException 
+	 * @throws VisitorException se node e' {@code null}
+	 * @throws VisitorException se si verificano errori con la symbol table 
      */
 	@Override
 	public void visit(NodeId node) throws VisitorException {
@@ -370,7 +377,8 @@ public class CodeGeneratorVisitor implements Visitor {
      * Genera il codice per un nodo di stampa.
      * 
      * @param node il nodo di stampa da visitare
-	 * @throws VisitorException 
+	 * @throws VisitorException se node e' {@code null}
+	 * @throws VisitorException se si verificano errori con la symbol table 
      */
 	@Override
 	public void visit(NodePrint node) throws VisitorException {
@@ -413,7 +421,7 @@ public class CodeGeneratorVisitor implements Visitor {
      * Genera il codice per il nodo principale del programma.
      * 
      * @param node il nodo programma da visitare
-	 * @throws VisitorException 
+	 * @throws VisitorException se node e' {@code null}
      */
 	@Override
 	public void visit(NodeProgram node) throws VisitorException {
@@ -448,12 +456,12 @@ public class CodeGeneratorVisitor implements Visitor {
 	}
 	
 	/**
-     * Registra un errore con informazioni sulla posizione nel codice sorgente.
+     * Registra un errore nel log e aggiunge un nuovo {@link SemanticError} alla lista.
      * 
      * @param line la riga dell'errore
      * @param column la colonna dell'errore
      * @param errorMessage il messaggio di errore
-	 * @throws VisitorException 
+	 * @throws VisitorException se si verificano errori durante la creazione del {@link SemanticError}
      */
 	private void logError(int line, int column, String errorMessage) throws VisitorException {
 		logError(errorMessage);

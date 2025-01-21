@@ -2,20 +2,12 @@ package visitor;
 
 import compiler.Compiler;
 import compiler.CompilerException;
-import parser.Parser;
-import scanner.Scanner;
 
 /**
- * Classe che rappresenta un errore del compilatore con informazioni sulla posizione e sul messaggio di errore.
- * Un {@code CompilerError} contiene informazioni relative alla posizione dell'errore nel codice sorgente (riga e colonna)
- * e un messaggio descrittivo che fornisce dettagli sull'errore. Questa classe implementa anche l'interfaccia {@link Comparable},
- * che consente di confrontare e ordinare gli errori in base alla loro posizione nel codice (prima per riga e poi per colonna).
- * Viene utilizzata da {@link Compiler} per visualizzare gli errori;
+ * Classe che rappresenta un errore semantico con informazioni sulla posizione e sul messaggio di errore.
  * 
  * @see Comparable
  * @see Compiler
- * @see Scanner
- * @see Parser
  * @see TypeCheckingVisitor
  * @see InitializationCheckingVisitor
  * @see CodeGeneratorVisitor
@@ -40,15 +32,15 @@ public class SemanticError implements Comparable<SemanticError> {
 	private final String errorMessage;
 	
 	/**
-     * Costruttore per creare un {@code CompilerError}.
+     * Costruttore per creare un {@code SemanticError}.
      * 
      * @param line la riga in cui si e' verificato l'errore (deve essere maggiore o uguale a 1)
      * @param column la colonna in cui si e' verificato l'errore (deve essere maggiore o uguale a 1)
      * @param errorMessage il messaggio che descrive l'errore (non puo' essere {@code null})
-     * @throws CompilerException se {@code line} o {@code column} sono minori di 1
-     * @throws CompilerException se {@code errorMessage} e' {@code null}
+     * @throws VisitorException se {@code line} o {@code column} sono minori di 1
+     * @throws VisitorException se {@code errorMessage} e' {@code null}
      */
-	public SemanticError(int line, int column, String errorMessage) throws CompilerException {
+	public SemanticError(int line, int column, String errorMessage) throws VisitorException {
 		super();
 		
 		if (line < 1) 			  throw new VisitorException("line non puo' essere minore di 1");

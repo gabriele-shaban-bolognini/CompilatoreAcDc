@@ -15,12 +15,22 @@ import compiler.CompilerException;
 public class LexicalException extends CompilerException {
 
 	private static final long serialVersionUID = 1L;
-
+	
+	/** 
+	 * La riga in cui si e' verificato l'errore. 
+	 */
 	private final int line;
+	
+	/** 
+	 * La colonna in cui si e' verificato l'errore. 
+	 */
 	private final int column;
 	
 	/**
      * Costruttore di default.
+     * 
+     * @param line la riga in cui si e' verificato l'errore 
+     * @param column la colonna in cui si e' verificato l'errore 
      */
 	public LexicalException(int line, int column) {
 		super();
@@ -33,6 +43,8 @@ public class LexicalException extends CompilerException {
      * Costruttore con messaggio di errore, causa, abilitazione soppressione
      * e scrivibilita' dello stack trace.
      * 
+     * @param line la riga in cui si e' verificato l'errore 
+     * @param column la colonna in cui si e' verificato l'errore 
      * @param message il messaggio che descrive l'errore
      * @param cause l'eccezione che ha causato questo errore
      * @param enableSuppression se true, la soppressione e' abilitata
@@ -48,6 +60,8 @@ public class LexicalException extends CompilerException {
 	/**
      * Costruttore con messaggio di errore e causa.
      * 
+     * @param line la riga in cui si e' verificato l'errore 
+     * @param column la colonna in cui si e' verificato l'errore 
      * @param message il messaggio che descrive l'errore
      * @param cause l'eccezione che ha causato questo errore
      */
@@ -61,6 +75,8 @@ public class LexicalException extends CompilerException {
 	/**
      * Costruttore con un messaggio di errore.
      * 
+     * @param line la riga in cui si e' verificato l'errore 
+     * @param column la colonna in cui si e' verificato l'errore 
      * @param message il messaggio che descrive l'errore
      */
 	public LexicalException(int line, int column, String message) {
@@ -73,6 +89,8 @@ public class LexicalException extends CompilerException {
 	/**
      * Costruttore con causa dell'errore.
      * 
+     * @param line la riga in cui si e' verificato l'errore 
+     * @param column la colonna in cui si e' verificato l'errore 
      * @param cause l'eccezione che ha causato questo errore
      */
 	public LexicalException(int line, int column, Throwable cause) {
@@ -82,10 +100,20 @@ public class LexicalException extends CompilerException {
 		this.column = column;
 	}
 
+	/**
+     * Restituisce la riga in cui si e' verificato l'errore.
+     * 
+     * @return la riga dell'errore
+     */
 	public int getLine() {
 		return line;
 	}
 
+	/**
+     * Restituisce la colonna in cui si e' verificato l'errore.
+     * 
+     * @return la colonna dell'errore
+     */
 	public int getColumn() {
 		return column;
 	}

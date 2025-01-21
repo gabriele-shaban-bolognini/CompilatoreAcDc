@@ -250,7 +250,7 @@ public class Parser {
      * Costruttore della classe Parser.
      * 
      * @param scanner lo scanner che fornisce i token da analizzare.
-     * @throws SyntacticException se lo scanner e' null.
+     * @throws SyntacticException se lo scanner e' {@code null}.
      */
 	public Parser(Scanner scanner) throws SyntacticException {
 		super();
@@ -281,22 +281,25 @@ public class Parser {
      * @throws LexicalException se si verificano errori lessicali durante il parsing.
      */
 	public NodeProgram parse() throws SyntacticException {
+		NodeProgram program;
+		
 		try {
-			NodeProgram program = parsePrg();
+			program = parsePrg();
 			scanner.close();
-			
-			logMessage("programma riconosciuto");
-			
-			return program;
 			
 		} catch (LexicalException e) {
 			logError("errore scanner: " + e.getMessage());
 			throw new SyntacticException(e.getLine(), e.getColumn(), e.getMessage(), e);
+			
 		} catch (ASTException e) {
 			String exMessage = "errore AST: " + e.getMessage();
 			logError(exMessage);
 			throw new SyntacticException(0, 0, exMessage, e);
 		}
+		
+		logMessage("programma riconosciuto");
+		
+		return program;
 	}
 	
 	/**

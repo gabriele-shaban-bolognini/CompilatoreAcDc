@@ -47,8 +47,8 @@ public class InitializationCheckingVisitor implements Visitor {
 	/**
      * Costruttore per creare un {@link Visitor} per il controllo dell'inizializzazione.
      * 
-     * @param symbolTable la symbol table utilizzata per il controllo (non puo' essere null)
-     * @throws VisitorException se {@code symbolTable} e' null
+     * @param symbolTable la symbol table utilizzata per il controllo (non puo' essere {@code null})
+     * @throws VisitorException se {@code symbolTable} e' {@code null}
      */
 	public InitializationCheckingVisitor(SymbolTable symbolTable) throws VisitorException {
 		super();
@@ -71,6 +71,11 @@ public class InitializationCheckingVisitor implements Visitor {
 		return symbolTable;
 	}
 	
+	/**
+	 * Restituisce la lista di errori rilevati durante il controllo dell'inizializzazione delle variabili.
+	 * 
+	 * @return la lista di errori
+	 */
 	public List<SemanticError> getErrors() {
 		return errors;
 	}
@@ -90,7 +95,8 @@ public class InitializationCheckingVisitor implements Visitor {
      * lo stato di inizializzazione dell'identificatore nel nodo {@link NodeAssign}.
      * 
      * @param node il nodo di assegnamento da visitare
-	 * @throws VisitorException 
+	 * @throws VisitorException se node e' {@code null}
+	 * @throws VisitorException se si verificano errori con la symbol table
      */
 	@Override
 	public void visit(NodeAssign node) throws VisitorException {
@@ -136,7 +142,7 @@ public class InitializationCheckingVisitor implements Visitor {
      * Verifica l'inizializzazione delle variabili utilizzate negli operandi dell'operazione binaria nel nodo {@link NodeBinaryOperation}.
      * 
      * @param node il nodo di operazione binaria da visitare
-	 * @throws VisitorException 
+	 * @throws VisitorException se node e' {@code null}
      */
 	@Override
 	public void visit(NodeBinaryOperation node) throws VisitorException {
@@ -153,7 +159,7 @@ public class InitializationCheckingVisitor implements Visitor {
 
 	/**
      * {@inheritDoc}
-	 * @throws VisitorException 
+	 * @throws VisitorException se node e' {@code null}
      */
 	@Override
 	public void visit(NodeConstant node) throws VisitorException {
@@ -169,7 +175,7 @@ public class InitializationCheckingVisitor implements Visitor {
      * Verifica l'inizializzazione delle variabili nel nodo {@link NodeConvert}.
      * 
      * @param node il nodo di conversione da visitare
-	 * @throws VisitorException 
+	 * @throws VisitorException se node e' {@code null}
      */
 	@Override
 	public void visit(NodeConvert node) throws VisitorException {
@@ -187,7 +193,8 @@ public class InitializationCheckingVisitor implements Visitor {
      * Verifica e aggiorna lo stato di inizializzazione della variabile dichiarata nel nodo {@link NodeDeclaration}.
      * 
      * @param node il nodo di dichiarazione da visitare
-	 * @throws VisitorException 
+	 * @throws VisitorException se node e' {@code null}
+	 * @throws VisitorException se si verificano errori con la symbol table 
      */
 	@Override
 	public void visit(NodeDeclaration node) throws VisitorException {
@@ -233,7 +240,7 @@ public class InitializationCheckingVisitor implements Visitor {
      * Verifica l'inizializzazione dell'identificatore dereferenziato nel nodo {@link NodeDereference}.
      * 
      * @param node il nodo di dereferenziazione da visitare
-	 * @throws VisitorException 
+	 * @throws VisitorException se node e' {@code null}
      */
 	@Override
 	public void visit(NodeDereference node) throws VisitorException {
@@ -251,7 +258,8 @@ public class InitializationCheckingVisitor implements Visitor {
      * Verifica che l'identificatore rappresentato dal nodo {@link NodeId} sia stato inizializzato.
      * 
      * @param node il nodo identificatore da visitare
-	 * @throws VisitorException 
+	 * @throws VisitorException se node e' {@code null}
+	 * @throws VisitorException se si verificano errori con la symbol table 
      */
 	@Override
 	public void visit(NodeId node) throws VisitorException {
@@ -293,7 +301,7 @@ public class InitializationCheckingVisitor implements Visitor {
      * Verifica l'inizializzazione della variabile utilizzata nell'istruzione di stampa rappresentata dal nodo {@link NodePrint}.
      * 
      * @param node il nodo di stampa da visitare
-	 * @throws VisitorException 
+	 * @throws VisitorException se node e' {@code null}
      */
 	@Override
 	public void visit(NodePrint node) throws VisitorException {
@@ -311,7 +319,7 @@ public class InitializationCheckingVisitor implements Visitor {
      * Verifica l'inizializzazione delle variabili in tutte le dichiarazioni e istruzioni del programma rappresentato dal nodo {@link NodeProgram}.
      * 
      * @param node il nodo programma da visitare
-	 * @throws VisitorException 
+	 * @throws VisitorException se node e' {@code null}
      */
 	@Override
 	public void visit(NodeProgram node) throws VisitorException {
@@ -347,12 +355,12 @@ public class InitializationCheckingVisitor implements Visitor {
 	}
 	
 	/**
-     * Registra un errore con informazioni sulla posizione nel codice sorgente.
+     * Registra un errore nel log e aggiunge un nuovo {@link SemanticError} alla lista.
      * 
      * @param line la riga dell'errore
      * @param column la colonna dell'errore
      * @param errorMessage il messaggio di errore
-	 * @throws VisitorException 
+	 * @throws VisitorException se si verificano errori durante la creazione del {@link SemanticError}
      */
 	private void logError(int line, int column, String errorMessage) throws VisitorException {
 		logError(errorMessage);

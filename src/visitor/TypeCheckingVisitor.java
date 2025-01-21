@@ -104,8 +104,7 @@ public class TypeCheckingVisitor implements Visitor {
      * Costruttore per creare un {@link Visitor} per il type checking.
      * 
      * @param symbolTable la symbol table utilizzata per il type checking (non puo' essere null)
-     * @param registers l'oggetto Registers per la gestione dei registri (non puo' essere null)
-     * @throws VisitorException se {@code symbolTable} o {@code registers} sono null
+     * @throws VisitorException se {@code symbolTable} o {@code registers} sono {@code null}
      */
 	public TypeCheckingVisitor(SymbolTable symbolTable) throws VisitorException {
 		super();
@@ -128,6 +127,11 @@ public class TypeCheckingVisitor implements Visitor {
 		return symbolTable;
 	}
 
+	/**
+     * Restituisce la lista di errori rilevati durante il type checking.
+     * 
+     * @return la lista di errori
+     */
 	public List<SemanticError> getErrors() {
 		return errors;
 	}
@@ -146,7 +150,9 @@ public class TypeCheckingVisitor implements Visitor {
      * Visita un nodo di assegnamento e verifica la compatibilità tra il tipo della variabile e il tipo del valore assegnato.
      * 
      * @param node il nodo da visitare
-	 * @throws VisitorException 
+	 * @throws VisitorException se node e' {@code null}
+	 * @throws VisitorException se si verificano errori con la symbol table
+	 * @throws VisitorException se si verificano errori durante la creazione del nodo di conversione
      */
 	@Override
 	public void visit(NodeAssign node) throws VisitorException {
@@ -247,7 +253,8 @@ public class TypeCheckingVisitor implements Visitor {
      * Visita un nodo di operazione binaria e verifica la compatibilità tra i tipi degli operandi.
      * 
      * @param node il nodo da visitare
-	 * @throws VisitorException 
+	 * @throws VisitorException se node e' {@code null}
+	 * @throws VisitorException se si verificano errori durante la creazione del nodo di conversione 
      */
 	@Override
 	public void visit(NodeBinaryOperation node) throws VisitorException {
@@ -326,7 +333,7 @@ public class TypeCheckingVisitor implements Visitor {
      * Visita un nodo costante e assegna il tipo corretto in base al valore.
      * 
      * @param node il nodo da visitare
-	 * @throws VisitorException 
+	 * @throws VisitorException se node e' {@code null}
      */
 	@Override
 	public void visit(NodeConstant node) throws VisitorException {
@@ -366,7 +373,7 @@ public class TypeCheckingVisitor implements Visitor {
      * Visita un nodo di conversione di tipo.
      * 
      * @param node il nodo da visitare
-	 * @throws VisitorException 
+	 * @throws VisitorException se node e' {@code null}
      */
 	@Override
 	public void visit(NodeConvert node) throws VisitorException {
@@ -384,7 +391,9 @@ public class TypeCheckingVisitor implements Visitor {
      * Visita un nodo di dichiarazione e verifica la compatibilità del tipo con l'inizializzazione (se presente).
      * 
      * @param node il nodo da visitare
-	 * @throws VisitorException 
+	 * @throws VisitorException se node e' {@code null}
+	 * @throws VisitorException se si verificano errori con la symbol table
+	 * @throws VisitorException se si verificano errori durante la creazione del nodo di conversione
      */
 	@Override
 	public void visit(NodeDeclaration node) throws VisitorException {
@@ -494,7 +503,7 @@ public class TypeCheckingVisitor implements Visitor {
      * Visita un nodo di dereferenziamento e verifica che l'identificatore sia valido.
      * 
      * @param node il nodo da visitare
-	 * @throws VisitorException 
+	 * @throws VisitorException se node e' {@code null}
      */
 	@Override
 	public void visit(NodeDereference node) throws VisitorException {
@@ -512,7 +521,8 @@ public class TypeCheckingVisitor implements Visitor {
      * Visita un nodo identificatore e verifica che sia stato dichiarato.
      * 
      * @param node il nodo da visitare
-	 * @throws VisitorException 
+	 * @throws VisitorException se node e' {@code null}
+	 * @throws VisitorException se si verificano errori con la symbol table
      */
 	@Override
 	public void visit(NodeId node) throws VisitorException {
@@ -573,7 +583,7 @@ public class TypeCheckingVisitor implements Visitor {
      * Visita un nodo di stampa e verifica che l'identificatore da stampare sia valido.
      * 
      * @param node il nodo da visitare
-	 * @throws VisitorException 
+	 * @throws VisitorException se node e' {@code null}
      */
 	@Override
 	public void visit(NodePrint node) throws VisitorException {
@@ -591,7 +601,7 @@ public class TypeCheckingVisitor implements Visitor {
 	/**
      * Visita il nodo radice del programma e controlla il tipo di ciascuna dichiarazione e istruzione.
      * 
-     * @param node il nodo da visitare
+     * @param node il nodo da visitare se node e' {@code null}
      */
 	@Override
 	public void visit(NodeProgram node) throws VisitorException {
@@ -626,12 +636,12 @@ public class TypeCheckingVisitor implements Visitor {
 	}
 	
 	/**
-     * Registra un errore con informazioni sulla posizione nel codice sorgente.
+     * Registra un errore nel log e aggiunge un nuovo {@link SemanticError} alla lista.
      * 
      * @param line la riga dell'errore
      * @param column la colonna dell'errore
      * @param errorMessage il messaggio di errore
-	 * @throws VisitorException 
+	 * @throws VisitorException se si verificano errori durante la creazione del {@link SemanticError}
      */
 	private void logError(int line, int column, String errorMessage) throws VisitorException {
 		logError(errorMessage);

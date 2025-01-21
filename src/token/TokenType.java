@@ -3,8 +3,7 @@ package token;
 /**
  * Enumera i diversi tipi di token.
  * 
- * Ogni tipo di token specifica se puo' avere un valore associato e rappresenta
- * una classe distinta come identificatori, parole chiave, operatori, delimitatori e altro.
+ * Ogni tipo di token specifica se puo' avere un valore associato e rappresenta una classe distinta.
  * 
  * @author Gabriele Shaban Bolognini [Matricola: 20050322]
  */

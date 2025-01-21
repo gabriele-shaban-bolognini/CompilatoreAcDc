@@ -43,8 +43,7 @@ public class Scanner {
 	/**
      * Caratteri da ignorare durante l'analisi (es. spazi, tabulazioni, ritorni a capo).
      */
-	static private final List<Character> SKIP_CHARS = List.of(
-			' ', '\n', '\t', '\r');			
+	static private final List<Character> SKIP_CHARS = List.of(' ', '\n', '\t', '\r');			
 	
 	/**
 	 * Lista di caratteri che rappresentano le lettere dell'alfabeto (sia maiuscole che minuscole).
@@ -56,8 +55,7 @@ public class Scanner {
 	/**
 	 * Lista di caratteri che rappresentano le cifre numeriche.
 	 */
-	static private final List<Character> DIGITS = List.of(
-			'0', '1', '2', '3', '4', '5', '6', '7', '8', '9');
+	static private final List<Character> DIGITS = List.of('0', '1', '2', '3', '4', '5', '6', '7', '8', '9');
 	
 	/**
 	 * Lista di caratteri extra utilizzati nelle stringhe.
@@ -66,38 +64,35 @@ public class Scanner {
 			'!', '#', '$', '%', '&', '(', ')', '*', '+', ',', '-', '.', '/', ':', ';', '<', '=', '>', '?', '@', '\\', '^', '`', '{', '|', '}', '~', ' ', '\r', '\t');
 	
 	/**
-	 * Mappa che associa ogni operatore a un tipo di token corrispondente.
-	 * Utilizzata per riconoscere gli operatori matematici nel linguaggio.
+	 * Mappa che associa ogni operatore al tipo di token corrispondente.
 	 */
 	static private final Map<Character, TokenType> OPERATOR_TOKENTYPE = Map.of(	
-			'+',		TokenType.PLUS,
-			'-', 	 	TokenType.MINUS,
-			'*', 	 	TokenType.TIMES,
-			'/', 	 	TokenType.DIVIDE); 
+			'+', TokenType.PLUS,
+			'-', TokenType.MINUS,
+			'*', TokenType.TIMES,
+			'/', TokenType.DIVIDE); 
 	
 	/**
-	 * Mappa che associa ogni delimitatore a un tipo di token corrispondente.
-	 * Utilizzata per riconoscere i delimitatori nel linguaggio.
+	 * Mappa che associa ogni delimitatore al tipo di token corrispondente.
 	 */
 	static private final Map<Character, TokenType> DELIMITER_TOKENTYPE = Map.of(
-			'=',  		TokenType.ASSIGN, 
-			';',     	TokenType.SEMI,
-			EOF,		TokenType.EOF);
+			'=', TokenType.ASSIGN, 
+			';', TokenType.SEMI,
+			EOF, TokenType.EOF);
 	
 	/**
-	 * Mappa che associa ogni parola chiave a un tipo di token corrispondente.
-	 * Utilizzata per riconoscere le parole chiave nel linguaggio.
+	 * Mappa che associa ogni parola chiave al tipo di token corrispondente.
 	 */
 	static private final Map<String, TokenType>	KEYWORDS_TOKENTYPE = Map.of(
-			"int",   	TokenType.TYINT,
-			"float", 	TokenType.TYFLOAT,
-			"string", 	TokenType.TYSTRING,
-			"print", 	TokenType.PRINT); 
+			"int",    TokenType.TYINT,
+			"float",  TokenType.TYFLOAT,
+			"string", TokenType.TYSTRING,
+			"print",  TokenType.PRINT); 
 	
 	
 	
 	/**
-	 * Il lettore utilizzato per leggere il file sorgente.
+	 * Il reader utilizzato per leggere il file sorgente.
 	 */
 	private final PushbackReader reader;
 	
@@ -132,7 +127,7 @@ public class Scanner {
 	private	Token nextToken;
 	
 	/**
-	 * Il numero di riga in cui è stato trovato l'attuale token.
+	 * Il numero di riga in cui e' stato trovato l'attuale token.
 	 */
 	private int lineOfCurrentToken;
 	
@@ -155,24 +150,26 @@ public class Scanner {
 
 		try {
 			reader = new PushbackReader(new FileReader(fileName));
+			
 		} catch (NullPointerException e) {
 			throw new LexicalException(0, 0, "fileName non puo' essere null", e);
+			
 		} catch (FileNotFoundException e) {
 			throw new LexicalException(0, 0, "errore apertura file: " + e.getMessage(), e);
 		}
 		
-		this.fileName 	= fileName;
-		this.tabWidth 	= tabWidth;
-		this.line 		= 1;
-		this.column		= 1;
-		this.nextToken 	= null;
-		this.log 		= new StringBuilder("+-------------------------------+\n")
-			   		  				.append("|            Scanner            |\n")
-			   		  				.append("+-------------------------------+\n");
+		this.fileName  = fileName;
+		this.tabWidth  = tabWidth;
+		this.line 	   = 1;
+		this.column	   = 1;
+		this.nextToken = null;
+		this.log 	   = new StringBuilder("+-------------------------------+\n")
+								   .append("|            Scanner            |\n")
+								   .append("+-------------------------------+\n");
 	}
 	
 	/**
-     * Crea uno Scanner per il file specificato con una larghezza di tabulazione predefinita.
+     * Crea uno Scanner per il file specificato con la larghezza di tabulazione predefinita.
      * 
      * @param fileName il nome del file sorgente
      * @throws LexicalException se il file non puo' essere aperto
@@ -235,12 +232,14 @@ public class Scanner {
 	public void close() throws LexicalException {
 		try {
 	        reader.close();
-	        logMessage("scanner chiuso");
+	        
 	    } catch (IOException e) {
 	    	String exMessage = "errore chiusura scanner:" + e.getMessage() + "\n";
 	        logError(exMessage);
 	        throw new LexicalException(0, 0, exMessage, e);
 	    }
+
+		logMessage("scanner chiuso");
 	}
 	
 	/**
@@ -311,6 +310,7 @@ public class Scanner {
 		if (nextToken != null) return nextToken;
 		
 		nextToken = nextToken();
+		
 		return nextToken;
 	}
 	
@@ -318,7 +318,7 @@ public class Scanner {
 	 * Analizza una stringa e crea il relativo token.
 	 * 
 	 * @return il token di tipo stringa
-	 * @throws LexicalException se la stringa non è riconosciuta
+	 * @throws LexicalException se la stringa non e' riconosciuta
 	 * @throws IOException se si verifica un errore di lettura
 	 * @throws TokenException se si verficano errori durante la creazione del token.
 	 */
@@ -333,29 +333,29 @@ public class Scanner {
 				nextChar = peekChar();
 
 				switch (nextChar) {
-				case 'n':
-					readChar();
-					value.append('\n');
-					nextChar = peekChar();
-					continue;
-					
-				case 't':
-					readChar();
-					value.append('\t');
-					nextChar = peekChar();
-					continue;
-					
-				case 'r':
-					readChar();
-					value.append('\r');
-					nextChar = peekChar();
-					continue;
-					
-				case '\\':
-				case STRING_DELIMITER:
-					value.append(readChar());
-					nextChar = peekChar();
-					continue;
+					case 'n':
+						readChar();
+						value.append('\n');
+						nextChar = peekChar();
+						continue;
+						
+					case 't':
+						readChar();
+						value.append('\t');
+						nextChar = peekChar();
+						continue;
+						
+					case 'r':
+						readChar();
+						value.append('\r');
+						nextChar = peekChar();
+						continue;
+						
+					case '\\':
+					case STRING_DELIMITER:
+						value.append(readChar());
+						nextChar = peekChar();
+						continue;
 				}
 
 				value.append('\\');
@@ -392,7 +392,7 @@ public class Scanner {
 	 * Analizza un identificatore e crea il relativo token.
 	 * 
 	 * @return il token di tipo identificatore
-	 * @throws LexicalException se l'identificatore non è riconosciuto
+	 * @throws LexicalException se l'identificatore non e' riconosciuto
 	 * @throws IOException se si verifica un errore di lettura
 	 * @throws TokenException  se si verficano errori durante la creazione del token.
 	 */
@@ -420,7 +420,7 @@ public class Scanner {
      * Analizza un operatore e crea il relativo token.
      * 
      * @return il token dell'operatore
-     * @throws LexicalException se l'operatore non è riconosciuto
+     * @throws LexicalException se l'operatore non e' riconosciuto
      * @throws IOException se si verifica un errore di lettura
      * @throws TokenException se si verficano errori durante la creazione del token.
      */
@@ -438,7 +438,7 @@ public class Scanner {
 	 * Analizza un delimitatore e crea il relativo token.
 	 * 
 	 * @return il token del delimitatore
-	 * @throws LexicalException se il delimitatore non è riconosciuto
+	 * @throws LexicalException se il delimitatore non e' riconosciuto
 	 * @throws IOException se si verifica un errore di lettura
 	 * @throws TokenException se si verficano errori durante la creazione del token.
 	 */
@@ -450,7 +450,7 @@ public class Scanner {
 	 * Analizza un numero e crea il relativo token.
 	 * 
 	 * @return il token del numero
-	 * @throws LexicalException se il numero non è riconosciuto
+	 * @throws LexicalException se il numero non e' riconosciuto
 	 * @throws IOException se si verifica un errore di lettura
 	 * @throws TokenException se si verficano errori durante la creazione del token. 
 	 */

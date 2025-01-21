@@ -8,7 +8,7 @@ import java.util.Map.Entry;
 
 /**
  * Classe che rappresenta una symbol table utilizzata per mantenere informazioni
- * sugli identificatori i loro attributi durante l'analisi semantica di un programma.
+ * sugli identificatori e i loro attributi durante l'analisi semantica di un programma.
  * 
  * @see Attributes
  * @see SymbolTableException
@@ -17,7 +17,7 @@ import java.util.Map.Entry;
 public class SymbolTable {
 	
 	/** 
-	 * La mappa che associa identificatori a oggetti {@link Attributes}. 
+	 * La mappa che associa identificatori ad {@link Attributes}. 
 	 */
 	private final Map<String, Attributes> table;
 
@@ -56,10 +56,10 @@ public class SymbolTable {
 	/**
      * Aggiunge un identificatore con i suoi attributi alla symbol table.
      * 
-     * @param id l'identificatore (non puo' essere null)
-     * @param attributes gli attributi associati all'identificatore (non puo' essere null)
-     * @return gli attributi precedenti associati all'identificatore, o null se era nuovo
-     * @throws SymbolTableException se {@code id} o {@code attributes} sono null
+     * @param id l'identificatore (non puo' essere {@code null})
+     * @param attributes gli attributi associati all'identificatore (non puo' essere {@code null})
+     * @return gli attributi precedenti associati all'identificatore, o {@code null} se era nuovo
+     * @throws SymbolTableException se {@code id} o {@code attributes} sono {@code null}
      */
 	public Attributes put(String id, Attributes attributes) throws SymbolTableException {
 		if (id == null) 		throw new SymbolTableException("id non puo' essere null");
@@ -71,9 +71,9 @@ public class SymbolTable {
 	/**
      * Restituisce gli attributi associati a un identificatore.
      * 
-     * @param id l'identificatore (non puo' essere null)
-     * @return gli attributi associati all'identificatore, o null se non trovato
-     * @throws SymbolTableException se {@code id} e' null
+     * @param id l'identificatore (non puo' essere {@code null})
+     * @return gli attributi associati all'identificatore, o {@code null} se non trovato
+     * @throws SymbolTableException se {@code id} e' {@code null}
      */
 	public Attributes get(String id) throws SymbolTableException {
 		if (id == null) throw new SymbolTableException("id non puo' essere null");

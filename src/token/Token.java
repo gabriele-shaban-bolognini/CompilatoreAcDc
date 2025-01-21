@@ -12,7 +12,7 @@ package token;
 public class Token {
 	
 	/**
-     * Tipo del token che rappresenta la sua classificazione.
+     * Tipo del token.
      */
 	private final TokenType type;
 	
@@ -27,7 +27,7 @@ public class Token {
 	private final int column;
 	
 	/**
-     * Valore opzionale associato al token, come il contenuto di un letterale. Null se non applicabile.
+     * Valore opzionale associato al token, come il contenuto di un letterale. {@code null} se non applicabile.
      */
 	private final String value;
 	
@@ -36,10 +36,10 @@ public class Token {
      * 
      * @param line   la riga nel file sorgente (deve essere >= 1)
      * @param column la colonna nel file sorgente (deve essere >= 1)
-     * @param type   il tipo del token (non puo' essere null)
-     * @param value  il valore associato, oppure null se non applicabile
+     * @param type   il tipo del token (non puo' essere {@code null})
+     * @param value  il valore associato, oppure {@code null} se non applicabile
      * @throws TokenException se la riga o la colonna sono minori di 1
-     * @throws TokenException se il tipo e' null
+     * @throws TokenException se il tipo e' {@code null}
      */
 	public Token(int line, int column, TokenType type, String value) throws TokenException {
 		super();
@@ -59,9 +59,9 @@ public class Token {
      * 
      * @param line   la riga nel file sorgente (deve essere >= 1)
      * @param column la colonna nel file sorgente (deve essere >= 1)
-     * @param type   il tipo del token (non puo' essere null)
+     * @param type   il tipo del token (non puo' essere {@code null})
      * @throws TokenException se la riga o la colonna sono minori di 1
-     * @throws TokenException se il tipo e' null
+     * @throws TokenException se il tipo e' {@code null}
      */
 	public Token(int line, int column, TokenType type) throws TokenException {
 		this(line, column, type, null);
