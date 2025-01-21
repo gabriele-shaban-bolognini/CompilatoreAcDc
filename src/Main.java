@@ -13,7 +13,7 @@ import scanner.Scanner;
 import visitor.SemanticError;
 
 /**
- * Classe che gestisce le opzioni da linea di comando ed esegue la compilazione del file di input.
+ * Classe che gestisce le opzioni da linea di comando, esegue la compilazione del file di input e genera il file di output.
  * 
  * @see Compiler
  * @see CompilerException
@@ -26,6 +26,9 @@ public class Main {
 	 */
 	private static final String DEFAULT_OUTPUT_FILE_NAME = "a.dc";
 	
+	/** 
+	 * Opzione predefinita per la stampa del log. 
+	 */
 	private static final boolean DEFAULT_PRINT_LOG_OPTION = false;
 	
 	/** 
@@ -67,13 +70,20 @@ public class Main {
 	 */
 	private static String outputFileName;
 	
+	/** 
+	 * Flag che indica se le variabili inutilizzate devono essere rimosse. 
+	 */
 	private static boolean removeUnusedIds;
 	
+	/**
+	 * Codice dc generato dal compilatore.
+	 */
 	private static String code;
 
 	/**
      * Punto di ingresso del programma. Analizza gli argomenti della linea di comando,
-     * configura il compilatore e avvia il processo di compilazione.
+     * configura il compilatore e avvia il processo di compilazione. Se non ci sono 
+     * errori genera il file di output.
      * 
      * @param args gli argomenti della linea di comando
      */
@@ -199,12 +209,14 @@ public class Main {
 	
 	/**
      * Stampa il messaggio di aiuto.
-     * 
      */
     private static void printHelp() {
         System.out.println(HELP_MESSAGE);
     }
     
+    /**
+     * Stampa il log del compilatore.
+     */
     private static void printLog() {
     	if (printLog) System.out.println(compiler.toString());
     }
@@ -213,8 +225,7 @@ public class Main {
      * Legge il contenuto del file sorgente.
      * 
      * @return Lista di righe lette dal file sorgente
-     * @throws IOException 
-     * @throws CompilerException Se c'e' un errore nella lettura del file
+     * @throws IOException se si verifica un errore nella lettura del file sorgente
      */
 	private static List<String> readFile() throws IOException {
 		List<String> lines = new ArrayList<>();
@@ -230,8 +241,7 @@ public class Main {
 	/**
      * Scrive il codice generato nel file di output.
      * 
-     * @param code Il codice generato da scrivere nel file
-	 * @throws IOException 
+	 * @throws IOException se si verifica un errore nella scrittura del file
      */
 	private static void writeFile() throws IOException {
 		try (BufferedWriter writer = new BufferedWriter(new FileWriter(outputFileName))) {
@@ -240,8 +250,10 @@ public class Main {
 	}
 
 	/**
-     * Mostra gli errori di compilazione, stampando i dettagli e il codice sorgente con i puntatori sugli errori.
-	 * @throws IOException 
+     * Mostra gli errori semantici durante la compilazione.
+     * 
+     * @param semanticErrors la lista di errori semantici da visualizzare
+     * @throws IOException se si verifica un errore nella lettura del file sorgente
      */
 	private static void displaySemanticErrors(List<SemanticError> semanticErrors) throws IOException {
 		List<String> lines = readFile();
@@ -256,6 +268,12 @@ public class Main {
 		}
 	}
 
+	/**
+     * Mostra un errore sintattico durante la compilazione.
+     * 
+     * @param e l'eccezione sintattica da visualizzare
+     * @throws IOException se si verifica un errore nella lettura del file sorgente
+     */
 	private static void displaySyntacticError(SyntacticException e) throws IOException {
 		int errorLine   = e.getLine();
 		int errorColumn = e.getColumn();
@@ -267,6 +285,12 @@ public class Main {
 		System.err.println(e.getMessage() + "\n\n");
 	}
 	
+	/**
+     * Stampa una riga del codice sorgente e un puntatore all'errore.
+     * 
+     * @param line la riga di codice sorgente
+     * @param errorColumn la colonna dell'errore
+     */
 	private static void printErrorLine(String line, int errorColumn) {
 		int currentColumn = 1;
 
