@@ -56,9 +56,9 @@ public class Attributes {
 		setDeclarationLine(declarationLine);
 		setDeclarationColumn(declarationColumn);
 		
-		this.type		 		= type;
-		this.register			= 0;
-		this.initialized 		= false;
+		this.type		 = type;
+		this.register	 = 0;
+		this.initialized = false;
 	}
 	
 	/**
