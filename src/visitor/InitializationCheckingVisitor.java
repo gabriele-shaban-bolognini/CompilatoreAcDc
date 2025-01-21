@@ -117,12 +117,7 @@ public class InitializationCheckingVisitor implements Visitor {
 		
 		node.getExpression().accept(this);
 		
-		if (attributes == null) {
-			String exMessage = String.format("[%d:%d] %s non e' definito", line, column, id);
-			logError(line, column, exMessage);
-
-			throw new VisitorException(exMessage);
-		}
+		if (attributes == null) return;
 
 		if (!attributes.isInitialized()) {
 			attributes.setInitialized(true);
@@ -213,12 +208,7 @@ public class InitializationCheckingVisitor implements Visitor {
 			throw new VisitorException(e.getMessage());
 		}
 		
-		if (attributes == null) {
-			String exMessage = String.format("[%d:%d] %s non e' definito", line, column, id);
-			logError(line, column, exMessage);
-
-			throw new VisitorException(exMessage);
-		}
+		if (attributes == null) return;
 		
 		if (node.getInitialization() != null) {
 			node.getInitialization().accept(this);
@@ -278,12 +268,7 @@ public class InitializationCheckingVisitor implements Visitor {
 			throw new VisitorException(e.getMessage());
 		}
 		
-		if (attributes == null) {
-			String exMessage = String.format("[%d:%d] %s non e' definito", line, column, name);
-			logError(line, column, exMessage);
-
-			throw new VisitorException(exMessage);
-		}
+		if (attributes == null) return;
 		
 		if (!attributes.isInitialized()) {
 			String errorMessage = String.format("[%d:%d] %s %s non inizializzato (dichiarato [%d:%d])", 

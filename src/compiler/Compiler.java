@@ -163,34 +163,34 @@ public class Compiler {
 	public String compile() throws CompilerException {
 		try {
 			program = parser.parse();
-			logMessage(scanner.toString());
-			logMessage(parser.toString());	
+			appendToLog(scanner.toString());
+			appendToLog(parser.toString());	
 			
 		} catch (SyntacticException e) {
-			logMessage(scanner.toString());
-			logMessage(parser.toString());			
+			appendToLog(scanner.toString());
+			appendToLog(parser.toString());			
 
 			throw e;
 		}
 
 		program.accept(typeCheck);
 		semanticErrors.addAll(typeCheck.getErrors());
-		logMessage(typeCheck.toString());
+		appendToLog(typeCheck.toString());
 			
 		program.accept(initCheck);
 		semanticErrors.addAll(initCheck.getErrors());
-		logMessage(initCheck.toString());
+		appendToLog(initCheck.toString());
 			
 		if (removeUnusedIds) {
 			program.accept(unusedIdsRemover);
-			logMessage(unusedIdsRemover.toString());
+			appendToLog(unusedIdsRemover.toString());
 		}
 			
 		program.accept(codeGenerator);
 		semanticErrors.addAll(codeGenerator.getErrors());
-		logMessage(codeGenerator.toString());
+		appendToLog(codeGenerator.toString());
 			
-		logMessage(symbolTable.toString());
+		appendToLog(symbolTable.toString());
 			
 		if (!semanticErrors.isEmpty()) throw new CompilerException("errori semantici"); 
 		else return codeGenerator.getCode();
@@ -201,7 +201,7 @@ public class Compiler {
      * 
      * @param log Il messaggio da stampare
      */
-	private void logMessage(String message) {
+	private void appendToLog(String message) {
 		log.append(message).append('\n');
 	}
 
