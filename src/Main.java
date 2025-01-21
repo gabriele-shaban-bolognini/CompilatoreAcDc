@@ -74,22 +74,28 @@ public class Main {
 		if (!parseArgs(args)) return;
 		
 		try {
-			compiler = new Compiler(inputFileName, tabWidth, removeUnusedIds);
-			writeFile(compiler.compile());
 			
-			if (printLog) System.out.println(compiler.toString());
-			System.out.println("Compilazione terminata\n\nfile generato: " + outputFileName + "\n");
-			
-		} catch (SyntacticException e) {
-			if (printLog) System.out.println(compiler.toString());
-			displaySyntacticError(e);
-			
-		} catch (CompilerException e) {
-			if (compiler != null) {
+			try {
+				compiler = new Compiler(inputFileName, tabWidth, removeUnusedIds);
+				writeFile(compiler.compile());
+				
 				if (printLog) System.out.println(compiler.toString());
-				displaySemanticErrors(compiler.getSemanticErrors());
+				System.out.println("Compilazione terminata\n\nfile generato: " + outputFileName + "\n");
+				
+			} catch (SyntacticException e) {
+				if (printLog) System.out.println(compiler.toString());
+				displaySyntacticError(e);
+				
+			} catch (CompilerException e) {
+				if (compiler != null) {
+					if (printLog) System.out.println(compiler.toString());
+					displaySemanticErrors(compiler.getSemanticErrors());
+				}
+				else System.err.println("Compilazione fallita\n\n" + e.getMessage() + "\n");
 			}
-			else System.err.println("Compilazione fallita\n\n" + e.getMessage() + "\n");
+			
+		} catch (IOException e) {
+			System.err.println("ERRORE: " + e.getMessage());
 		}
 	}
 	
@@ -170,18 +176,16 @@ public class Main {
      * Legge il contenuto del file sorgente.
      * 
      * @return Lista di righe lette dal file sorgente
+     * @throws IOException 
      * @throws CompilerException Se c'e' un errore nella lettura del file
      */
-	private static List<String> readFile() {
+	private static List<String> readFile() throws IOException {
 		List<String> lines = new ArrayList<>();
 
 		try (BufferedReader reader = new BufferedReader(new FileReader(inputFileName))) {
 			String line;
 			while ((line = reader.readLine()) != null) lines.add(line);
-			
-		} catch (IOException e) {
-			System.err.println(e);
-		}
+		} 
 
 		return lines;
 	}
@@ -190,48 +194,40 @@ public class Main {
      * Scrive il codice generato nel file di output.
      * 
      * @param code Il codice generato da scrivere nel file
+	 * @throws IOException 
      */
-	private static void writeFile(String code) {
+	private static void writeFile(String code) throws IOException {
 		try (BufferedWriter writer = new BufferedWriter(new FileWriter(outputFileName))) {
 			writer.write(code);
-		} catch (IOException e) {
-			System.err.println(e);
-		}
+		} 
 	}
 
 	/**
      * Mostra gli errori di compilazione, stampando i dettagli e il codice sorgente con i puntatori sugli errori.
+	 * @throws IOException 
      */
-	private static void displaySemanticErrors(List<SemanticError> semanticErrors) {
+	private static void displaySemanticErrors(List<SemanticError> semanticErrors) throws IOException {
 		List<String> lines = readFile();
 		
-		System.err.println("Compilazione fallita\n");
-
 		semanticErrors.sort(SemanticError::compareTo);
+
+		System.err.println("Compilazione fallita\n");
 		
 		for (SemanticError error : semanticErrors) {
-			int errorLine = error.getLine();
-			int errorColumn = error.getColumn();
-			String errorMessage = error.toString();
-			
-			printErrorLine(lines.get(errorLine - 1), errorColumn);
-
-			System.err.println(errorMessage + "\n\n");
+			printErrorLine(lines.get(error.getLine() - 1), error.getColumn());
+			System.err.println(error.toString() + "\n\n");
 		}
 	}
 
-	private static void displaySyntacticError(SyntacticException e) {
-		List<String> lines = readFile();
+	private static void displaySyntacticError(SyntacticException e) throws IOException {
+		int errorLine   = e.getLine();
+		int errorColumn = e.getColumn();
 		
 		System.err.println("Compilazione fallita\n");
+		
+		if (errorLine >= 1 && errorColumn >= 1) printErrorLine(readFile().get(errorLine - 1), errorColumn);
 
-		int errorLine = e.getLine();
-		int errorColumn = e.getColumn();
-		String errorMessage = e.getMessage();
-			
-		if (errorLine >= 1 && errorColumn >= 1) printErrorLine(lines.get(errorLine - 1), errorColumn);
-			
-		System.err.println(errorMessage + "\n\n");
+		System.err.println(e.getMessage() + "\n\n");
 	}
 	
 	private static void printErrorLine(String line, int errorColumn) {
