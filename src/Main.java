@@ -77,22 +77,31 @@ public class Main {
 			
 			try {
 				compiler = new Compiler(inputFileName, tabWidth, removeUnusedIds);
-				writeFile(compiler.compile());
 				
-				if (printLog) System.out.println(compiler.toString());
-				System.out.println("Compilazione terminata\n\nfile generato: " + outputFileName + "\n");
+			} catch (CompilerException e) {
+				System.err.println("Compilazione fallita\n\n" + e.getMessage() + "\n");
+				
+				return;
+			}
+			
+			try {
+				writeFile(compiler.compile());
 				
 			} catch (SyntacticException e) {
 				if (printLog) System.out.println(compiler.toString());
 				displaySyntacticError(e);
 				
+				return;
+				
 			} catch (CompilerException e) {
-				if (compiler != null) {
-					if (printLog) System.out.println(compiler.toString());
-					displaySemanticErrors(compiler.getSemanticErrors());
-				}
-				else System.err.println("Compilazione fallita\n\n" + e.getMessage() + "\n");
+				if (printLog) System.out.println(compiler.toString());
+				displaySemanticErrors(compiler.getSemanticErrors());
+				
+				return;
 			}
+			
+			if (printLog) System.out.println(compiler.toString());
+			System.out.println("Compilazione terminata\n\nfile generato: " + outputFileName + "\n");
 			
 		} catch (IOException e) {
 			System.err.println("ERRORE: " + e.getMessage());
