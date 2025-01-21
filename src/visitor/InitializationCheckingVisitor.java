@@ -57,9 +57,9 @@ public class InitializationCheckingVisitor implements Visitor {
 		
 		this.symbolTable = symbolTable;
 		this.errors 	 = new ArrayList<>();
-		this.log 		 = new StringBuilder("+-------------------------------+\n"
-										   + "|    Initialization Checking    |\n"
-										   + "+-------------------------------+\n");
+		this.log 		 = new StringBuilder("+-------------------------------+\n")
+									 .append("|    Initialization Checking    |\n")
+									 .append("+-------------------------------+\n");
 	}
 	
 	/**

@@ -257,10 +257,10 @@ public class Parser {
 		
 		if (scanner == null) throw new SyntacticException(0, 0, "scanner non puo' essere null");
 		
-		this.scanner 	= scanner;
-		this.log 		= new StringBuilder("+-------------------------------+\n"
-				   				   		  + "|            Parser             |\n"
-				   				   		  + "+-------------------------------+\n");
+		this.scanner = scanner;
+		this.log 	 = new StringBuilder("+-------------------------------+\n")
+								 .append("|            Parser             |\n")
+								 .append("+-------------------------------+\n");
 	}
 	
 	/**

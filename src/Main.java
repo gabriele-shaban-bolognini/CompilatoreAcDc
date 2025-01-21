@@ -11,6 +11,8 @@ import scanner.Scanner;
  */
 public class Main {
 	
+	private static final boolean DEFAULT_PRINT_LOG_OPTION = false;
+	
 	/** 
 	 * Messaggio di aiuto. 
 	 */
@@ -62,8 +64,12 @@ public class Main {
 		if (!parseArgs(args)) return;
 		
 		try {
-			compiler = new Compiler(inputFileName, printLog, tabSize, outputFileName, removeUnusedIds);
+			compiler = new Compiler(inputFileName, tabSize, outputFileName, removeUnusedIds);
 			compiler.compile();
+			
+			if (printLog) System.out.println(compiler.toString());
+			
+			System.out.println("Compilazione terminata\n\nfile generato: " + outputFileName + "\n");
 			
 		} catch (CompilerException e) {
 			System.err.println("Compilazione fallita\n\n" + e.getMessage() + "\n");
@@ -82,7 +88,7 @@ public class Main {
 		for (String arg : args) if (arg.equals("-h")) return printHelp();
         
         inputFileName 	= args[0]; 
-    	printLog 		= Compiler.DEFAULT_PRINT_LOG_OPTION;
+    	printLog 		= DEFAULT_PRINT_LOG_OPTION;
     	tabSize 		= Scanner.DEFAULT_TAB_WIDTH; 
     	outputFileName 	= Compiler.DEFAULT_OUTPUT_FILE_NAME;
     	removeUnusedIds = Compiler.DEFAULT_REMOVE_UNUSED_IDS_OPTION;
@@ -139,6 +145,7 @@ public class Main {
      */
     private static boolean printHelp() {
         System.out.println(HELP_MESSAGE);
+        
         return false;
     }
     

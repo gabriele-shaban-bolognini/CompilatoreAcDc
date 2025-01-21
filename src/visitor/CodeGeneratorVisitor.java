@@ -73,9 +73,9 @@ public class CodeGeneratorVisitor implements Visitor {
 		this.registers 	 = registers;
 		this.errors 	 = new ArrayList<>();
 		this.code		 = new StringBuilder();
-		this.log 		 = new StringBuilder("+-------------------------------+\n"
-				   				   		   + "|        Code Generator         |\n"
-				   				   		   + "+-------------------------------+\n");
+		this.log 		 = new StringBuilder("+-------------------------------+\n")
+									 .append("|        Code Generator         |\n")
+									 .append("+-------------------------------+\n");
 	}
 	
 	/**

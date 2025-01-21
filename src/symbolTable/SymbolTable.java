@@ -38,9 +38,9 @@ public class SymbolTable {
 	@Override
 	public String toString() {
 		List<Entry<String, Attributes>> entries = new ArrayList<>(table.entrySet());
-		StringBuilder string = new StringBuilder("+-------------------------------+\n"
-	   		 	 							   + "|         Symbol Table          |\n"
-	   		 	 							   + "+-------------------------------+\n");
+		StringBuilder string = new StringBuilder("+-------------------------------+\n")
+										 .append("|         Symbol Table          |\n")
+										 .append("+-------------------------------+\n");
 		
 		entries.sort((entry1, entry2) -> {
 			int lineComparison = Integer.compare(entry1.getValue().getDeclarationLine(), entry2.getValue().getDeclarationLine());

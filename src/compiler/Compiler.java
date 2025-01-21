@@ -18,7 +18,7 @@ import visitor.CodeGeneratorVisitor;
 import visitor.InitializationCheckingVisitor;
 import visitor.SemanticError;
 import visitor.TypeCheckingVisitor;
-import visitor.UnusedIdRemoverVisitor;
+import visitor.UnusedIdsRemoverVisitor;
 
 /**
  * Classe che rappresenta un compilatore che legge un file sorgente, esegue la fase di analisi lessicale,  
@@ -40,29 +40,15 @@ public class Compiler {
 	public static final String DEFAULT_OUTPUT_FILE_NAME = "a.dc";
 	
 	/** 
-	 * Opzione predefinita per stampare o meno il log 
+	 * Opzione predefinita per rimuovere o meno le variabili inutilizzate 
 	 */
-	public static final boolean DEFAULT_PRINT_LOG_OPTION = false;
-
 	public static final boolean DEFAULT_REMOVE_UNUSED_IDS_OPTION = false;
 	
 	
 	
 	/** 
-	 * Nome del file sorgente 
+	 * Flag per determinare se rimouvere o meno le variabili inutilizzate 
 	 */
-	private final String inputFileName;
-	
-	/** 
-	 * Flag per determinare se stampare il log 
-	 */
-	private final boolean printLog;
-	
-	/** 
-	 * Larghezza della tabulazione 
-	 */
-	private final int tabWidth;
-	
 	private final boolean removeUnusedIds;
 	
 	/** 
@@ -74,6 +60,11 @@ public class Compiler {
 	 * Lista degli errori del compilatore 
 	 */
 	private final List<SemanticError> semanticErrors;
+	
+	/**
+	 * Il log delle operazioni del compilatore, utilizzato per tracciare gli errori e gli eventi.
+	 */
+	private final StringBuilder log;
 	
 	/** 
 	 * Scanner per l'analisi lessicale 
@@ -99,7 +90,7 @@ public class Compiler {
 
 	private final InitializationCheckingVisitor initCheck;
 	
-	private final UnusedIdRemoverVisitor unusedIdsRemover;
+	private final UnusedIdsRemoverVisitor unusedIdsRemover;
 
 	/** 
 	 * Visitor per la generazione del codice 
@@ -120,25 +111,28 @@ public class Compiler {
      * @param outputFileName Nome del file di output
      * @throws CompilerException Se c'e' un errore durante la creazione del compilatore
      */
-	public Compiler(String inputFileName, boolean printLog, int tabWidth, String outputFileName, boolean removeUnusedIds) throws CompilerException {
+	public Compiler(String inputFileName, int tabWidth, String outputFileName, boolean removeUnusedIds) throws CompilerException {
 		
 		if (inputFileName == null)  throw new CompilerException("inputFileName non puo' essere null");
 		if (outputFileName == null) throw new CompilerException("outputFileName non puo' essere null");
 		
-		this.inputFileName 	  = inputFileName;
-		this.printLog 		  = printLog;
-		this.tabWidth 	      = tabWidth;
 		this.outputFileName   = outputFileName;
 		this.removeUnusedIds  = removeUnusedIds;
-		this.semanticErrors 		  = new ArrayList<>();
+		this.semanticErrors   = new ArrayList<>();
 		this.scanner	  	  = new Scanner(inputFileName, tabWidth);
 		this.parser 	  	  = new Parser(scanner);
 		this.symbolTable	  = new SymbolTable();
 		this.registers	      = new Registers();
 		this.typeCheck 		  = new TypeCheckingVisitor(symbolTable);
 		this.initCheck 		  = new InitializationCheckingVisitor(symbolTable);
-		this.unusedIdsRemover = new UnusedIdRemoverVisitor(symbolTable);
+		this.unusedIdsRemover = new UnusedIdsRemoverVisitor(symbolTable);
 		this.codeGenerator	  = new CodeGeneratorVisitor(symbolTable, registers);
+		this.log 			  = new StringBuilder("+-------------------------------+\n")
+					  					  .append("|           Compiler            |\n")
+					  					  .append("+-------------------------------+\n")
+					  					  .append("file input  = ").append(inputFileName).append('\n')
+					  					  .append("file output = ").append(outputFileName).append('\n')
+					  					  .append("tab         = ").append(getTabSize()).append('\n');
 	}
 	
 	/**
@@ -147,16 +141,11 @@ public class Compiler {
      * @return Nome del file sorgente
      */
 	public String getInputFileName() {
-		return inputFileName;
+		return scanner.getFileName();
 	}
 
-	/**
-     * Restituisce se il log deve essere stampato o meno.
-     * 
-     * @return {@code true} se il log deve essere stampato, {@code false} altrimenti
-     */
-	public boolean isLogPrinted() {
-		return printLog;
+	public boolean isEachUnusedIdRemoved() {
+		return removeUnusedIds;
 	}
 
 	/**
@@ -165,7 +154,7 @@ public class Compiler {
      * @return Larghezza della tabulazione
      */
 	public int getTabSize() {
-		return tabWidth;
+		return scanner.getTabWidth();
 	}
 
 	/**
@@ -175,6 +164,11 @@ public class Compiler {
      */
 	public String getOutputFileName() {
 		return outputFileName;
+	}
+
+	@Override
+	public String toString() {
+		return log.toString();
 	}
 
 	/**
@@ -187,12 +181,12 @@ public class Compiler {
 	public void compile() throws CompilerException {
 		try {
 			program = parser.parse();
-			printLog(scanner.toString());
-			printLog(parser.toString());	
+			logMessage(scanner.toString());
+			logMessage(parser.toString());	
 			
 		} catch (SyntacticException e) {
-			printLog(scanner.toString());
-			printLog(parser.toString());			
+			logMessage(scanner.toString());
+			logMessage(parser.toString());			
 
 			displaySyntacticError(e);
 			return;
@@ -200,26 +194,26 @@ public class Compiler {
 
 		program.accept(typeCheck);
 		semanticErrors.addAll(typeCheck.getErrors());
-		printLog(typeCheck.toString());
+		logMessage(typeCheck.toString());
 			
 		program.accept(initCheck);
 		semanticErrors.addAll(initCheck.getErrors());
-		printLog(initCheck.toString());
+		logMessage(initCheck.toString());
 			
 		if (removeUnusedIds) {
 			program.accept(unusedIdsRemover);
-			printLog(unusedIdsRemover.toString());
+			logMessage(unusedIdsRemover.toString());
 		}
 			
 		program.accept(codeGenerator);
 		semanticErrors.addAll(codeGenerator.getErrors());
-		printLog(codeGenerator.toString());
+		logMessage(codeGenerator.toString());
 			
-		printLog(symbolTable.toString());
+		logMessage(symbolTable.toString());
 			
 		if (semanticErrors.isEmpty()) {
 			writeFile(codeGenerator.getCode());
-			System.out.println("Compilazione terminata\n\nfile generato = " + outputFileName);
+			logMessage("Compilazione terminata");
 		}
 		else displaySemanticErrors();
 	}
@@ -233,7 +227,7 @@ public class Compiler {
 	private List<String> readFile() throws CompilerException {
 		List<String> lines = new ArrayList<>();
 
-		try (BufferedReader reader = new BufferedReader(new FileReader(inputFileName))) {
+		try (BufferedReader reader = new BufferedReader(new FileReader(getInputFileName()))) {
 			String line;
 			while ((line = reader.readLine()) != null) lines.add(line);
 			
@@ -275,7 +269,7 @@ public class Compiler {
 			int errorColumn = error.getColumn();
 			String errorMessage = error.toString();
 			
-			printErrorLine(errorLine, errorColumn, lines.get(errorLine - 1));
+			printErrorLine(lines.get(errorLine - 1), errorColumn);
 
 			System.err.println(errorMessage + "\n\n");
 		}
@@ -290,13 +284,14 @@ public class Compiler {
 		int errorColumn = e.getColumn();
 		String errorMessage = e.getMessage();
 			
-		if (errorLine >= 1 && errorColumn >= 1) printErrorLine(errorLine, errorColumn, lines.get(errorLine - 1));
+		if (errorLine >= 1 && errorColumn >= 1) printErrorLine(lines.get(errorLine - 1), errorColumn);
 			
 		System.err.println(errorMessage + "\n\n");
 	}
 	
-	private void printErrorLine(int errorLine, int errorColumn, String line) {
+	private void printErrorLine(String line, int errorColumn) {
 		int currentColumn = 1;
+		int tabWidth = getTabSize();
 
 		StringBuilder expandedTabsLine = new StringBuilder();
 		for (char c : line.toCharArray()) {
@@ -323,8 +318,8 @@ public class Compiler {
      * 
      * @param log Il messaggio da stampare
      */
-	private void printLog(String log) {
-		if (printLog) System.out.println(log);
+	private void logMessage(String message) {
+		log.append(message).append('\n');
 	}
 
 }

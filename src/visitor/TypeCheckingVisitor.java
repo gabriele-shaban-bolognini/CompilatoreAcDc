@@ -114,9 +114,9 @@ public class TypeCheckingVisitor implements Visitor {
 		
 		this.symbolTable = symbolTable;
 		this.errors 	 = new ArrayList<>();
-		this.log 		 = new StringBuilder("+-------------------------------+\n"
-										   + "|         Type Checking         |\n"
-										   + "+-------------------------------+\n");
+		this.log 		 = new StringBuilder("+-------------------------------+\n")
+									 .append("|         Type Checking         |\n")
+									 .append("+-------------------------------+\n");
 	}
 	
 	/**

@@ -19,7 +19,7 @@ import abstractSyntaxTree.NodeProgram;
 import symbolTable.SymbolTable;
 import symbolTable.SymbolTableException;
 
-public class UnusedIdRemoverVisitor implements Visitor {
+public class UnusedIdsRemoverVisitor implements Visitor {
 	
 	private final SymbolTable symbolTable;
 	
@@ -27,16 +27,16 @@ public class UnusedIdRemoverVisitor implements Visitor {
 	
 	private final StringBuilder log;
 
-	public UnusedIdRemoverVisitor(SymbolTable symbolTable) throws VisitorException {
+	public UnusedIdsRemoverVisitor(SymbolTable symbolTable) throws VisitorException {
 		super();
 		
 		if (symbolTable == null) throw new VisitorException("symbolTable non puo' essere null");
 		
 		this.symbolTable = symbolTable;
-		this.usedIds = new HashSet<>();
-		this.log 	 = new StringBuilder("+-------------------------------+\n"
-				   					   + "|        Unused Id Remover      |\n"
-				   					   + "+-------------------------------+\n");
+		this.usedIds 	 = new HashSet<>();
+		this.log 	 	 = new StringBuilder("+-------------------------------+\n")
+									 .append("|        Unused Id Remover      |\n")
+									 .append("+-------------------------------+\n");
 	}
 
 	/**

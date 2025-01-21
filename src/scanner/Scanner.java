@@ -166,12 +166,9 @@ public class Scanner {
 		this.line 		= 1;
 		this.column		= 1;
 		this.nextToken 	= null;
-		this.log 		= new StringBuilder("+-------------------------------+\n"
-			   		  					  + "|            Scanner            |\n"
-			   		  					  + "+-------------------------------+\n");
-		
-		logMessage("file = \"" + fileName + "\"");
-		logMessage("tab = " + tabWidth);
+		this.log 		= new StringBuilder("+-------------------------------+\n")
+			   		  				.append("|            Scanner            |\n")
+			   		  				.append("+-------------------------------+\n");
 	}
 	
 	/**
