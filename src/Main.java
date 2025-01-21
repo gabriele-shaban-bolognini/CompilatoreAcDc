@@ -72,17 +72,17 @@ public class Main {
      */
 	public static void main(String[] args) {
 		if (!parseArgs(args)) return;
+			
+		try {
+			compiler = new Compiler(inputFileName, tabWidth, removeUnusedIds);
+				
+		} catch (CompilerException e) {
+			System.err.println("Compilazione fallita\n\n" + e.getMessage() + "\n");
+				
+			return;
+		}
 		
 		try {
-			
-			try {
-				compiler = new Compiler(inputFileName, tabWidth, removeUnusedIds);
-				
-			} catch (CompilerException e) {
-				System.err.println("Compilazione fallita\n\n" + e.getMessage() + "\n");
-				
-				return;
-			}
 			
 			try {
 				writeFile(compiler.compile());
