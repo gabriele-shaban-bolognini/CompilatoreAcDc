@@ -272,7 +272,12 @@ public class CodeGeneratorVisitor implements Visitor {
 			throw new VisitorException(e.getMessage());
 		}
 		
-		if (attributes == null) return;
+		if (attributes == null) {
+			String errorMessage = String.format("[%d:%d] %s non e' definito", line, column, name);
+			logError(errorMessage);
+			
+			return;
+		}
 		
 		try {
 			register = registers.newRegister();
@@ -346,7 +351,12 @@ public class CodeGeneratorVisitor implements Visitor {
 			throw new VisitorException(String.format("[%d:%d] %s", line, column, e.getMessage()), e);
 		}
 		
-		if (attributes == null) return;
+		if (attributes == null) {
+			String errorMessage = String.format("[%d:%d] %s non e' definito", line, column, node.getName());
+			logError(errorMessage);
+			
+			return;
+		}
 
 		try {
 			code.append(attributes.getRegister()).append(' ');
@@ -385,7 +395,12 @@ public class CodeGeneratorVisitor implements Visitor {
 			throw new VisitorException(String.format("[%d:%d] %s", line, column, e.getMessage()), e);
 		}
 		
-		if (attributes == null) return;
+		if (attributes == null) {
+			String errorMessage = String.format("[%d:%d] %s non e' definito", line, column, id.getName());
+			logError(errorMessage);
+			
+			return;
+		}
 		
 		code.append("l");
 		node.getId().accept(this);

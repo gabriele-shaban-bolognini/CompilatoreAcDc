@@ -117,13 +117,17 @@ public class InitializationCheckingVisitor implements Visitor {
 		
 		node.getExpression().accept(this);
 		
-		if (attributes == null) return;
+		if (attributes == null) {
+			String errorMessage = String.format("[%d:%d] %s non e' definito", line, column, id);
+			logError(errorMessage);
+			
+			return;
+		}
 
 		if (!attributes.isInitialized()) {
 			attributes.setInitialized(true);
 			
-			String message = String.format("[%d:%d] %s %s inizializzato (dichiarato [%d:%d])", 
-					line, column, attributes.getType(), id, attributes.getDeclarationLine(), attributes.getDeclarationColumn());
+			String message = String.format("[%d:%d] %s %s inizializzato (dichiarato [%d:%d])", line, column, attributes.getType(), id, attributes.getDeclarationLine(), attributes.getDeclarationColumn());
 			logMessage(message);
 		}
 	}
@@ -208,14 +212,18 @@ public class InitializationCheckingVisitor implements Visitor {
 			throw new VisitorException(e.getMessage());
 		}
 		
-		if (attributes == null) return;
+		if (attributes == null) {
+			String errorMessage = String.format("[%d:%d] %s non e' definito", line, column, id);
+			logError(errorMessage);
+			
+			return;
+		}
 		
 		if (node.getInitialization() != null) {
 			node.getInitialization().accept(this);
 			attributes.setInitialized(true);
 			
-			String message = String.format("[%d:%d] %s %s inizializzato (dichiarato [%d:%d])", 
-					line, column, attributes.getType(), id, attributes.getDeclarationLine(), attributes.getDeclarationColumn());
+			String message = String.format("[%d:%d] %s %s inizializzato (dichiarato [%d:%d])", line, column, attributes.getType(), id, attributes.getDeclarationLine(), attributes.getDeclarationColumn());
 			logMessage(message);
 		}
 		else attributes.setInitialized(false);
@@ -268,11 +276,15 @@ public class InitializationCheckingVisitor implements Visitor {
 			throw new VisitorException(e.getMessage());
 		}
 		
-		if (attributes == null) return;
+		if (attributes == null) {
+			String errorMessage = String.format("[%d:%d] %s non e' definito", line, column, name);
+			logError(errorMessage);
+			
+			return;
+		}
 		
 		if (!attributes.isInitialized()) {
-			String errorMessage = String.format("[%d:%d] %s %s non inizializzato (dichiarato [%d:%d])", 
-					line, column, attributes.getType(), name, attributes.getDeclarationLine(), attributes.getDeclarationColumn());
+			String errorMessage = String.format("[%d:%d] %s %s non inizializzato (dichiarato [%d:%d])", line, column, attributes.getType(), name, attributes.getDeclarationLine(), attributes.getDeclarationColumn());
 			logError(line, column, errorMessage);
 		}
 	}
