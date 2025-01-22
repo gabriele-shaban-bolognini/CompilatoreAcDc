@@ -1,6 +1,10 @@
 package symbolTable;
 
 import abstractSyntaxTree.LanguageType;
+import visitor.CodeGeneratorVisitor;
+import visitor.InitializationCheckingVisitor;
+import visitor.UnusedIdsRemoverVisitor;
+import visitor.UsedIdsMarkerVisitor;
 
 /**
  * Classe che rappresenta gli attributi associati a un identificatore nella symbol table.
@@ -28,27 +32,32 @@ public class Attributes {
 	private final int declarationColumn;
 	
 	/** 
-	 * Il registro associato all'identificatore. 
+	 * Il registro associato all'identificatore.  
+	 * Utilizzato da {@link CodeGeneratorVisitor}.
 	 */
 	private char register;
 	
 	/** 
-	 * Stato di inizializzazione dell'identificatore. 
+	 * Flag che indica se l'identificatore e' inizializzato.  
+	 * Utilizzato da {@link InitializationCheckingVisitor}.  
 	 */
 	private boolean initialized;
 
 	/** 
-	 * Stato di inizializzazione dell'identificatore. 
+	 * Flag che indica se l'identificatore e' utilizzato.  
+	 * Utilizzato da {@link UsedIdsMarkerVisitor} e {@link UnusedIdsRemoverVisitor}. 
 	 */
 	private boolean used;
 
 	/** 
-	 * La riga del codice sorgente in cui e' dichiarato l'identificatore. 
+	 * La riga del codice sorgente in cui e' stato utilizzato per l'ultima volta l'identificatore.  
+	 * Utilizzata da {@link UsedIdsMarkerVisitor} e {@link UnusedIdsRemoverVisitor}.  
 	 */
 	private int lastUsedLine;
 	
 	/** 
-	 * La colonna del codice sorgente in cui e' dichiarato l'identificatore. 
+	 * La colonna del codice sorgente in cui e' stato utilizzato per l'ultima volta l'identificatore.  
+	 * Utilizzata da {@link UsedIdsMarkerVisitor} e {@link UnusedIdsRemoverVisitor}. 
 	 */
 	private int lastUsedColumn;
 	
@@ -142,15 +151,38 @@ public class Attributes {
 		return declarationColumn;
 	}
 
+	/**
+     * Restituisce lo stato di utilizzo dell'identificatore.
+     * 
+     * @return {@code true} se l'identificatore e' utilizzato, {@code false} altrimenti
+     */
 	public boolean isUsed() {
 		return used;
 	}
 	
-	public int getLastUsedLine() {
+	/**
+     * Restituisce la riga del codice sorgente in cui e' stato utilizzato per l'ultima volta l'identificatore.
+     * 
+     * @return la riga in cui e' stato utilizzato per l'ultima volta l'identificatore
+	 * @throws SymbolTableException se l'identificatore non e' stato utilizzato o la riga non e' stata impostata
+     */
+	public int getLastUsedLine() throws SymbolTableException {
+		if (!used) 			   throw new SymbolTableException("identificatore non utilizzato");
+		if (lastUsedLine == 0) throw new SymbolTableException("riga non assegnata");
+		
 		return lastUsedLine;
 	}
 
-	public int getLastUsedColumn() {
+	/**
+	    * Restituisce la colonna del codice sorgente in cui e' stato utilizzato per l'ultima volta l'identificatore.
+	    * 
+	    * @return la colonna in cui e' stato utilizzato per l'ultima volta l'identificatore.
+	    * @throws SymbolTableException se l'identificatore non e' stato utilizzato o la colonna non e' stata impostata
+	    */
+	public int getLastUsedColumn() throws SymbolTableException {
+		if (!used) 			     throw new SymbolTableException("identificatore non utilizzato");
+		if (lastUsedColumn == 0) throw new SymbolTableException("colonna non assegnata");
+		
 		return lastUsedColumn;
 	}
 
@@ -175,15 +207,21 @@ public class Attributes {
 		this.register = register;
 	}
 
+	/**
+     * Imposta lo stato di utilizzo dell'identificatore.
+     * 
+     * @param used lo stato di utilizzo da impostare
+     */
 	public void setUsed(boolean used) {
 		this.used = used;
 	}
 	
 	/**
-     * Imposta la colonna del codice sorgente in cui e' dichiarato l'identificatore.
+     * Imposta la riga e la colonna del codice sorgente in cui e' stato utilizzato per l'ultima volta l'identificatore.
      * 
-     * @param declarationColumn la colonna della dichiarazione (deve essere maggiore o uguale a 1)
-     * @throws SymbolTableException se {@code declarationColumn} e' minore di 1
+     * @param line la riga in cui e' stato utilizzato per l'ultima volta l'identificatore (deve essere maggiore o uguale a 1)
+     * @param column la colonna in cui e' stato utilizzato per l'ultima volta l'identificatore (deve essere maggiore o uguale a 1)
+     * @throws SymbolTableException se {@code line} o {@code column} sono minori di 1
      */
 	public void setLastUsed(int line, int column) throws SymbolTableException {
 		if (line < 1) 	throw new SymbolTableException("line non puo' essere minore di 1");
