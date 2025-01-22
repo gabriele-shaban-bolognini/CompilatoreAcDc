@@ -245,7 +245,7 @@ public class Compiler {
 			
 		appendToLog(symbolTable.toString());
 			
-		if (!semanticErrors.isEmpty()) throw new CompilerException("errori semantici"); 
+		if (!semanticErrors.isEmpty()) throw new SemanticException(semanticErrors, "errori semantici"); 
 		
 		return codeGenerator.getCode();
 	}

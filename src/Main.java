@@ -8,6 +8,7 @@ import java.util.List;
 
 import compiler.Compiler;
 import compiler.CompilerException;
+import compiler.SemanticException;
 import parser.SyntacticException;
 import scanner.Scanner;
 import visitor.SemanticError;
@@ -39,7 +40,7 @@ public class Main {
 		  + "Opzioni:\n"
 		  + "  -l          		Stampa log\n"
 		  + "  -t <dimensione>	Imposta dimensione tab (default: " + Scanner.DEFAULT_TAB_WIDTH + ")\n"
-		  + "  -o <file>   		Imposta file di output\n"
+		  + "  -o <file>   		Imposta file di output (default: " + DEFAULT_OUTPUT_FILE_NAME + ")\n"
 		  + "  -r            	Rimuove variabili inutilizzate\n"
 		  + "  -h          		Stampa questo messaggio\n";
 	
@@ -110,9 +111,15 @@ public class Main {
 				
 				return;
 				
+			} catch (SemanticException e) {
+				printLog();
+				displaySemanticErrors(e);
+				
+				return;
+				
 			} catch (CompilerException e) {
 				printLog();
-				displaySemanticErrors(compiler.getSemanticErrors());
+				System.err.println("ERRORE: " + e.getMessage());
 				
 				return;
 			}
@@ -255,7 +262,8 @@ public class Main {
      * @param semanticErrors la lista di errori semantici da visualizzare
      * @throws IOException se si verifica un errore nella lettura del file sorgente
      */
-	private static void displaySemanticErrors(List<SemanticError> semanticErrors) throws IOException {
+	private static void displaySemanticErrors(SemanticException e) throws IOException {
+		List<SemanticError> semanticErrors = e.getErrors();
 		List<String> lines = readFile();
 		
 		semanticErrors.sort(SemanticError::compareTo);

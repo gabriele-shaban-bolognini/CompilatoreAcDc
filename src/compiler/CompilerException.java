@@ -14,6 +14,7 @@ import visitor.VisitorException;
  * @see TokenException
  * @see LexicalException
  * @see SyntacticException
+ * @see SemanticException
  * @see ASTException
  * @see SymbolTableException
  * @see VisitorException
