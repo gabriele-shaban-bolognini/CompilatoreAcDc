@@ -86,10 +86,13 @@ public class UnusedIdsRemoverVisitor implements Visitor {
 		try {
 			Attributes attributes = symbolTable.get(node.getId().getName());
 			
-			if (attributes != null && attributes.isUsed()) return;
+			if (attributes != null && attributes.isUsed() && attributes.getLastUsedLine() >= node.getLine() && attributes.getLastUsedColumn() >= node.getColumn()) return;
 			
 		} catch (SymbolTableException e) {
-			throw new VisitorException(e.getMessage(), e);
+			String exMessage = e.getMessage();
+			logError(exMessage);
+
+			throw new VisitorException(exMessage, e);
 		}
 		
 		declarationsStatementsToRemove.add(node);
@@ -163,7 +166,10 @@ public class UnusedIdsRemoverVisitor implements Visitor {
 			else symbolTable.remove(name);
 			
 		} catch (SymbolTableException e) {
-			throw new VisitorException(e.getMessage(), e);
+			String exMessage = e.getMessage();
+			logError(exMessage);
+
+			throw new VisitorException(exMessage, e);
 		}
 		
 		declarationsStatementsToRemove.add(node);

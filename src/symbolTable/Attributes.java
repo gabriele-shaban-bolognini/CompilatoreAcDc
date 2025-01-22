@@ -18,6 +18,16 @@ public class Attributes {
 	private final LanguageType type;
 	
 	/** 
+	 * La riga del codice sorgente in cui e' dichiarato l'identificatore. 
+	 */
+	private final int declarationLine;
+	
+	/** 
+	 * La colonna del codice sorgente in cui e' dichiarato l'identificatore. 
+	 */
+	private final int declarationColumn;
+	
+	/** 
 	 * Il registro associato all'identificatore. 
 	 */
 	private char register;
@@ -31,16 +41,16 @@ public class Attributes {
 	 * Stato di inizializzazione dell'identificatore. 
 	 */
 	private boolean used;
-	
+
 	/** 
 	 * La riga del codice sorgente in cui e' dichiarato l'identificatore. 
 	 */
-	private int declarationLine;
+	private int lastUsedLine;
 	
 	/** 
 	 * La colonna del codice sorgente in cui e' dichiarato l'identificatore. 
 	 */
-	private int declarationColumn;
+	private int lastUsedColumn;
 	
 	/**
      * Costruttore per creare un oggetto {@code Attributes}.
@@ -55,14 +65,17 @@ public class Attributes {
 		super();
 		
 		if (type == null) throw new SymbolTableException("type non puo' essere null");
+		if (declarationColumn < 1) throw new SymbolTableException("declarationColumn non puo' essere minore di 1");
+		if (declarationLine < 1)   throw new SymbolTableException("declarationLine non puo' essere minore di 1");
 		
-		setDeclarationLine(declarationLine);
-		setDeclarationColumn(declarationColumn);
-		
-		this.type		 = type;
-		this.register	 = 0;
-		this.initialized = false;
-		this.used		 = false;
+		this.type		 	   = type;
+		this.declarationLine   = declarationLine;
+		this.declarationColumn = declarationColumn;
+		this.register	 	   = 0;
+		this.initialized 	   = false;
+		this.used		 	   = false;
+		this.lastUsedLine 	   = 0;
+		this.lastUsedColumn    = 0;
 	}
 	
 	/**
@@ -72,7 +85,13 @@ public class Attributes {
      */
 	@Override
 	public String toString() {
-		return String.format("<type=%s, %sinitialized=%s, declaration=[%d:%d]>", type, register != 0 ? String.format("register=%c, ", register) : "", initialized, declarationLine, declarationColumn);
+		return String.format("<type=%s, %sinitialized=%s, declaration=[%d:%d]%s>", 
+				type, 
+				register != 0 ? String.format("register=%c, ", register) : "", 
+			    initialized, 
+			    declarationLine, 
+			    declarationColumn,
+			    used ? String.format(", lastUsed=[%d:%d]", lastUsedLine, lastUsedColumn) : "");
 	}
 
 	/**
@@ -115,18 +134,6 @@ public class Attributes {
 	}
 
 	/**
-     * Imposta la riga del codice sorgente in cui e' dichiarato l'identificatore.
-     * 
-     * @param declarationLine la riga della dichiarazione (deve essere maggiore o uguale a 1)
-     * @throws SymbolTableException se {@code declarationLine} e' minore di 1
-     */
-	public void setDeclarationLine(int declarationLine) throws SymbolTableException {
-		if (declarationLine < 1) throw new SymbolTableException("declarationLine non puo' essere minore di 1");
-		
-		this.declarationLine = declarationLine;
-	}
-
-	/**
     * Restituisce la colonna del codice sorgente in cui e' dichiarato l'identificatore.
     * 
     * @return la colonna della dichiarazione
@@ -135,16 +142,16 @@ public class Attributes {
 		return declarationColumn;
 	}
 
-	/**
-     * Imposta la colonna del codice sorgente in cui e' dichiarato l'identificatore.
-     * 
-     * @param declarationColumn la colonna della dichiarazione (deve essere maggiore o uguale a 1)
-     * @throws SymbolTableException se {@code declarationColumn} e' minore di 1
-     */
-	public void setDeclarationColumn(int declarationColumn) throws SymbolTableException {
-		if (declarationColumn < 1) throw new SymbolTableException("declarationColumn non puo' essere minore di 1");
+	public boolean isUsed() {
+		return used;
+	}
+	
+	public int getLastUsedLine() {
+		return lastUsedLine;
+	}
 
-		this.declarationColumn = declarationColumn;
+	public int getLastUsedColumn() {
+		return lastUsedColumn;
 	}
 
 	/**
@@ -168,12 +175,22 @@ public class Attributes {
 		this.register = register;
 	}
 
-	public boolean isUsed() {
-		return used;
-	}
-
 	public void setUsed(boolean used) {
 		this.used = used;
+	}
+	
+	/**
+     * Imposta la colonna del codice sorgente in cui e' dichiarato l'identificatore.
+     * 
+     * @param declarationColumn la colonna della dichiarazione (deve essere maggiore o uguale a 1)
+     * @throws SymbolTableException se {@code declarationColumn} e' minore di 1
+     */
+	public void setLastUsed(int line, int column) throws SymbolTableException {
+		if (line < 1) 	throw new SymbolTableException("line non puo' essere minore di 1");
+		if (column < 1) throw new SymbolTableException("column non puo' essere minore di 1");
+
+		this.lastUsedLine   = line;
+		this.lastUsedColumn = column;
 	}
 	
 }

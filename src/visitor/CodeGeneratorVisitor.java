@@ -274,9 +274,10 @@ public class CodeGeneratorVisitor implements Visitor {
 			attributes = symbolTable.get(name);
 			
 		} catch (SymbolTableException e) {
-			logError(line, column, e.getMessage());
-			
-			throw new VisitorException(e.getMessage());
+			String exMessage = e.getMessage();
+			logError(line, column, exMessage);
+
+			throw new VisitorException(exMessage, e);
 		}
 		
 		if (attributes == null) {
@@ -353,9 +354,10 @@ public class CodeGeneratorVisitor implements Visitor {
 			attributes = symbolTable.get(node.getName());
 			
 		} catch (SymbolTableException e) {
-			logError(line, column, e.getMessage());
-		
-			throw new VisitorException(String.format("[%d:%d] %s", line, column, e.getMessage()), e);
+			String exMessage = String.format("[%d:%d] %s", line, column, e.getMessage());
+			logError(line, column, exMessage);
+
+			throw new VisitorException(exMessage, e);
 		}
 		
 		if (attributes == null) {
@@ -398,9 +400,11 @@ public class CodeGeneratorVisitor implements Visitor {
 			attributes = symbolTable.get(id.getName());
 			
 		} catch (SymbolTableException e) {
-			logError(line, column, e.getMessage());
+			String exMessage = String.format("[%d:%d] %s", line, column, e.getMessage());
+			logError(line, column, exMessage);
 
-			throw new VisitorException(String.format("[%d:%d] %s", line, column, e.getMessage()), e);
+			throw new VisitorException(exMessage, e);
+			
 		}
 		
 		if (attributes == null) {

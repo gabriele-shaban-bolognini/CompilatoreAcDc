@@ -116,9 +116,10 @@ public class InitializationCheckingVisitor implements Visitor {
 			attributes = symbolTable.get(id);
 			
 		} catch (SymbolTableException e) {
-			logError(line, column, e.getMessage());
-			
-			throw new VisitorException(e.getMessage());
+			String exMessage = e.getMessage();
+			logError(line, column, exMessage);
+
+			throw new VisitorException(exMessage, e);
 		}
 		
 		node.getExpression().accept(this);
@@ -214,9 +215,10 @@ public class InitializationCheckingVisitor implements Visitor {
 			attributes = symbolTable.get(id);
 	
 		} catch (SymbolTableException e) {
-			logError(node.getLine(), node.getColumn(), e.getMessage());
-			
-			throw new VisitorException(e.getMessage());
+			String exMessage = e.getMessage();
+			logError(line, column, exMessage);
+
+			throw new VisitorException(exMessage, e);
 		}
 		
 		if (attributes == null) {
@@ -279,9 +281,10 @@ public class InitializationCheckingVisitor implements Visitor {
 			attributes = symbolTable.get(name);
 			
 		} catch (SymbolTableException e) {
-			logError(line, column, e.getMessage());
-			
-			throw new VisitorException(e.getMessage());
+			String exMessage = e.getMessage();
+			logError(line, column, exMessage);
+
+			throw new VisitorException(exMessage, e);
 		}
 		
 		if (attributes == null) {

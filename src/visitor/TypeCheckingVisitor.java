@@ -173,9 +173,10 @@ public class TypeCheckingVisitor implements Visitor {
 			attributes = symbolTable.get(name);
 			
 		} catch (SymbolTableException e) {
-			logError(line, column, e.getMessage());
+			String exMessage = e.getMessage();
+			logError(line, column, exMessage);
 
-			throw new VisitorException(e.getMessage());
+			throw new VisitorException(exMessage, e);
 		}
 		
 		if (attributes == null) {
@@ -227,9 +228,10 @@ public class TypeCheckingVisitor implements Visitor {
 				node.setExpression(new NodeConvert(line, column, node.getExpression()));
 				
 			} catch (ASTException e) {
-				logError(line, column, e.getMessage());
-				
-				throw new VisitorException(e.getMessage());
+				String exMessage = e.getMessage();
+				logError(line, column, exMessage);
+
+				throw new VisitorException(exMessage, e);
 			}
 			
 			logMessage(message);
@@ -297,9 +299,10 @@ public class TypeCheckingVisitor implements Visitor {
 				node.setRight(new NodeConvert(line, column, node.getRight()));
 				
 			} catch (ASTException e) {
-				logError(line, column, e.getMessage());
-				
-				throw new VisitorException(e.getMessage());
+				String exMessage = e.getMessage();
+				logError(line, column, exMessage);
+
+				throw new VisitorException(exMessage, e);
 			}
 			
 			logMessage(message);
@@ -315,9 +318,10 @@ public class TypeCheckingVisitor implements Visitor {
 				node.setLeft(new NodeConvert(line, column, node.getLeft()));
 				
 			} catch (ASTException e) {
-				logError(line, column, e.getMessage());
-				
-				throw new VisitorException(e.getMessage());
+				String exMessage = e.getMessage();
+				logError(line, column, exMessage);
+
+				throw new VisitorException(exMessage, e);
 			}
 			
 			logMessage(message);
@@ -416,14 +420,14 @@ public class TypeCheckingVisitor implements Visitor {
 			attributes = symbolTable.get(id);
 			
 		} catch (SymbolTableException e) {
-			logError(line, node.getColumn(), e.getMessage());
-			
-			throw new VisitorException(e.getMessage());
+			String exMessage = e.getMessage();
+			logError(line, column, exMessage);
+
+			throw new VisitorException(exMessage, e);
 		}
 		
 		if (attributes != null) {
-			String errorMessage = String.format("[%d:%d] %s %s e' gia' stato dichiarato (dichiarato [%d:%d])", 
-					line, column, attributes.getType().toString(), id, attributes.getDeclarationLine(), attributes.getDeclarationColumn());
+			String errorMessage = String.format("[%d:%d] %s %s e' gia' stato dichiarato (dichiarato [%d:%d])", line, column, attributes.getType().toString(), id, attributes.getDeclarationLine(), attributes.getDeclarationColumn());
 			logError(line, column, errorMessage);
 			
 			visitResult = TypeDescriptor.ERROR;
@@ -480,9 +484,10 @@ public class TypeCheckingVisitor implements Visitor {
 					node.setInitialization(new NodeConvert(line, column, node.getInitialization()));
 					
 				} catch (ASTException e) {
-					logError(line, column, e.getMessage());
-					
-					throw new VisitorException(e.getMessage(), e);
+					String exMessage = e.getMessage();
+					logError(line, column, exMessage);
+
+					throw new VisitorException(exMessage, e);
 				}
 				
 				logMessage(message);
@@ -543,9 +548,10 @@ public class TypeCheckingVisitor implements Visitor {
 			attributes = symbolTable.get(id);
 			
 		} catch (SymbolTableException e) {
-			logError(line, column, e.getMessage());
+			String exMessage = e.getMessage();
+			logError(line, column, exMessage);
 
-			throw new VisitorException(e.getMessage());
+			throw new VisitorException(exMessage, e);
 		}
 		
 		if (attributes == null) {

@@ -111,7 +111,10 @@ public class UsedIdsMarkerVisitor implements Visitor {
 					dependencyType = symbolTable.get(dependency).getType();
 				
 				} catch (SymbolTableException e) {
-					throw new VisitorException(e.getMessage(), e);
+					String exMessage = e.getMessage();
+					logError(exMessage);
+
+					throw new VisitorException(exMessage, e);
 				}
 
 				logMessage(String.format("[%d:%d] aggiunta dipendenza per %s %s: %s %s", node.getLine(), node.getColumn(), targetType.toString(), target, dependencyType.toString(), dependency));
@@ -205,7 +208,10 @@ public class UsedIdsMarkerVisitor implements Visitor {
 					dependencyType = symbolTable.get(dependency).getType();
 				
 				} catch (SymbolTableException e) {
-					throw new VisitorException(e.getMessage(), e);
+					String exMessage = e.getMessage();
+					logError(exMessage);
+
+					throw new VisitorException(exMessage, e);
 				}
 
 				logMessage(String.format("[%d:%d] aggiunta dipendenza per %s %s: %s %s", node.getLine(), node.getColumn(), targetType.toString(), target, dependencyType.toString(), dependency));
@@ -245,7 +251,19 @@ public class UsedIdsMarkerVisitor implements Visitor {
 			throw new VisitorException(exMessage);
 		}
 		
-		visitDependecies.add(node.getName());
+		String name = node.getName();
+		
+		visitDependecies.add(name);
+		
+		try {
+			symbolTable.get(name).setLastUsed(node.getLine(), node.getColumn());
+			
+		} catch (SymbolTableException e) {
+			String exMessage = e.getMessage();
+			logError(exMessage);
+
+			throw new VisitorException(exMessage, e);
+		}
 	}
 
 	/**
@@ -264,6 +282,16 @@ public class UsedIdsMarkerVisitor implements Visitor {
 		
 		String target = node.getId().getName();
 		
+		try {
+			symbolTable.get(target).setLastUsed(node.getLine(), node.getColumn());
+			
+		} catch (SymbolTableException e) {
+			String exMessage = e.getMessage();
+			logError(exMessage);
+
+			throw new VisitorException(exMessage, e);
+		}
+		
 		if (usedIds.add(target)) {
 			LanguageType targetType;
 			
@@ -271,7 +299,10 @@ public class UsedIdsMarkerVisitor implements Visitor {
 				targetType = symbolTable.get(target).getType();
 				
 			} catch (SymbolTableException e) {
-				throw new VisitorException(e.getMessage(), e);
+				String exMessage = e.getMessage();
+				logError(exMessage);
+
+				throw new VisitorException(exMessage, e);
 			}
 
 			logMessage(String.format("[%d:%d] aggiunto %s %s agli id utilizzati", node.getLine(), node.getColumn(), targetType.toString(), target));
@@ -326,7 +357,10 @@ public class UsedIdsMarkerVisitor implements Visitor {
 	    	symbolTable.get(id).setUsed(true);
 	    	
 	    } catch (SymbolTableException e) {
-			throw new VisitorException(e.getMessage(), e);
+	    	String exMessage = e.getMessage();
+			logError(exMessage);
+
+			throw new VisitorException(exMessage, e);
 		}
 	    
 	    for (String dependency : dependecies.get(id)) resolveDependenciesRecursive(dependency, visited);
