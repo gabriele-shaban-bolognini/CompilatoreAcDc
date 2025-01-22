@@ -53,7 +53,7 @@ class TestParser {
 			parser = new Parser(new Scanner(getTestFilePath("testParserEcc_0.txt")));
 			parser.parse();
 		});
-		assertEquals("token non riconosciuto: [1:4] <SEMI> (tipo token aspettato: ASSIGN)", ex.getMessage());
+		assertEquals("operatore non riconosciuto: [1:4] <SEMI>", ex.getMessage());
 		
 		ex = assertThrows(SyntacticException.class, () -> {
 			parser = new Parser(new Scanner(getTestFilePath("testParserEcc_1.txt")));
@@ -71,7 +71,7 @@ class TestParser {
 			parser = new Parser(new Scanner(getTestFilePath("testParserEcc_3.txt")));
 			parser.parse();
 		});
-		assertEquals("token non riconosciuto: [2:3] <PLUS> (tipo token aspettato: ASSIGN)", ex.getMessage());
+		assertEquals("operatore non riconosciuto: [2:3] <PLUS>", ex.getMessage());
 		
 		ex = assertThrows(SyntacticException.class, () -> {
 			parser = new Parser(new Scanner(getTestFilePath("testParserEcc_4.txt")));

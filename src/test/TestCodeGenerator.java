@@ -116,5 +116,85 @@ class TestCodeGenerator {
 				   + "lc p P\n",
 				   codeGen.getCode());
 	}
+	
+	@Test
+	void testCodeGenerator4() {
+		parseProgram("3_generale.txt");
+		
+		assertDoesNotThrow(() -> {
+			program.accept(typeCheck);
+			program.accept(initCheck);
+			program.accept(codeGen);
+		});
+		
+		assertEquals(0, typeCheck.getErrors().size());
+		assertEquals(0, initCheck.getErrors().size());
+		assertEquals(0, codeGen.getErrors().size());
+		assertEquals("5 3 + 0 k sa 0 k\n"
+				   + "la 5 k 0.5 + 0 k sb 0 k\n"
+				   + "la p P\n"
+				   + "lb 4 5 k / sb 0 k\n"
+				   + "lb p P\n"
+				   + "lb 1 5 k - 0 k sc 0 k\n"
+				   + "lc lb * sc 0 k\n"
+				   + "lc p P\n",
+				   codeGen.getCode());
+	}
 
+	@Test
+	void testAssign() {
+		parseProgram("1_assign.txt");
+		
+		assertDoesNotThrow(() -> {
+			program.accept(typeCheck);
+			program.accept(initCheck);
+			program.accept(codeGen);
+		});
+		
+		assertEquals(0, typeCheck.getErrors().size());
+		assertEquals(0, initCheck.getErrors().size());
+		assertEquals(0, codeGen.getErrors().size());
+		assertEquals("1 6 / 0 k sa 0 k\n"
+				   + "la p P\n",
+				   codeGen.getCode());
+	}
+	
+	@Test
+	void testDivisioni() {
+		parseProgram("2_divisioni.txt");
+		
+		assertDoesNotThrow(() -> {
+			program.accept(typeCheck);
+			program.accept(initCheck);
+			program.accept(codeGen);
+		});
+		
+		assertEquals(0, typeCheck.getErrors().size());
+		assertEquals(0, initCheck.getErrors().size());
+		assertEquals(0, codeGen.getErrors().size());
+		assertEquals("0 sa 0 k\n"
+				   + "la 1 + sa 0 k\n"
+				   + "6 sb 0 k\n"
+				   + "1.0 6 5 k / 0 k la lb / 0 k 5 k + 0 k sc 0 k\n"
+				   + "la p P\n"
+				   + "lb p P\n"
+				   + "lc p P\n",
+				   codeGen.getCode());
+	}
+	
+	@Test
+	void testRegistriFiniti() {
+		parseProgram("4_registriFiniti.txt");
+		
+		assertDoesNotThrow(() -> {
+			program.accept(typeCheck);
+			program.accept(initCheck);
+			program.accept(codeGen);
+		});
+		
+		assertEquals(0, typeCheck.getErrors().size());
+		assertEquals(0, initCheck.getErrors().size());
+		assertEquals(1, codeGen.getErrors().size());
+		assertEquals("[68:1] registri terminati (int _9)", codeGen.getErrors().get(0).toString());
+	}
 }

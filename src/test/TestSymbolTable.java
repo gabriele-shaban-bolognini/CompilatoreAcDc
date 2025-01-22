@@ -1,7 +1,9 @@
 package test;
 
+import static org.junit.Assert.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -14,15 +16,18 @@ import symbolTable.SymbolTable;
 import symbolTable.SymbolTableException;
 
 /**
- * Classe di test per {@link SymbolTable} 
+ * Classe di test per {@link SymbolTable}, {@link Attributes} e {@link Registers}. 
  * 
  * @see SymbolTable
+ * @see Attributes
+ * @see Registers
  * @author Gabriele Shaban Bolognini [Matricola: 20050322]
  */
 class TestSymbolTable {
 
-	private SymbolTable	symbolTable;
-	private Registers 	registers;
+	private SymbolTable			 symbolTable;
+	private Registers 			 registers;
+	private Attributes 			 attributes;
 	private SymbolTableException ex;
 	
 	@BeforeEach
@@ -34,14 +39,39 @@ class TestSymbolTable {
 	@Test
 	void testAttributes() {
 		assertDoesNotThrow(() -> {
-			Attributes attributes = new Attributes(LanguageType.INT, 1, 2);
+			attributes = new Attributes(LanguageType.INT, 1, 2);
 			
 			assertEquals(LanguageType.INT, 	attributes.getType());
 			assertEquals(1, 				attributes.getDeclarationLine());
 			assertEquals(2, 				attributes.getDeclarationColumn());
-			assertEquals('a', 				attributes.getRegister());
+			
+			assertFalse(attributes.isInitialized());
+			assertFalse(attributes.isUsed());
 		});
 		
+		ex = assertThrows(SymbolTableException.class, () -> attributes.getRegister());
+		assertEquals("registro non assegnato", ex.getMessage());
+
+		ex = assertThrows(SymbolTableException.class, () -> attributes.getLastUsedLine());
+		assertEquals("identificatore non utilizzato", ex.getMessage());
+
+		ex = assertThrows(SymbolTableException.class, () -> attributes.getLastUsedColumn());
+		assertEquals("identificatore non utilizzato", ex.getMessage());
+		
+		assertDoesNotThrow(() -> {
+			attributes.setLastUsed(1, 2);
+			
+			assertEquals(1, attributes.getLastUsedLine());
+			assertEquals(2, attributes.getLastUsedColumn());
+			assertTrue(attributes.isUsed());
+		});
+		
+		attributes.setInitialized(true);
+		assertTrue(attributes.isInitialized());
+		
+		ex = assertThrows(SymbolTableException.class, () -> attributes.setLastUsed(0, 0));
+		assertEquals("line non puo' essere minore di 1", ex.getMessage());
+
 		ex = assertThrows(SymbolTableException.class, () -> new Attributes(null, 1, 1));
 		assertEquals("type non puo' essere null", ex.getMessage());
 		
@@ -72,11 +102,19 @@ class TestSymbolTable {
 		assertDoesNotThrow(() -> {
 			symbolTable.put("x", new Attributes(LanguageType.INT, 1, 2));
 			
-			assertEquals(LanguageType.INT, 	symbolTable.get("x").getType());
-			assertEquals(1, 				symbolTable.get("x").getDeclarationLine());
-			assertEquals(2, 				symbolTable.get("x").getDeclarationColumn());
+			attributes = symbolTable.get("x");
+			
+			assertEquals(LanguageType.INT, 	attributes.getType());
+			assertEquals(1, 				attributes.getDeclarationLine());
+			assertEquals(2, 				attributes.getDeclarationColumn());
 			
 			assertEquals(null, symbolTable.get("y"));
+
+			symbolTable.remove("x");
+			
+			assertEquals(null, symbolTable.get("x"));
+			
+			symbolTable.put("y", attributes);
 		});
 		
 		assertEquals(1, symbolTable.size());
