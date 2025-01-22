@@ -26,6 +26,11 @@ public class Attributes {
 	 * Stato di inizializzazione dell'identificatore. 
 	 */
 	private boolean initialized;
+
+	/** 
+	 * Stato di inizializzazione dell'identificatore. 
+	 */
+	private boolean used;
 	
 	/** 
 	 * La riga del codice sorgente in cui e' dichiarato l'identificatore. 
@@ -57,6 +62,7 @@ public class Attributes {
 		this.type		 = type;
 		this.register	 = 0;
 		this.initialized = false;
+		this.used		 = false;
 	}
 	
 	/**
@@ -160,6 +166,14 @@ public class Attributes {
 		if (!Registers.REGISTERS.contains(register)) throw new SymbolTableException("registro non valido");
 
 		this.register = register;
+	}
+
+	public boolean isUsed() {
+		return used;
+	}
+
+	public void setUsed(boolean used) {
+		this.used = used;
 	}
 	
 }

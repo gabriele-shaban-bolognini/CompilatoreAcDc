@@ -14,6 +14,7 @@ import visitor.InitializationCheckingVisitor;
 import visitor.SemanticError;
 import visitor.TypeCheckingVisitor;
 import visitor.UnusedIdsRemoverVisitor;
+import visitor.UsedIdsMarkerVisitor;
 
 /**
  * Classe che rappresenta un compilatore che legge un file sorgente, esegue la fase di analisi lessicale,  
@@ -82,6 +83,8 @@ public class Compiler {
 	 */
 	private final InitializationCheckingVisitor initCheck;
 
+	private final UsedIdsMarkerVisitor usedIdsMarker;
+
 	/** 
 	 * Visitor per la rimozione della variabili inutilizzate
 	 */
@@ -118,6 +121,7 @@ public class Compiler {
 		this.registers	      = new Registers();
 		this.typeCheck 		  = new TypeCheckingVisitor(symbolTable);
 		this.initCheck 		  = new InitializationCheckingVisitor(symbolTable);
+		this.usedIdsMarker	  = new UsedIdsMarkerVisitor(symbolTable);
 		this.unusedIdsRemover = new UnusedIdsRemoverVisitor(symbolTable);
 		this.codeGenerator	  = new CodeGeneratorVisitor(symbolTable, registers);
 		this.log 			  = new StringBuilder("+-------------------------------+\n")
@@ -235,6 +239,9 @@ public class Compiler {
 		appendToLog(initCheck.toString());
 			
 		if (removeUnusedIds) {
+			program.accept(usedIdsMarker);
+			appendToLog(usedIdsMarker.toString());
+			
 			program.accept(unusedIdsRemover);
 			appendToLog(unusedIdsRemover.toString());
 		}

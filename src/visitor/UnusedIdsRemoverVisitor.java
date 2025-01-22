@@ -1,9 +1,7 @@
 package visitor;
 
-import java.util.HashSet;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 import abstractSyntaxTree.NodeAssign;
 import abstractSyntaxTree.NodeBinaryOperation;
@@ -12,10 +10,10 @@ import abstractSyntaxTree.NodeConvert;
 import abstractSyntaxTree.NodeDeclaration;
 import abstractSyntaxTree.NodeDeclarationStatement;
 import abstractSyntaxTree.NodeDereference;
-import abstractSyntaxTree.NodeExpression;
 import abstractSyntaxTree.NodeId;
 import abstractSyntaxTree.NodePrint;
 import abstractSyntaxTree.NodeProgram;
+import symbolTable.Attributes;
 import symbolTable.SymbolTable;
 import symbolTable.SymbolTableException;
 
@@ -34,14 +32,14 @@ public class UnusedIdsRemoverVisitor implements Visitor {
 	private final SymbolTable symbolTable;
 	
 	/**
-     * L'insieme degli identificatori dereferenziati durante l'analisi dell'AST.
-     */
-	private final Set<String> usedIds;
-	
-	/**
      * Il log che registra i messaggi e gli errori durante la visita.
      */
 	private final StringBuilder log;
+
+	/**
+	 * L'insieme degli identificatori dereferenziati durante l'analisi dell'AST.
+	 */
+	private List<NodeDeclarationStatement> declarationsStatementsToRemove;
 
 	/**
      * Costruttore per creare un Visitor per la rimozione degli identificatori non utilizzati.
@@ -54,11 +52,11 @@ public class UnusedIdsRemoverVisitor implements Visitor {
 		
 		if (symbolTable == null) throw new VisitorException("symbolTable non puo' essere null");
 		
-		this.symbolTable = symbolTable;
-		this.usedIds 	 = new HashSet<>();
-		this.log 	 	 = new StringBuilder("+-------------------------------+\n")
-									 .append("|        Unused Id Remover      |\n")
-									 .append("+-------------------------------+\n");
+		this.symbolTable 					= symbolTable;
+		this.declarationsStatementsToRemove = new ArrayList<>();
+		this.log 	 	 					= new StringBuilder("+-------------------------------+\n")
+									 					.append("|        Unused Id Remover      |\n")
+									 					.append("+-------------------------------+\n");
 	}
 
 	/**
@@ -85,8 +83,18 @@ public class UnusedIdsRemoverVisitor implements Visitor {
 			throw new VisitorException(exMessage);
 		}
 		
-		node.getId().accept(this);
-		node.getExpression().accept(this);
+		try {
+			Attributes attributes = symbolTable.get(node.getId().getName());
+			
+			if (attributes != null && attributes.isUsed()) return;
+			
+		} catch (SymbolTableException e) {
+			throw new VisitorException(e.getMessage(), e);
+		}
+		
+		declarationsStatementsToRemove.add(node);
+		
+		logMessage(node.toString() + " rimosso");
 	}
 
 	/**
@@ -102,9 +110,6 @@ public class UnusedIdsRemoverVisitor implements Visitor {
 
 			throw new VisitorException(exMessage);
 		}
-		
-		node.getLeft().accept(this);
-		node.getRight().accept(this);
 	}
 
 	/**
@@ -151,9 +156,19 @@ public class UnusedIdsRemoverVisitor implements Visitor {
 			throw new VisitorException(exMessage);
 		}
 		
-		NodeExpression initialization = node.getInitialization();
+		String name = node.getId().getName();
 		
-		if (initialization != null) initialization.accept(this);
+		try {
+			if (symbolTable.get(name).isUsed()) return;
+			else symbolTable.remove(name);
+			
+		} catch (SymbolTableException e) {
+			throw new VisitorException(e.getMessage(), e);
+		}
+		
+		declarationsStatementsToRemove.add(node);
+		
+		logMessage(node.toString() + " rimosso");
 	}
 
 	/**
@@ -169,13 +184,10 @@ public class UnusedIdsRemoverVisitor implements Visitor {
 
 			throw new VisitorException(exMessage);
 		}
-		
-		node.getId().accept(this);
 	}
 
 	/**
-	 * {@inheritDoc}<br> 
-	 * Aggiunge node all'insieme dei nodi dereferenziati
+	 * {@inheritDoc}
 	 * 
 	 * @throws VisitorException se il nodo e' null
 	 */
@@ -187,8 +199,6 @@ public class UnusedIdsRemoverVisitor implements Visitor {
 
 			throw new VisitorException(exMessage);
 		}
-		
-		usedIds.add(node.getName()); 
 	}
 
 	/**
@@ -204,8 +214,6 @@ public class UnusedIdsRemoverVisitor implements Visitor {
 
 			throw new VisitorException(exMessage);
 		}
-		
-		node.getId().accept(this);
 	}
 
 	/**
@@ -224,49 +232,14 @@ public class UnusedIdsRemoverVisitor implements Visitor {
 		}
 		
 		List<NodeDeclarationStatement> declarationsStatements = node.getDeclarationsStatements();
-		boolean removed = false;
-
-		do {
-			for (NodeDeclarationStatement ds : node.getDeclarationsStatements()) ds.accept(this);
-			removed = removeUnusedIds(declarationsStatements);
-			usedIds.clear();
 		
-		} while (removed);
+		for (NodeDeclarationStatement ds : declarationsStatements) ds.accept(this);
+		
+		node.getDeclarationsStatements().removeAll(declarationsStatementsToRemove);
 		
 		logMessage("rimozione id non utilizzati conclusa");
 	}
 
-	/**
-     * Rimuove le dichiarazioni di identificatori inutilizzati dall'AST e dalla symbol table.
-     * 
-     * @param declarationsStatements la lista delle dichiarazioni e istruzioni del programma
-     * @return {@code true} se sono state rimosse dichiarazioni, {@code false} altrimenti
-     * @throws VisitorException se si verificano errori con la symbol table
-     */
-	private boolean removeUnusedIds(List<NodeDeclarationStatement> declarationsStatements) throws VisitorException {
-		List<NodeDeclarationStatement> unusedIdsDeclarations = declarationsStatements.stream()
-				.filter(declaration -> declaration instanceof NodeDeclaration && !usedIds.contains(((NodeDeclaration) declaration).getId().getName()))
-				.collect(Collectors.toList());
-
-		for (NodeDeclarationStatement unusedIdDeclaration : unusedIdsDeclarations) {
-			NodeDeclaration declaration = (NodeDeclaration) unusedIdDeclaration;
-			NodeId unusedId = declaration.getId();
-			
-			try {
-				symbolTable.remove(unusedId.getName());
-				
-			} catch (SymbolTableException e) {
-				logError(e.getMessage());
-				
-				throw new VisitorException(e.getMessage(), e);
-			}
-			
-			logMessage(String.format("[%d:%d] rimosso %s", declaration.getLine(), declaration.getColumn(), unusedId.getName()));
-		}
-		
-		return declarationsStatements.removeAll(unusedIdsDeclarations);
-	}
-	
 	/**
      * Registra un messaggio nel log.
      * 
