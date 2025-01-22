@@ -94,10 +94,10 @@ public class Attributes {
      */
 	@Override
 	public String toString() {
-		return String.format("<type=%s, %sinitialized=%s, declaration=[%d:%d]%s>", 
+		return String.format("<type=%s, %s%sdeclaration=[%d:%d]%s>", 
 				type, 
 				register != 0 ? String.format("register=%c, ", register) : "", 
-			    initialized, 
+			    used ? "" : String.format("initialized=%s, ", initialized), 
 			    declarationLine, 
 			    declarationColumn,
 			    used ? String.format(", lastUsed=[%d:%d]", lastUsedLine, lastUsedColumn) : "");
@@ -227,6 +227,8 @@ public class Attributes {
 		if (line < 1) 	throw new SymbolTableException("line non puo' essere minore di 1");
 		if (column < 1) throw new SymbolTableException("column non puo' essere minore di 1");
 
+		if (!used) used = true;
+		
 		this.lastUsedLine   = line;
 		this.lastUsedColumn = column;
 	}
