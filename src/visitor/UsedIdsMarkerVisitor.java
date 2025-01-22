@@ -21,8 +21,8 @@ import symbolTable.SymbolTable;
 import symbolTable.SymbolTableException;
 
 /**
- * Classe che implementa {@link Visitor} per rimuovere dichiarazioni di identificatori non utilizzati
- * dall'abstract syntax tree (AST).
+ * Implementazione di {@link Visitor} per tracciare e risolvere le dipendenze degli identificatori  
+ * utilizzati in un abstract syntax tree (AST).
  * 
  * @see Visitor
  * @author Gabriele Shaban Bolognini [Matricola: 20050322]
@@ -30,17 +30,23 @@ import symbolTable.SymbolTableException;
 public class UsedIdsMarkerVisitor implements Visitor {
 	
 	/**
-     * La symbol table utilizzata per rimuovere gli identificatori non utilizzati.
-     */
+	 * La symbol table utilizzata per memorizzare e gestire gli identificatori.
+	 */
 	private final SymbolTable symbolTable;
 	
 	/**
-     * L'insieme degli identificatori utilizzati.
-     */
+	 * L'insieme degli identificatori utilizzati direttamente nel programma.
+	 */
 	private final Set<String> usedIds;
 	
+	/**
+	 * Una mappa che collega ogni identificatore alle sue dipendenze dirette.
+	 */
 	private final Map<String, Set<String>> dependecies;
 	
+	/**
+	 * Un insieme temporaneo per tenere traccia delle dipendenze durante una visita.
+	 */
 	private final Set<String> visitDependecies;
 
 	/**
@@ -49,9 +55,9 @@ public class UsedIdsMarkerVisitor implements Visitor {
 	private final StringBuilder log;
 	
 	/**
-     * Costruttore per creare un Visitor per la rimozione degli identificatori non utilizzati.
+     * Costruttore per creare un Visitor per tracciare e risolvere le dipendenze degli identificatori.
      * 
-     * @param symbolTable la tabella dei simboli utilizzata (non può essere {@code null})
+     * @param symbolTable la symbol table utilizzata (non puo' essere {@code null})
      * @throws VisitorException se {@code symbolTable} e' {@code null}
      */
 	public UsedIdsMarkerVisitor(SymbolTable symbolTable) throws VisitorException {
@@ -79,9 +85,10 @@ public class UsedIdsMarkerVisitor implements Visitor {
 	}
 
 	/**
-	 * {@inheritDoc}
+	 * Visita un nodo di assegnamento e registra le dipendenze dell'identificatore target.
 	 * 
-	 * @throws VisitorException se il nodo e' null
+	 * @param node il nodo di assegnamento da visitare
+	 * @throws VisitorException se il nodo e' null o se si verifica un errore nella gestione della symbol table
 	 */
 	@Override
 	public void visit(NodeAssign node) throws VisitorException {
@@ -123,10 +130,11 @@ public class UsedIdsMarkerVisitor implements Visitor {
 	}
 
 	/**
-	 * {@inheritDoc}
-	 * 
-	 * @throws VisitorException se il nodo e' null
-	 */
+     * Visita un nodo di operazione binaria, traccia le dipendenze nei sotto-nodi sinistro e destro.
+     * 
+     * @param node il nodo di operazione binaria da visitare
+     * @throws VisitorException se il nodo e' null
+     */
 	@Override
 	public void visit(NodeBinaryOperation node) throws VisitorException {
 		if (node == null) {
@@ -141,10 +149,11 @@ public class UsedIdsMarkerVisitor implements Visitor {
 	}
 
 	/**
-	 * {@inheritDoc}
-	 * 
-	 * @throws VisitorException se il nodo e' null
-	 */
+     * Visita un nodo costante.
+     * 
+     * @param node il nodo costante da visitare
+     * @throws VisitorException se il nodo e' null
+     */
 	@Override
 	public void visit(NodeConstant node) throws VisitorException {
 		if (node == null) {
@@ -156,10 +165,11 @@ public class UsedIdsMarkerVisitor implements Visitor {
 	}
 
 	/**
-	 * {@inheritDoc}
-	 * 
-	 * @throws VisitorException se il nodo e' null
-	 */
+     * Visita un nodo di conversione, tracciando le dipendenze nel sotto-nodo contenuto.
+     * 
+     * @param node il nodo di conversione da visitare
+     * @throws VisitorException se il nodo e' null
+     */
 	@Override
 	public void visit(NodeConvert node) throws VisitorException {
 		if (node == null) {
@@ -173,10 +183,11 @@ public class UsedIdsMarkerVisitor implements Visitor {
 	}
 
 	/**
-	 * {@inheritDoc}
-	 * 
-	 * @throws VisitorException se il nodo e' null
-	 */
+     * Visita un nodo di dichiarazione e registra le dipendenze.
+     * 
+     * @param node il nodo di dichiarazione da visitare
+     * @throws VisitorException se il nodo e' null
+     */
 	@Override
 	public void visit(NodeDeclaration node) throws VisitorException {
 		if (node == null) {
@@ -220,8 +231,9 @@ public class UsedIdsMarkerVisitor implements Visitor {
 	}
 
 	/**
-	 * {@inheritDoc}
+	 * Visita un nodo di dereferenziamento, tracciando la dipendenza dell'identificatore referenziato.
 	 * 
+	 * @param node il nodo di dereferenziamento da visitare
 	 * @throws VisitorException se il nodo e' null
 	 */
 	@Override
@@ -237,10 +249,11 @@ public class UsedIdsMarkerVisitor implements Visitor {
 	}
 
 	/**
-	 * {@inheritDoc}<br> 
-	 * Aggiunge node all'insieme dei nodi dereferenziati
+	 * Visita un nodo identificatore, aggiungendolo all'insieme delle dipendenze visitate
+	 * e aggiornando la sua ultima posizione di utilizzo nella symbol table.
 	 * 
-	 * @throws VisitorException se il nodo e' null
+	 * @param node il nodo identificatore da visitare
+	 * @throws VisitorException se il nodo e' null o l'identificatore non e' presente nella symbol table
 	 */
 	@Override
 	public void visit(NodeId node) throws VisitorException {
@@ -267,9 +280,10 @@ public class UsedIdsMarkerVisitor implements Visitor {
 	}
 
 	/**
-	 * {@inheritDoc}
+	 * Visita un nodo di stampa, registrando l'identificatore stampato come utilizzato.
 	 * 
-	 * @throws VisitorException se il nodo e' null
+	 * @param node il nodo di stampa da visitare
+	 * @throws VisitorException se il nodo e' null o l'identificatore non e' presente nella symbol table
 	 */
 	@Override
 	public void visit(NodePrint node) throws VisitorException {
@@ -310,11 +324,12 @@ public class UsedIdsMarkerVisitor implements Visitor {
 	}
 
 	/**
-     * Visita il nodo principale del programma {@link NodeProgram} e rimuove gli identificatori inutilizzati.
-     * 
-     * @param node il nodo programma da visitare
-     * @throws VisitorException se il nodo e' null
-     */
+	 * Visita il nodo principale del programma, tracciando e risolvendo le dipendenze
+	 * di tutti gli identificatori utilizzati.
+	 * 
+	 * @param node il nodo principale del programma
+	 * @throws VisitorException se il nodo e' null
+	 */
 	@Override
 	public void visit(NodeProgram node) throws VisitorException {
 		if (node == null) {
@@ -332,21 +347,21 @@ public class UsedIdsMarkerVisitor implements Visitor {
 	}
 
 	/**
-	 * Resolves all transitive dependencies for a given identifier.
+	 * Risolve tutte le dipendenze transitive per un dato identificatore.
 	 * 
-	 * @param id The identifier whose dependencies should be resolved.
-	 * @throws VisitorException If any dependency is missing in the symbol table.
+	 * @param id l'identificatore le cui dipendenze devono essere risolte
+	 * @throws VisitorException se una dipendenza non e' presente nella symbol table
 	 */
 	private void resolveDependencies(String id) throws VisitorException {
 	    resolveDependenciesRecursive(id, new HashSet<>());
 	}
 
 	/**
-	 * Recursively resolves dependencies for a given identifier.
+	 * Risolve ricorsivamente le dipendenze di un dato identificatore.
 	 * 
-	 * @param id The current identifier.
-	 * @param visited The set of already visited identifiers to avoid infinite loops.
-	 * @throws VisitorException If any dependency is missing in the symbol table.
+	 * @param id l'identificatore corrente
+	 * @param visited l'insieme degli identificatori già visitati
+	 * @throws VisitorException se una dipendenza non e' presente nella symbol table
 	 */
 	private void resolveDependenciesRecursive(String id, Set<String> visited) throws VisitorException {
 	    if (visited.contains(id)) return;

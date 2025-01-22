@@ -32,14 +32,14 @@ import visitor.UsedIdsMarkerVisitor;
 public class Compiler {
 	
 	/** 
-	 * Opzione predefinita per rimuovere o meno le variabili inutilizzate 
+	 * Opzione predefinita per determinare se gli identificatori inutilizzati devono essere rimossi 
 	 */
 	public static final boolean DEFAULT_REMOVE_UNUSED_IDS_OPTION = false;
 	
 	
 	
 	/** 
-	 * Flag per determinare se rimouvere o meno le variabili inutilizzate 
+	 * Flag per determinare se gli identificatori inutilizzati devono essere rimossi 
 	 */
 	private final boolean removeUnusedIds;
 	
@@ -83,10 +83,13 @@ public class Compiler {
 	 */
 	private final InitializationCheckingVisitor initCheck;
 
+	/** 
+	 * Visitor per tracciare e risolvere le dipendenze degli identificatori utilizzati
+	 */
 	private final UsedIdsMarkerVisitor usedIdsMarker;
 
 	/** 
-	 * Visitor per la rimozione della variabili inutilizzate
+	 * Visitor per la rimozione degli identificatori inutilizzati
 	 */
 	private final UnusedIdsRemoverVisitor unusedIdsRemover;
 
@@ -105,7 +108,7 @@ public class Compiler {
      * 
      * @param inputFileName Nome del file sorgente
      * @param tabWidth Larghezza della tabulazione
-     * @param removeUnusedIds Flag per determinare se la variabili inutilizzate devono essere rimosse 
+     * @param removeUnusedIds Flag per determinare se gli identificatori inutilizzati devono essere rimossi 
      * @throws CompilerException Se c'e' un errore durante la creazione del compilatore
      */
 	public Compiler(String inputFileName, int tabWidth, boolean removeUnusedIds) throws CompilerException {
@@ -146,7 +149,7 @@ public class Compiler {
      * Costruttore del compilatore con flag personalizzato per determinare se la variabili inutilizzate devono essere rimosse.
      * 
      * @param inputFileName Nome del file sorgente
-     * @param removeUnusedIds Flag per determinare se le variabili inutilizzate devono essere rimosse 
+     * @param removeUnusedIds Flag per determinare se gli identificatori inutilizzati devono essere rimossi 
      * @throws CompilerException Se c'e' un errore durante la creazione del compilatore
      */
 	public Compiler(String inputFileName, boolean removeUnusedIds) throws CompilerException {
@@ -173,9 +176,9 @@ public class Compiler {
 	}
 
 	/**
-     * Restituisce se le variabili inutilizzate devono essere rimosse. 
+     * Restituisce se gli identificatori inutilizzati devono essere rimossi.
      * 
-     * @return {@code true} se le variabili inutilizzate devono essere rimosse, {@code false} altrimenti
+     * @return {@code true} se gli identificatori inutilizzati devono essere rimossi, {@code false} altrimenti
      */
 	public boolean isEachUnusedIdRemoved() {
 		return removeUnusedIds;
@@ -215,6 +218,8 @@ public class Compiler {
      * semantica e generazione del codice dc.
      * 
      * @return codice dc
+     * @throws SyntacticException Se si verifica un errore lessicale o sintattico
+     * @throws SemanticException Se si verifica un errore semantico
      * @throws CompilerException Se si verifica un errore durante la compilazione
      */
 	public String compile() throws CompilerException {

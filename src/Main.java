@@ -72,7 +72,7 @@ public class Main {
 	private static String outputFileName;
 	
 	/** 
-	 * Flag che indica se le variabili inutilizzate devono essere rimosse. 
+	 * Flag che indica se gli identificatori inutilizzati devono essere rimossi. 
 	 */
 	private static boolean removeUnusedIds;
 	

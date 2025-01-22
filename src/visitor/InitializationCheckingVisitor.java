@@ -19,7 +19,7 @@ import symbolTable.SymbolTableException;
 import symbolTable.Attributes;
 
 /**
- * Classe che implementa il Visitor per eseguire il controllo dell'inizializzazione delle variabili nell'abstract syntax tree (AST).
+ * Classe che implementa {@link Visitor} per eseguire il controllo dell'inizializzazione delle variabili nell'abstract syntax tree (AST).
  * Verifica che tutte le variabili siano inizializzate prima di essere utilizzate.
  * 
  * @see Visitor

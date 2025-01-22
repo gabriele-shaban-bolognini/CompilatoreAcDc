@@ -18,8 +18,7 @@ import symbolTable.SymbolTable;
 import symbolTable.SymbolTableException;
 
 /**
- * Classe che implementa {@link Visitor} per rimuovere dichiarazioni di identificatori non utilizzati
- * dall'abstract syntax tree (AST).
+ * Implementa {@link Visitor} per identificare e rimuovere identificatori inutilizzati dall'Abstract Syntax Tree (AST).
  * 
  * @see Visitor
  * @author Gabriele Shaban Bolognini [Matricola: 20050322]
@@ -36,15 +35,15 @@ public class UnusedIdsRemoverVisitor implements Visitor {
      */
 	private final StringBuilder log;
 
-	/**
-	 * L'insieme degli identificatori dereferenziati durante l'analisi dell'AST.
+	/** 
+	 * Lista di dichiarazioni e istruzioni da rimuovere dall'AST. 
 	 */
 	private List<NodeDeclarationStatement> declarationsStatementsToRemove;
 
 	/**
      * Costruttore per creare un Visitor per la rimozione degli identificatori non utilizzati.
      * 
-     * @param symbolTable la tabella dei simboli utilizzata (non può essere {@code null})
+     * @param symbolTable la tabella dei simboli utilizzata (non puo' essere {@code null})
      * @throws VisitorException se {@code symbolTable} e' {@code null}
      */
 	public UnusedIdsRemoverVisitor(SymbolTable symbolTable) throws VisitorException {
@@ -70,9 +69,11 @@ public class UnusedIdsRemoverVisitor implements Visitor {
 	}
 
 	/**
-	 * {@inheritDoc}
+	 * Visita un nodo di assegnamento e verifica se l'identificatore e' utilizzato.
+	 * Se non e' utilizzato viene marcato per la rimozione.
 	 * 
-	 * @throws VisitorException se il nodo e' null
+	 * @param node il nodo di assegnamento da visitare
+	 * @throws VisitorException se il nodo e' null o si verifica un errore nella tabella dei simboli
 	 */
 	@Override
 	public void visit(NodeAssign node) throws VisitorException {
@@ -146,9 +147,11 @@ public class UnusedIdsRemoverVisitor implements Visitor {
 	}
 
 	/**
-	 * {@inheritDoc}
+	 * Visita un nodo di dichiarazione. Se l'identificatore non e' utilizzato 
+	 * lo rimuove dalla symbol table e marca il nodo per la rimozione.
 	 * 
-	 * @throws VisitorException se il nodo e' null
+	 * @param node il nodo di dichiarazione da visitare
+	 * @throws VisitorException se il nodo e' null o si verifica un errore nella tabella dei simboli
 	 */
 	@Override
 	public void visit(NodeDeclaration node) throws VisitorException {
@@ -223,11 +226,12 @@ public class UnusedIdsRemoverVisitor implements Visitor {
 	}
 
 	/**
-     * Visita il nodo principale del programma {@link NodeProgram} e rimuove gli identificatori inutilizzati.
-     * 
-     * @param node il nodo programma da visitare
-     * @throws VisitorException se il nodo e' null
-     */
+	 * Visita il nodo principale del programma e rimuove tutte gli identificatori
+	 * non utilizzati dall'AST e dalla tabella dei simboli.
+	 * 
+	 * @param node il nodo programma da visitare
+	 * @throws VisitorException se il nodo e' null
+	 */
 	@Override
 	public void visit(NodeProgram node) throws VisitorException {
 		if (node == null) {
