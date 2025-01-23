@@ -1,6 +1,6 @@
-unnamed package
 abstractSyntaxTree
 compiler
+main
 parser
 scanner
 symbolTable
