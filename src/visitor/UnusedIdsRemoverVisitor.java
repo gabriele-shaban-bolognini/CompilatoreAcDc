@@ -87,7 +87,8 @@ public class UnusedIdsRemoverVisitor implements Visitor {
 		try {
 			Attributes attributes = symbolTable.get(node.getId().getName());
 			
-			if (attributes != null && attributes.isUsed() && attributes.getLastUsedLine() >= node.getLine() && attributes.getLastUsedColumn() >= node.getColumn()) return;
+			if (attributes != null && attributes.isUsed() && attributes.getLastDereferencedLine() >= node.getLine() && attributes.getLastDereferencedColumn() >= node.getColumn())
+				return;
 			
 		} catch (SymbolTableException e) {
 			String exMessage = e.getMessage();

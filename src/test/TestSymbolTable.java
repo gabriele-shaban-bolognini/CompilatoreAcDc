@@ -52,27 +52,26 @@ class TestSymbolTable {
 		ex = assertThrows(SymbolTableException.class, () -> attributes.getRegister());
 		assertEquals("registro non assegnato", ex.getMessage());
 
-		ex = assertThrows(SymbolTableException.class, () -> attributes.getLastUsedLine());
+		ex = assertThrows(SymbolTableException.class, () -> attributes.getLastDereferencedLine());
 		assertEquals("riga non assegnata", ex.getMessage());
 
-		ex = assertThrows(SymbolTableException.class, () -> attributes.getLastUsedColumn());
+		ex = assertThrows(SymbolTableException.class, () -> attributes.getLastDereferencedColumn());
 		assertEquals("colonna non assegnata", ex.getMessage());
 		
 		assertDoesNotThrow(() -> {
-			attributes.setLastUsed(1, 2);
+			attributes.setLastDereferenced(1, 2);
 			
-			assertEquals(1, attributes.getLastUsedLine());
-			assertEquals(2, attributes.getLastUsedColumn());
-			assertFalse(attributes.isUsed());
-			
-			attributes.setUsed(true);
-			assertTrue(attributes.isUsed());
+			assertEquals(1, attributes.getLastDereferencedLine());
+			assertEquals(2, attributes.getLastDereferencedColumn());
 		});
+
+		attributes.setUsed(true);
+		assertTrue(attributes.isUsed());
 		
 		attributes.setInitialized(true);
 		assertTrue(attributes.isInitialized());
 		
-		ex = assertThrows(SymbolTableException.class, () -> attributes.setLastUsed(0, 0));
+		ex = assertThrows(SymbolTableException.class, () -> attributes.setLastDereferenced(0, 0));
 		assertEquals("line non puo' essere minore di 1", ex.getMessage());
 
 		ex = assertThrows(SymbolTableException.class, () -> new Attributes(null, 1, 1));

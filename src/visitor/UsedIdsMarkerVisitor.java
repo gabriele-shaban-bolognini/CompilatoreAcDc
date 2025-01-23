@@ -269,7 +269,7 @@ public class UsedIdsMarkerVisitor implements Visitor {
 		visitDependecies.add(name);
 		
 		try {
-			symbolTable.get(name).setLastUsed(node.getLine(), node.getColumn());
+			symbolTable.get(name).setLastDereferenced(node.getLine(), node.getColumn());
 			
 		} catch (SymbolTableException e) {
 			String exMessage = e.getMessage();
@@ -297,7 +297,7 @@ public class UsedIdsMarkerVisitor implements Visitor {
 		String target = node.getId().getName();
 		
 		try {
-			symbolTable.get(target).setLastUsed(node.getLine(), node.getColumn());
+			symbolTable.get(target).setLastDereferenced(node.getLine(), node.getColumn());
 			
 		} catch (SymbolTableException e) {
 			String exMessage = e.getMessage();

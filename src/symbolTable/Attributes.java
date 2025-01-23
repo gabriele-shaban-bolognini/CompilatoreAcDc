@@ -32,7 +32,7 @@ public class Attributes {
 	private final int declarationColumn;
 	
 	/** 
-	 * Il registro associato all'identificatore.  
+	 * Il registro associato all'identificatore. 
 	 * Utilizzato da {@link CodeGeneratorVisitor}.
 	 */
 	private char register;
@@ -44,22 +44,22 @@ public class Attributes {
 	private boolean initialized;
 
 	/** 
-	 * Flag che indica se l'identificatore e' utilizzato direttamente.  
+	 * Flag che indica se l'identificatore e' utilizzato.  
 	 * Utilizzato da {@link UsedIdsMarkerVisitor} e {@link UnusedIdsRemoverVisitor}. 
 	 */
 	private boolean used;
 
 	/** 
-	 * La riga del codice sorgente in cui e' stato utilizzato per l'ultima volta l'identificatore.  
+	 * La riga del codice sorgente in cui e' stato dereferenziato per l'ultima volta l'identificatore.  
 	 * Utilizzata da {@link UsedIdsMarkerVisitor} e {@link UnusedIdsRemoverVisitor}.  
 	 */
-	private int lastUsedLine;
+	private int lastDereferencedLine;
 	
 	/** 
-	 * La colonna del codice sorgente in cui e' stato utilizzato per l'ultima volta l'identificatore.  
+	 * La colonna del codice sorgente in cui e' stato dereferenziato per l'ultima volta l'identificatore.  
 	 * Utilizzata da {@link UsedIdsMarkerVisitor} e {@link UnusedIdsRemoverVisitor}. 
 	 */
-	private int lastUsedColumn;
+	private int lastDereferencedColumn;
 	
 	/**
      * Costruttore per creare un oggetto {@code Attributes}.
@@ -77,14 +77,14 @@ public class Attributes {
 		if (declarationColumn < 1) throw new SymbolTableException("declarationColumn non puo' essere minore di 1");
 		if (declarationLine < 1)   throw new SymbolTableException("declarationLine non puo' essere minore di 1");
 		
-		this.type		 	   = type;
-		this.declarationLine   = declarationLine;
-		this.declarationColumn = declarationColumn;
-		this.register	 	   = 0;
-		this.initialized 	   = false;
-		this.used		 	   = false;
-		this.lastUsedLine 	   = 0;
-		this.lastUsedColumn    = 0;
+		this.type		 	  		= type;
+		this.declarationLine   		= declarationLine;
+		this.declarationColumn 		= declarationColumn;
+		this.register	 	   		= 0;
+		this.initialized 	   		= false;
+		this.used		 	   		= false;
+		this.lastDereferencedLine 	= 0;
+		this.lastDereferencedColumn = 0;
 	}
 	
 	/**
@@ -100,7 +100,7 @@ public class Attributes {
 			    used ? "" : String.format("initialized=%s, ", initialized), 
 			    declarationLine, 
 			    declarationColumn,
-			    used ? String.format(", lastUsed=[%d:%d]", lastUsedLine, lastUsedColumn) : "");
+			    used ? String.format(", lastUsed=[%d:%d]", lastDereferencedLine, lastDereferencedColumn) : "");
 	}
 
 	/**
@@ -152,36 +152,36 @@ public class Attributes {
 	}
 
 	/**
-     * Restituisce {@code true} se l'identificatore e' utilizzato direttamente.
+     * Restituisce {@code true} se l'identificatore e' utilizzato.
      * 
-     * @return {@code true} se l'identificatore e' utilizzato direttamente, {@code false} altrimenti
+     * @return {@code true} se l'identificatore e' utilizzato, {@code false} altrimenti
      */
 	public boolean isUsed() {
 		return used;
 	}
 	
 	/**
-     * Restituisce la riga del codice sorgente in cui e' stato utilizzato per l'ultima volta l'identificatore.
+     * Restituisce la riga del codice sorgente in cui e' stato dereferenziato per l'ultima volta l'identificatore.
      * 
-     * @return la riga in cui e' stato utilizzato per l'ultima volta l'identificatore
+     * @return la riga in cui e' stato dereferenziato per l'ultima volta l'identificatore
 	 * @throws SymbolTableException se la riga non e' stata impostata
      */
-	public int getLastUsedLine() throws SymbolTableException {
-		if (lastUsedLine == 0) throw new SymbolTableException("riga non assegnata");
+	public int getLastDereferencedLine() throws SymbolTableException {
+		if (lastDereferencedLine == 0) throw new SymbolTableException("riga non assegnata");
 		
-		return lastUsedLine;
+		return lastDereferencedLine;
 	}
 
 	/**
-	    * Restituisce la colonna del codice sorgente in cui e' stato utilizzato per l'ultima volta l'identificatore.
+	    * Restituisce la colonna del codice sorgente in cui e' stato dereferenziato per l'ultima volta l'identificatore.
 	    * 
-	    * @return la colonna in cui e' stato utilizzato per l'ultima volta l'identificatore.
+	    * @return la colonna in cui e' stato dereferenziato per l'ultima volta l'identificatore.
 	    * @throws SymbolTableException se la colonna non e' stata impostata
 	    */
-	public int getLastUsedColumn() throws SymbolTableException {
-		if (lastUsedColumn == 0) throw new SymbolTableException("colonna non assegnata");
+	public int getLastDereferencedColumn() throws SymbolTableException {
+		if (lastDereferencedColumn == 0) throw new SymbolTableException("colonna non assegnata");
 		
-		return lastUsedColumn;
+		return lastDereferencedColumn;
 	}
 
 	/**
@@ -215,18 +215,18 @@ public class Attributes {
 	}
 	
 	/**
-     * Imposta la riga e la colonna del codice sorgente in cui e' stato utilizzato per l'ultima volta l'identificatore.
+     * Imposta la riga e la colonna del codice sorgente in cui e' stato dereferenziato per l'ultima volta l'identificatore.
      * 
-     * @param line la riga in cui e' stato utilizzato per l'ultima volta l'identificatore (deve essere maggiore o uguale a 1)
-     * @param column la colonna in cui e' stato utilizzato per l'ultima volta l'identificatore (deve essere maggiore o uguale a 1)
+     * @param line la riga in cui e' stato dereferenziato per l'ultima volta l'identificatore (deve essere maggiore o uguale a 1)
+     * @param column la colonna in cui e' stato dereferenziato per l'ultima volta l'identificatore (deve essere maggiore o uguale a 1)
      * @throws SymbolTableException se {@code line} o {@code column} sono minori di 1
      */
-	public void setLastUsed(int line, int column) throws SymbolTableException {
+	public void setLastDereferenced(int line, int column) throws SymbolTableException {
 		if (line < 1) 	throw new SymbolTableException("line non puo' essere minore di 1");
 		if (column < 1) throw new SymbolTableException("column non puo' essere minore di 1");
 
-		this.lastUsedLine   = line;
-		this.lastUsedColumn = column;
+		this.lastDereferencedLine   = line;
+		this.lastDereferencedColumn = column;
 	}
 	
 }
