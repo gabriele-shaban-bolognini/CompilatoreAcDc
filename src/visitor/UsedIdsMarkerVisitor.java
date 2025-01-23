@@ -294,10 +294,11 @@ public class UsedIdsMarkerVisitor implements Visitor {
 			throw new VisitorException(exMessage);
 		}
 		
-		String target = node.getId().getName();
+		NodeId id = node.getId();
+		String target = id.getName();
 		
 		try {
-			symbolTable.get(target).setLastDereferenced(node.getLine(), node.getColumn());
+			symbolTable.get(target).setLastDereferenced(id.getLine(), id.getColumn());
 			
 		} catch (SymbolTableException e) {
 			String exMessage = e.getMessage();
