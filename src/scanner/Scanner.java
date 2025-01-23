@@ -61,7 +61,7 @@ public class Scanner {
 	 * Lista di caratteri extra utilizzati nelle stringhe.
 	 */
 	static private final List<Character> STRINGS_EXTRA_CHARS= List.of(
-			'!', '#', '$', '%', '&', '(', ')', '*', '+', ',', '-', '.', '/', ':', ';', '<', '=', '>', '?', '@', '\\', '^', '`', '{', '|', '}', '~', ' ', '\r', '\t');
+			'!', '#', '$', '%', '&', '(', ')', '*', '+', ',', '-', '.', '/', ':', ';', '<', '=', '>', '?', '@', '\\', '^', '`', '\'', '{', '|', '}', '~', ' ', '\r', '\t');
 	
 	/**
 	 * Mappa che associa ogni operatore al tipo di token corrispondente.
