@@ -1,0 +1,17 @@
+string hello_world;
+int t;
+int _a_ = 1 - 3;
+float _b_ = 1.54321 + _a_;
+int c=12;
+
+hello_world = "Hello World!\n";
+
+
+print _a_;
+print _b_;
+
+_b_ += 2;
+
+print _b_;
+c =13;
+string a = "";

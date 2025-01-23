@@ -30,6 +30,8 @@ class TestCodeGenerator {
 		return TEST_FOLDER.concat(fileName).replace('/', File.separatorChar);
 	}
 	
+	
+	
 	private SymbolTable						symbolTable;
 	private Registers 						registers;
 	private NodeProgram 					program;

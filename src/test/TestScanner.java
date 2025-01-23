@@ -27,6 +27,8 @@ class TestScanner {
 		return TEST_FOLDER.concat(fileName).replace('/', File.separatorChar);
 	}
 	
+	
+	
 	private Scanner scanner;
 	private LexicalException ex;
 

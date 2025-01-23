@@ -24,6 +24,8 @@ class TestParser {
 		return TEST_FOLDER.concat(fileName).replace('/', File.separatorChar);
 	}
 	
+	
+	
 	private Parser parser;
 	private SyntacticException ex;
 	

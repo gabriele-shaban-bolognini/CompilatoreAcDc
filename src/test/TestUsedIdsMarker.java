@@ -26,11 +26,13 @@ import visitor.UsedIdsMarkerVisitor;
  */
 class TestUsedIdsMarker {
 
-private static final String TEST_FOLDER = "src/test/data/testUsedIdsMarker/";
+	private static final String TEST_FOLDER = "src/test/data/testUsedIdsMarker/";
 	
 	private static String getTestFilePath(String fileName) {
 		return TEST_FOLDER.concat(fileName).replace('/', File.separatorChar);
 	}
+	
+	
 	
 	private SymbolTable						symbolTable;
 	private NodeProgram 					program;

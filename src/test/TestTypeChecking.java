@@ -30,6 +30,8 @@ class TestTypeChecking {
 		return TEST_FOLDER.concat(fileName).replace('/', File.separatorChar);
 	}
 	
+	
+	
 	private SymbolTable			symbolTable;
 	private NodeProgram 		program;
 	private TypeCheckingVisitor typeCheck;
