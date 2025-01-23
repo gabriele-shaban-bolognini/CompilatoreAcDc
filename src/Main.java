@@ -17,6 +17,8 @@ import visitor.SemanticError;
  * Classe che gestisce le opzioni da linea di comando, esegue la compilazione del file di input e genera il file di output.
  * 
  * @see Compiler
+ * @see SyntacticException
+ * @see SemanticException
  * @see CompilerException
  * @author Gabriele Shaban Bolognini [Matricola: 20050322]
  */

@@ -18,7 +18,7 @@ import symbolTable.SymbolTable;
 import symbolTable.SymbolTableException;
 
 /**
- * Implementa {@link Visitor} per identificare e rimuovere identificatori inutilizzati dall'Abstract Syntax Tree (AST).
+ * Implementa {@link Visitor} per identificare e rimuovere identificatori inutilizzati dall'abstract syntax tree (AST).
  * 
  * @see Visitor
  * @author Gabriele Shaban Bolognini [Matricola: 20050322]

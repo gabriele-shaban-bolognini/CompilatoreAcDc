@@ -22,7 +22,7 @@ import symbolTable.SymbolTableException;
 
 /**
  * Implementazione di {@link Visitor} per tracciare e risolvere le dipendenze degli identificatori  
- * utilizzati in un abstract syntax tree (AST).
+ * utilizzati nell'abstract syntax tree (AST).
  * 
  * @see Visitor
  * @author Gabriele Shaban Bolognini [Matricola: 20050322]
@@ -347,13 +347,13 @@ public class UsedIdsMarkerVisitor implements Visitor {
 	}
 
 	/**
-	 * Risolve tutte le dipendenze transitive per un dato identificatore.
+	 * Risolve tutte le dipendenze per un dato identificatore.
 	 * 
 	 * @param id l'identificatore le cui dipendenze devono essere risolte
 	 * @throws VisitorException se una dipendenza non e' presente nella symbol table
 	 */
 	private void resolveDependencies(String id) throws VisitorException {
-	    resolveDependenciesRecursive(id, new HashSet<>());
+	    resolveDependencies(id, new HashSet<>());
 	}
 
 	/**
@@ -363,7 +363,7 @@ public class UsedIdsMarkerVisitor implements Visitor {
 	 * @param visited l'insieme degli identificatori già visitati
 	 * @throws VisitorException se una dipendenza non e' presente nella symbol table
 	 */
-	private void resolveDependenciesRecursive(String id, Set<String> visited) throws VisitorException {
+	private void resolveDependencies(String id, Set<String> visited) throws VisitorException {
 	    if (visited.contains(id)) return;
 	    
 	    visited.add(id);
@@ -378,7 +378,7 @@ public class UsedIdsMarkerVisitor implements Visitor {
 			throw new VisitorException(exMessage, e);
 		}
 	    
-	    for (String dependency : dependecies.get(id)) resolveDependenciesRecursive(dependency, visited);
+	    for (String dependency : dependecies.get(id)) resolveDependencies(dependency, visited);
 	}
 	
 	/**
