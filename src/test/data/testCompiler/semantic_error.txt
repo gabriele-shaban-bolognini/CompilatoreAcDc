@@ -1,0 +1,12 @@
+int b;
+
+b *= 0.1;
+
+b = "Hello";
+
+float c = 9.3;
+
+b = c;
+
+c = "foo";
+
