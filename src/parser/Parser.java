@@ -23,41 +23,10 @@ import scanner.Scanner;
 import token.Token;
 import token.TokenType;
 
-/* Regole di produzione:
- * 
- * Num. 	LHS 	RHS 			Predict
- * 0. 		Prg 	DSs $ 			{ TYFLOAT, TYINT, TYSTRING, ID, PRINT, EOF }
- * 1. 		DSs 	Dcl DSs 		{ TYFLOAT, TYINT, TYSTRING }
- * 2. 		DSs 	Stm DSs 		{ ID, PRINT }
- * 3. 		DSs 	ε 				{ EOF }
- * 4. 		Dcl 	Ty id DclP 		{ TYFLOAT, TYINT, TYSTRING }
- * 5. 		DclP 	; 				{ SEMI }
- * 6. 		DclP 	= Exp; 			{ ASSIGN }
- * 7. 		Stm 	id Op Exp; 		{ ID }
- * 8. 		Stm 	print id; 		{ PRINT }
- * 9. 		Exp 	Tr ExpP 		{ ID, FLOAT, INT, STRING }
- * 10. 		ExpP 	+Tr ExpP 		{ PLUS }
- * 11. 		ExpP 	-Tr ExpP 		{ MINUS }
- * 12. 		ExpP 	ε 				{ SEMI }
- * 13. 		Tr 		Val TrP 		{ ID, FLOAT, INT, STRING }
- * 14. 		TrP 	*Val TrP 		{ TIMES }
- * 15. 		TrP 	/Val TrP 		{ DIVIDE }
- * 16. 		TrP 	ε 				{ MINUS, PLUS, SEMI }
- * 17. 		Ty 		float 			{ TYFLOAT }
- * 18. 		Ty 		int 			{ TYINT }
- * 19. 		Ty 		string 			{ TYSTRING }
- * 20. 		Val 	intVal 			{ INT }
- * 21. 		Val 	floatVal 		{ FLOAT }
- * 22. 		Val 	stringVal 		{ STRING }
- * 23. 		Val 	id 				{ ID }
- * 24.		Op		=				{ ASSIGN }
- * 25.		Op		opAss			{ OP_ASSIGN }
- */
-
 /**
  * La classe Parser si occupa della parte di parsing del codice sorgente, 
  * trasformando i token generati dallo scanner in un abstract syntax tree (AST).
- * Implementa un parser top-down a discesa ricorsiva con le seguenti regole di produzione:
+ * Implementa un parser top-down a discesa ricorsiva con la seguente tabella Predict:
  * 
  * <table border="1">
  *   <thead>
