@@ -67,6 +67,12 @@ class TestCompiler {
 	}
 
 	@Test
+	void testLexicalError() {
+		SyntacticException ex = assertThrows(SyntacticException.class, () -> new Compiler(getTestFilePath("lexical_error.txt")).compile());
+		assertEquals("[1:4] carattere non riconosciuto ('^')", ex.getMessage());
+	}
+	
+	@Test
 	void testSyntacticError() {
 		SyntacticException ex = assertThrows(SyntacticException.class, () -> new Compiler(getTestFilePath("syntactic_error.txt")).compile());
 		assertEquals("token non riconosciuto: [2:7] <INT, 1> (tipo token aspettato: ID)", ex.getMessage());
