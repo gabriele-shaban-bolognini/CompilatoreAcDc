@@ -53,16 +53,19 @@ class TestSymbolTable {
 		assertEquals("registro non assegnato", ex.getMessage());
 
 		ex = assertThrows(SymbolTableException.class, () -> attributes.getLastUsedLine());
-		assertEquals("identificatore non utilizzato", ex.getMessage());
+		assertEquals("riga non assegnata", ex.getMessage());
 
 		ex = assertThrows(SymbolTableException.class, () -> attributes.getLastUsedColumn());
-		assertEquals("identificatore non utilizzato", ex.getMessage());
+		assertEquals("colonna non assegnata", ex.getMessage());
 		
 		assertDoesNotThrow(() -> {
 			attributes.setLastUsed(1, 2);
 			
 			assertEquals(1, attributes.getLastUsedLine());
 			assertEquals(2, attributes.getLastUsedColumn());
+			assertFalse(attributes.isUsed());
+			
+			attributes.setUsed(true);
 			assertTrue(attributes.isUsed());
 		});
 		

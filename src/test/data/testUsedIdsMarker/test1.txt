@@ -9,6 +9,7 @@ int d = c;
 c = 0;
 
 int e = 13;
+int f = e;
 
 print d;
 

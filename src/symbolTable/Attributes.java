@@ -44,7 +44,7 @@ public class Attributes {
 	private boolean initialized;
 
 	/** 
-	 * Flag che indica se l'identificatore e' utilizzato.  
+	 * Flag che indica se l'identificatore e' utilizzato direttamente.  
 	 * Utilizzato da {@link UsedIdsMarkerVisitor} e {@link UnusedIdsRemoverVisitor}. 
 	 */
 	private boolean used;
@@ -152,9 +152,9 @@ public class Attributes {
 	}
 
 	/**
-     * Restituisce lo stato di utilizzo dell'identificatore.
+     * Restituisce {@code true} se l'identificatore e' utilizzato direttamente.
      * 
-     * @return {@code true} se l'identificatore e' utilizzato, {@code false} altrimenti
+     * @return {@code true} se l'identificatore e' utilizzato direttamente, {@code false} altrimenti
      */
 	public boolean isUsed() {
 		return used;
@@ -164,10 +164,9 @@ public class Attributes {
      * Restituisce la riga del codice sorgente in cui e' stato utilizzato per l'ultima volta l'identificatore.
      * 
      * @return la riga in cui e' stato utilizzato per l'ultima volta l'identificatore
-	 * @throws SymbolTableException se l'identificatore non e' stato utilizzato o la riga non e' stata impostata
+	 * @throws SymbolTableException se la riga non e' stata impostata
      */
 	public int getLastUsedLine() throws SymbolTableException {
-		if (!used) 			   throw new SymbolTableException("identificatore non utilizzato");
 		if (lastUsedLine == 0) throw new SymbolTableException("riga non assegnata");
 		
 		return lastUsedLine;
@@ -177,10 +176,9 @@ public class Attributes {
 	    * Restituisce la colonna del codice sorgente in cui e' stato utilizzato per l'ultima volta l'identificatore.
 	    * 
 	    * @return la colonna in cui e' stato utilizzato per l'ultima volta l'identificatore.
-	    * @throws SymbolTableException se l'identificatore non e' stato utilizzato o la colonna non e' stata impostata
+	    * @throws SymbolTableException se la colonna non e' stata impostata
 	    */
 	public int getLastUsedColumn() throws SymbolTableException {
-		if (!used) 			     throw new SymbolTableException("identificatore non utilizzato");
 		if (lastUsedColumn == 0) throw new SymbolTableException("colonna non assegnata");
 		
 		return lastUsedColumn;
@@ -227,8 +225,6 @@ public class Attributes {
 		if (line < 1) 	throw new SymbolTableException("line non puo' essere minore di 1");
 		if (column < 1) throw new SymbolTableException("column non puo' essere minore di 1");
 
-		if (!used) used = true;
-		
 		this.lastUsedLine   = line;
 		this.lastUsedColumn = column;
 	}
