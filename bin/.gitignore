@@ -1,9 +1,0 @@
-/test/
-/visitor/
-/symbolTable/
-/token/
-/scanner/
-/parser/
-/compiler/
-/abstractSyntaxTree/
-/main/

@@ -1,2 +1,0 @@
-int temp = 1 / 6; 
-print temp;

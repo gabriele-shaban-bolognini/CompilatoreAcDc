@@ -1,8 +1,0 @@
-print stampa;
-float numberfloat;
-int floati;
-string s;
-string hello = "Hello World";
-s = hello;
-a += 5 + 3;
-b = a + 5;

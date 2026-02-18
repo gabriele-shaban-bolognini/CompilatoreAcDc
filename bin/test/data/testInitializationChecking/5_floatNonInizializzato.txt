@@ -1,7 +1,0 @@
-int a = 8;float b;int c;float temp;
-
-temp = a+b/7; 
-
-a -= c;
-
-print temp;
